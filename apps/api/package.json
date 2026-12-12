@@ -15,6 +15,7 @@
     "db:reset": "node --env-file=../../.env src/database/reset.ts"
   },
   "dependencies": {
+    "@dermacare/shared": "*",
     "bcryptjs": "^3.0.3",
     "express": "^5.3.0",
     "http-errors": "^2.0.1",
