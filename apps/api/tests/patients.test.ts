@@ -184,6 +184,20 @@ describe('POST /api/patients/:id/family', () => {
   })
 })
 
+test('DELETE /api/patients/:id/family/:relativeId removes the link on both sides', async () => {
+  const [mother, son] = await Patient.bulkCreate([wanjiru, daniel])
+  const unlink = () => api.delete(`/api/patients/${son.id}/family/${mother.id}`)
+  await api
+    .post(`/api/patients/${mother.id}/family`)
+    .send({ relativeId: son.id, relationship: 'child' })
+
+  const response = await unlink()
+  expect(response.status).toBe(200)
+  expect(response.body.family).toEqual([])
+  expect((await api.get(`/api/patients/${mother.id}`)).body.family).toEqual([])
+  expect((await unlink()).status).toBe(404)
+})
+
 test('the activity log names the changed fields, without their values', async () => {
   await Activity.destroy({ where: {} })
   const { id } = (await api.post('/api/patients').send(wanjiru)).body
