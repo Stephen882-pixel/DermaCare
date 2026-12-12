@@ -1,6 +1,7 @@
 import express from 'express'
 import createError from 'http-errors'
 import { authRoutes, requireLogin } from './modules/auth/index.ts'
+import { patientRoutes } from './modules/patients/index.ts'
 import { practitionerRoutes } from './modules/practitioners/index.ts'
 import { errorHandler } from './shared/error-handler.ts'
 
@@ -14,6 +15,7 @@ app.get('/health', (_req, res) => {
 
 app.use('/api/auth', authRoutes)
 app.use('/api', requireLogin)
+app.use('/api/patients', patientRoutes)
 app.use('/api/practitioners', practitionerRoutes)
 
 app.use(() => {
