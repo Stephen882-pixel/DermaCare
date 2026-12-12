@@ -22,3 +22,8 @@ export function addDays(date: string, days: number) {
 export function addMinutes(instant: Date, minutes: number) {
   return new Date(instant.getTime() + minutes * 60 * 1000)
 }
+
+export function minutesIntoDay(instant: Date) {
+  const midnight = clinicInstant(clinicDay(instant).date, '00:00')
+  return (instant.getTime() - midnight.getTime()) / (60 * 1000)
+}

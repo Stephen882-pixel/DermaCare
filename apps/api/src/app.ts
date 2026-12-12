@@ -5,6 +5,7 @@ import { authRoutes, requireLogin } from './modules/auth/index.ts'
 import { billRoutes } from './modules/bills/index.ts'
 import { courseRoutes } from './modules/courses/index.ts'
 import { patientRoutes } from './modules/patients/index.ts'
+import { absenceRoutes, planRoutes } from './modules/plans/index.ts'
 import { practitionerRoutes } from './modules/practitioners/index.ts'
 import { errorHandler } from './shared/error-handler.ts'
 
@@ -24,7 +25,8 @@ app.use('/api/waiting-room', waitingRoomRoutes)
 app.use('/api/bills', billRoutes)
 app.use('/api/courses', courseRoutes)
 app.use('/api/patients', patientRoutes)
-app.use('/api/practitioners', practitionerRoutes)
+app.use('/api/plans', planRoutes)
+app.use('/api/practitioners', practitionerRoutes, absenceRoutes)
 
 app.use(() => {
   throw createError(404, 'Not found')

@@ -23,6 +23,8 @@ export type ActivityAction =
   | 'bill.payment_added'
   | 'course.booked'
   | 'patient.registered'
+  | 'plan.created'
+  | 'plan.change_edited'
   | 'patient.updated'
   | 'patient.family_linked'
 
