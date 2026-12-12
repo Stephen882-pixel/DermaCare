@@ -13,6 +13,7 @@ export class Service extends Model<InferAttributes<Service>, InferCreationAttrib
   declare durationMinutes: number
   declare price: number
   declare minGapDays: number | null
+  declare isInsured: CreationOptional<boolean>
 }
 
 Service.init(
@@ -22,6 +23,7 @@ Service.init(
     durationMinutes: { type: DataTypes.INTEGER, allowNull: false },
     price: { type: DataTypes.INTEGER, allowNull: false },
     minGapDays: { type: DataTypes.INTEGER },
+    isInsured: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: true },
   },
   { sequelize, tableName: 'services', timestamps: false },
 )
