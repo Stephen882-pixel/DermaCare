@@ -238,14 +238,14 @@ describe('POST /api/bills/:id/payments', () => {
   })
 
   test.each([
-    ['amount', 'cash', 0],
-    ['amount', 'cash', 10.5],
-    ['method', 'cheque', 100],
-  ])('refuses a wrong %s', async (field, method, amount) => {
+    ['amount', 'cash', 0, 'Enter an amount in whole shillings'],
+    ['amount', 'cash', 10.5, 'Enter an amount in whole shillings'],
+    ['method', 'cheque', 100, 'Choose how the patient pays'],
+  ])('refuses a wrong %s', async (field, method, amount, message) => {
     const response = await pay(method, amount)
 
     expect(response.status).toBe(400)
-    expect(Object.keys(response.body.fields)).toEqual([field])
+    expect(response.body.fields).toEqual({ [field]: [message] })
   })
 
   test('closes the bill for changes once it is paid', async () => {
