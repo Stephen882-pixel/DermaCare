@@ -1,0 +1,65 @@
+import { formatTime } from '@dermacare/shared'
+import { Button } from '../../shared/ui/button.tsx'
+import { Card } from '../../shared/ui/card.tsx'
+import { useCallIn } from '../appointments/queries.ts'
+import { PractitionerTag } from '../practitioners/practitioner-tag.tsx'
+import type { WaitingPatient } from './waiting.ts'
+import './waiting-room.css'
+
+const longWaitMinutes = 25
+
+export function WaitingRoom({ waiting }: { waiting: WaitingPatient[] }) {
+  const callIn = useCallIn()
+
+  return (
+    <Card className="waiting-room" aria-labelledby="waiting-room-title">
+      <header>
+        <h2 id="waiting-room-title">Waiting room</h2>
+        {waiting.length > 0 && <p>Longest wait first</p>}
+      </header>
+      {callIn.error && <p role="alert">{callIn.error.message}</p>}
+      {waiting.length === 0 ? (
+        <p className="waiting-room-empty">Nobody is waiting.</p>
+      ) : (
+        <div className="waiting-room-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Patient</th>
+                <th scope="col">Checked in</th>
+                <th scope="col">Seeing</th>
+                <th scope="col">Waiting</th>
+                <th scope="col">
+                  <span className="visually-hidden">Action</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {waiting.map(({ appointment, arrivedAt, minutes }) => (
+                <tr key={appointment.id}>
+                  <th scope="row">{appointment.patient.name}</th>
+                  <td className="waiting-room-arrival">Arrived {formatTime(arrivedAt)}</td>
+                  <td>
+                    <PractitionerTag {...appointment.practitioner} />
+                  </td>
+                  <td className="waiting-room-wait" data-long={minutes > longWaitMinutes}>
+                    {minutes} min
+                  </td>
+                  <td>
+                    <Button
+                      aria-label={`Call in ${appointment.patient.name}`}
+                      disabled={callIn.isPending}
+                      onClick={() => callIn.mutate(appointment.id)}
+                    >
+                      Call in
+                    </Button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </Card>
+  )
+}
