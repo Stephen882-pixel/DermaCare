@@ -41,3 +41,7 @@ export async function createPlan(
   )
   return plan
 }
+
+export async function markOutdated(id: number) {
+  await Plan.update({ status: 'outdated' }, { where: { id, status: 'open' } })
+}
