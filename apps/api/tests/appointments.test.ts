@@ -6,6 +6,7 @@ import { Activity } from '../src/modules/activity/models/activity.model.ts'
 import { Appointment } from '../src/modules/appointments/models/appointment.model.ts'
 import { Patient } from '../src/modules/patients/index.ts'
 import { at, next } from './clinic-dates.ts'
+import { emptyTables } from './empty-tables.ts'
 import { logIn } from './log-in.ts'
 
 const kamau = 1
@@ -37,8 +38,7 @@ beforeAll(async () => {
   api.auth(await logIn(), { type: 'bearer' })
 })
 beforeEach(async () => {
-  await Activity.destroy({ truncate: true })
-  await Patient.destroy({ truncate: true, cascade: true })
+  await emptyTables()
   const details = { phone: '+254700000001', dateOfBirth: '1990-01-01', payer: 'self' } as const
   wanjiru = await Patient.create({ ...details, name: 'Wanjiru Njoroge' })
   daniel = await Patient.create({ ...details, name: 'Daniel Maina' })

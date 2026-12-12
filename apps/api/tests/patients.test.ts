@@ -4,6 +4,7 @@ import { app } from '../src/app.ts'
 import { sequelize } from '../src/database/sequelize.ts'
 import { Activity } from '../src/modules/activity/models/activity.model.ts'
 import { Patient } from '../src/modules/patients/models/patient.model.ts'
+import { emptyTables } from './empty-tables.ts'
 import { logIn } from './log-in.ts'
 
 const wanjiru = {
@@ -26,7 +27,7 @@ const api = request.agent(app)
 beforeAll(async () => {
   api.auth(await logIn(), { type: 'bearer' })
 })
-beforeEach(() => Patient.destroy({ truncate: true, cascade: true }))
+beforeEach(emptyTables)
 afterAll(() => sequelize.close())
 
 describe('POST /api/patients', () => {
@@ -184,7 +185,7 @@ describe('POST /api/patients/:id/family', () => {
 })
 
 test('the activity log names the changed fields, without their values', async () => {
-  await Activity.destroy({ truncate: true })
+  await Activity.destroy({ where: {} })
   const { id } = (await api.post('/api/patients').send(wanjiru)).body
   await api.patch(`/api/patients/${id}`).send({ notes: 'Very private' })
 

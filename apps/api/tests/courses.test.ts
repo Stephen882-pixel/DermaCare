@@ -9,6 +9,7 @@ import { Course } from '../src/modules/courses/models/course.model.ts'
 import { Patient } from '../src/modules/patients/index.ts'
 import { addDays } from '../src/shared/clinic-time.ts'
 import { at, next } from './clinic-dates.ts'
+import { emptyTables } from './empty-tables.ts'
 import { logIn } from './log-in.ts'
 
 const otieno = 2
@@ -57,8 +58,7 @@ beforeAll(async () => {
   api.auth(await logIn(), { type: 'bearer' })
 })
 beforeEach(async () => {
-  await Activity.destroy({ truncate: true })
-  await Patient.destroy({ truncate: true, cascade: true })
+  await emptyTables()
   const details = { phone: '+254700000001', dateOfBirth: '1990-01-01', payer: 'self' } as const
   wanjiru = await Patient.create({ ...details, name: 'Wanjiru Njoroge' })
   daniel = await Patient.create({ ...details, name: 'Daniel Maina' })
