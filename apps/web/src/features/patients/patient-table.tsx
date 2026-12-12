@@ -1,4 +1,5 @@
 import type { PatientSummaryDto } from '@dermacare/shared'
+import { Link } from 'react-router'
 import { formatPhone } from '../../shared/format-phone.ts'
 import { formatFamily } from './format-family.ts'
 
@@ -16,7 +17,9 @@ export function PatientTable({ patients }: { patients: PatientSummaryDto[] }) {
         <tbody>
           {patients.map((patient) => (
             <tr key={patient.id}>
-              <th scope="row">{patient.name}</th>
+              <th scope="row">
+                <Link to={`/patients/${patient.id}`}>{patient.name}</Link>
+              </th>
               <td>{formatPhone(patient.phone)}</td>
               <td>{formatFamily(patient.family)}</td>
             </tr>

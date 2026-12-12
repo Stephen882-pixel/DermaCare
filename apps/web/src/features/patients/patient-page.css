@@ -1,0 +1,17 @@
+.patient-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.patient-header p {
+  margin-top: 4px;
+  color: var(--text-quiet);
+}
+
+.patient-notes {
+  margin-top: 8px;
+  white-space: pre-line;
+}

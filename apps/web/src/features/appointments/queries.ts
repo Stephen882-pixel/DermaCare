@@ -9,6 +9,13 @@ export function useAppointmentsOn(date: string) {
   })
 }
 
+export function useAppointmentsOf(patientId: string) {
+  return useQuery({
+    queryKey: ['appointments', { patientId }],
+    queryFn: () => api<AppointmentDto[]>(`/appointments?patientId=${patientId}`),
+  })
+}
+
 export type SlotSearch = {
   serviceId: number
   patientId: number

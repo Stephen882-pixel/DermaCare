@@ -1,6 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router'
 import { LoginPage, RequireLogin } from './features/auth/index.ts'
-import { PatientsPage } from './features/patients/index.ts'
+import { PatientPage, PatientsPage } from './features/patients/index.ts'
 import { TodayPage } from './features/today/index.ts'
 import { ComingPage } from './shared/layout/coming-page.tsx'
 import { PageLayout } from './shared/layout/page-layout.tsx'
@@ -13,6 +13,7 @@ export function App() {
         <Route element={<PageLayout />}>
           <Route path="/" element={<TodayPage />} />
           <Route path="/patients" element={<PatientsPage />} />
+          <Route path="/patients/:id" element={<PatientPage />} />
           <Route path="/billing" element={<ComingPage title="Billing" />} />
           <Route path="/overview" element={<ComingPage title="Overview" />} />
         </Route>

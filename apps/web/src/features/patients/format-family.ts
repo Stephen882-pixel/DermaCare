@@ -1,6 +1,6 @@
 import type { FamilyMemberDto, Relationship } from '@dermacare/shared'
 
-const relationshipLabels: Record<Relationship, string> = {
+export const relationshipLabels: Record<Relationship, string> = {
   parent: 'Parent',
   child: 'Child',
   spouse: 'Spouse',
