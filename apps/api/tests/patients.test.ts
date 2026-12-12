@@ -2,6 +2,7 @@ import request from 'supertest'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { app } from '../src/app.ts'
 import { sequelize } from '../src/database/sequelize.ts'
+import { Activity } from '../src/modules/activity/models/activity.model.ts'
 import { Patient } from '../src/modules/patients/models/patient.model.ts'
 import { logIn } from './log-in.ts'
 
@@ -180,4 +181,16 @@ describe('POST /api/patients/:id/family', () => {
 
     expect(Object.keys(response.body.fields)).toEqual(['relationship'])
   })
+})
+
+test('the activity log names the changed fields, without their values', async () => {
+  await Activity.destroy({ truncate: true })
+  const { id } = (await api.post('/api/patients').send(wanjiru)).body
+  await api.patch(`/api/patients/${id}`).send({ notes: 'Very private' })
+
+  const activities = await Activity.findAll({ order: ['id'] })
+  expect(activities.map(({ action, details }) => [action, details])).toEqual([
+    ['patient.registered', { patientId: id }],
+    ['patient.updated', { patientId: id, fields: ['notes'] }],
+  ])
 })
