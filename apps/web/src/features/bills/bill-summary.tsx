@@ -18,11 +18,12 @@ export function BillSummary({ bill }: { bill: BillDto }) {
             <dd>− {formatMoney(bill.insurancePays)}</dd>
           </div>
         )}
-        {bill.payments.map(({ id, method, amount, paidAt }) => (
+        {bill.payments.map(({ id, method, amount, reference, paidAt }) => (
           <div key={id}>
             <dt>
               Paid on {formatShortDate(clinicDay(new Date(paidAt)).date)},{' '}
               {paymentMethodLabels[method]}
+              {reference && ` ${reference}`}
             </dt>
             <dd>− {formatMoney(amount)}</dd>
           </div>

@@ -7,6 +7,7 @@ import { Icon } from '../../shared/ui/icon.tsx'
 import { AddItemDialog } from './add-item-dialog.tsx'
 import { BillItems } from './bill-items.tsx'
 import { BillSummary } from './bill-summary.tsx'
+import { PaymentCard } from './payment-card.tsx'
 import { useBill, useUnpaidBills } from './queries.ts'
 import { UnpaidBillsTable } from './unpaid-bills-table.tsx'
 import './bill-page.css'
@@ -47,6 +48,7 @@ export function BillPage() {
 
       <BillItems bill={bill.data} />
       <BillSummary bill={bill.data} />
+      <PaymentCard key={id} bill={bill.data} />
       {others && others.length > 0 && (
         <UnpaidBillsTable title="Other unpaid bills" bills={others} />
       )}

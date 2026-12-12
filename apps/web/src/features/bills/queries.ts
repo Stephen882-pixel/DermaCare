@@ -1,4 +1,4 @@
-import type { AppointmentDto, BillDto } from '@dermacare/shared'
+import type { AppointmentDto, BillDto, PaymentMethod } from '@dermacare/shared'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '../../shared/api.ts'
 
@@ -53,5 +53,13 @@ export function useAddBillItem(billId: number) {
 export function useRemoveBillItem(billId: number) {
   return useBillMutation((itemId: number) =>
     api<BillDto>(`/bills/${billId}/items/${itemId}`, { method: 'DELETE' }),
+  )
+}
+
+type NewPayment = { method: PaymentMethod; amount: number }
+
+export function useTakePayment(billId: number) {
+  return useBillMutation((body: NewPayment) =>
+    api<BillDto>(`/bills/${billId}/payments`, { method: 'POST', body }),
   )
 }

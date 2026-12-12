@@ -1,0 +1,30 @@
+.payment-card,
+.payment-card form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.payment-card form {
+  max-width: 420px;
+}
+
+.payment-methods {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.payment-methods .pill::first-letter {
+  text-transform: uppercase;
+}
+
+.payment-note {
+  color: var(--text-quiet);
+  font-size: 13px;
+}
+
+.payment-received {
+  color: var(--main);
+  font-weight: 600;
+}
