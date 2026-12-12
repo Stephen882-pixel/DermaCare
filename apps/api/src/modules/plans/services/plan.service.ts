@@ -4,6 +4,7 @@ import {
   type AppointmentDto,
   clinicDay,
   type SlotDto,
+  type PlanStatus,
 } from '@dermacare/shared'
 import createError from 'http-errors'
 import type { CreationAttributes, Transaction } from 'sequelize'
@@ -15,7 +16,6 @@ import type { EditChangeDto } from '../dtos/edit-change.dto.ts'
 import type { PlanAbsenceDto } from '../dtos/plan-absence.dto.ts'
 import { toPlanDto } from '../dtos/plan.dto.ts'
 import type { PlanChange } from '../models/plan-change.model.ts'
-import type { PlanStatus } from '../models/plan.model.ts'
 import * as planRepository from '../repositories/plan.repository.ts'
 import { findNewTimes, pickNearest, type TakenTime } from './new-times.ts'
 

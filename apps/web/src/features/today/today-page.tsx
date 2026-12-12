@@ -1,4 +1,5 @@
 import { clinicDay, findShift, formatLongDate, formatTime } from '@dermacare/shared'
+import { useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { useNow } from '../../shared/use-now.ts'
 import { Button } from '../../shared/ui/button.tsx'
@@ -7,6 +8,7 @@ import { ErrorMessage } from '../../shared/ui/error-message.tsx'
 import { Icon } from '../../shared/ui/icon.tsx'
 import { useAppointmentsOn } from '../appointments/queries.ts'
 import { useBookingDialogs } from '../appointments/use-booking-dialogs.tsx'
+import { AbsenceDialog } from '../plans/index.ts'
 import { usePractitioners } from '../practitioners/queries.ts'
 import { Calendar } from './calendar.tsx'
 import { DayNumbers } from './day-numbers.tsx'
@@ -27,6 +29,7 @@ export function TodayPage() {
   const [params, setParams] = useSearchParams()
   const date = readDate(params) ?? today
 
+  const [isPlanningAbsence, setIsPlanningAbsence] = useState(false)
   const practitioners = usePractitioners()
   const appointments = useAppointmentsOn(date)
   const waiting = date === today && appointments.data ? listWaiting(appointments.data, now) : null
@@ -59,6 +62,7 @@ export function TodayPage() {
             today={today}
             onChange={(newDate) => setParams(newDate === today ? {} : { date: newDate })}
           />
+          <Button onClick={() => setIsPlanningAbsence(true)}>Someone is away</Button>
           <Button variant="main" onClick={startNewBooking}>
             <Icon name="plus" />
             New booking
@@ -83,6 +87,9 @@ export function TodayPage() {
 
       {waiting && <WaitingRoom waiting={waiting} />}
       {dialogs}
+      {isPlanningAbsence && (
+        <AbsenceDialog date={date} today={today} onClose={() => setIsPlanningAbsence(false)} />
+      )}
     </>
   )
 }

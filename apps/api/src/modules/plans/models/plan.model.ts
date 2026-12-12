@@ -1,3 +1,4 @@
+import type { PlanStatus } from '@dermacare/shared'
 import {
   DataTypes,
   Model,
@@ -9,8 +10,6 @@ import {
 import { sequelize } from '../../../database/sequelize.ts'
 import { Absence } from '../../practitioners/index.ts'
 import { PlanChange } from './plan-change.model.ts'
-
-export type PlanStatus = 'open' | 'done' | 'cancelled' | 'outdated' | 'undone'
 
 export class Plan extends Model<InferAttributes<Plan>, InferCreationAttributes<Plan>> {
   declare id: CreationOptional<number>
