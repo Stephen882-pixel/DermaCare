@@ -1,7 +1,14 @@
+import createError from 'http-errors'
 import { toPractitionerDto } from '../dtos/practitioner.dto.ts'
-import { findAllPractitioners } from '../repositories/practitioner.repository.ts'
+import * as practitionerRepository from '../repositories/practitioner.repository.ts'
 
 export async function listPractitioners() {
-  const practitioners = await findAllPractitioners()
+  const practitioners = await practitionerRepository.findAllPractitioners()
   return practitioners.map(toPractitionerDto)
+}
+
+export async function getPractitioner(id: number) {
+  const practitioner = await practitionerRepository.findPractitionerById(id)
+  if (!practitioner) throw createError(404, 'Practitioner not found')
+  return toPractitionerDto(practitioner)
 }

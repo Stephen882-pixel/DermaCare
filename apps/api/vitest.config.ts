@@ -5,6 +5,7 @@ process.env.JWT_SECRET = 'a-secret-that-is-only-used-in-tests'
 
 export default defineConfig({
   test: {
+    fileParallelism: false,
     globalSetup: './tests/global-setup.ts',
   },
 })
