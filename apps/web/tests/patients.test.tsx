@@ -50,6 +50,7 @@ beforeEach(() => {
       return Response.json(patient, { status: 201 })
     }
     if (!path.startsWith('/api/patients')) return Response.json([])
+    if (path === '/api/patients/70') return Response.json(patients.at(-1))
     const search = new URLSearchParams(path.split('?')[1]).get('search')!.toLowerCase()
     return Response.json(patients.filter(({ name }) => name.toLowerCase().includes(search)))
   })
@@ -80,14 +81,14 @@ test('starts with the search in the address', async () => {
   expect(rows()).toHaveLength(1)
 })
 
-test('registers a patient and shows them in the list', async () => {
+test('registers a patient and opens their page', async () => {
   openApp('/patients')
   await userEvent.click(screen.getByRole('button', { name: 'Register patient' }))
   const form = within(screen.getByRole('dialog', { name: 'Register patient' }))
   await userEvent.type(form.getByLabelText('Name'), 'Zawadi Kendi')
   await fillIn(form)
 
-  await waitFor(() => expect(rows()).toEqual(['Zawadi Kendi+254 700 000 099']))
+  expect(await screen.findByRole('heading', { level: 1, name: 'Zawadi Kendi' })).toBeDefined()
   expect(screen.queryByRole('dialog')).toBeNull()
   expect(registered).toEqual([
     {
