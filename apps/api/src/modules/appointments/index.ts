@@ -1,4 +1,3 @@
-export type { SlotDto } from './dtos/slot.dto.ts'
 export { Appointment } from './models/appointment.model.ts'
 export { lockAppointments } from './repositories/appointment.repository.ts'
 export { appointmentRoutes } from './routes/appointment.routes.ts'

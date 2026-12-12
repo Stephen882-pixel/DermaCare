@@ -1,4 +1,4 @@
-import type { SlotDto } from '../../appointments/index.ts'
+import type { SlotDto } from '@dermacare/shared'
 
 export type CourseSessionDto = {
   startsAt: string

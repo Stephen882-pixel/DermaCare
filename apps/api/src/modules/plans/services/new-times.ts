@@ -1,5 +1,5 @@
-import { type AppointmentDto, clinicDay, minutesIntoDay } from '@dermacare/shared'
-import { findSlots, type SlotDto } from '../../appointments/index.ts'
+import { type AppointmentDto, clinicDay, minutesIntoDay, type SlotDto } from '@dermacare/shared'
+import { findSlots } from '../../appointments/index.ts'
 
 export type Away = { practitionerId: number; from: string; to: string }
 export type TakenTime = {
