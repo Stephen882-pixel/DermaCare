@@ -9,7 +9,7 @@ import { Icon } from '../../shared/ui/icon.tsx'
 import { TextField } from '../../shared/ui/text-field.tsx'
 import { PatientTable } from './patient-table.tsx'
 import { usePatientSearch } from './queries.ts'
-import { RegisterForm } from './register-form.tsx'
+import { PatientForm } from './patient-form.tsx'
 import './patients-page.css'
 
 const maxResults = 50
@@ -57,8 +57,8 @@ export function PatientsPage() {
 
       {isRegistering && (
         <Dialog title="Register patient" onClose={() => setIsRegistering(false)}>
-          <RegisterForm
-            onRegistered={({ id }) => navigate(`/patients/${id}`)}
+          <PatientForm
+            onSaved={({ id }) => navigate(`/patients/${id}`)}
             onCancel={() => setIsRegistering(false)}
           />
         </Dialog>
