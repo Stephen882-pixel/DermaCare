@@ -51,6 +51,10 @@ Insurance pays nothing for laser sessions and chemical peels.
 
 M-Pesa is simulated too: no money moves, and its payment references start with `SIM`.
 
+## Messages
+
+Text messages are simulated. They are saved and listed by `GET /api/messages`, but never leave this app.
+
 ## Checks
 
 The tests use their own database, `dermacare_test`, in the same Postgres container.

@@ -4,6 +4,7 @@ import { app } from '../src/app.ts'
 import { sequelize } from '../src/database/sequelize.ts'
 import { Activity } from '../src/modules/activity/models/activity.model.ts'
 import { Appointment } from '../src/modules/appointments/models/appointment.model.ts'
+import { Message } from '../src/modules/messages/models/message.model.ts'
 import { Patient } from '../src/modules/patients/index.ts'
 import type { PlanDto } from '../src/modules/plans/dtos/plan.dto.ts'
 import { Absence } from '../src/modules/practitioners/index.ts'
@@ -93,6 +94,8 @@ describe('POST /api/plans/:id/approve', () => {
       'appointment.updated',
       'appointment.updated',
       'plan.approved',
+      'message.sent',
+      'message.sent',
     ])
   })
 
@@ -146,6 +149,7 @@ describe('POST /api/plans/:id/approve', () => {
     expect(await getPlaces()).toEqual(oldPlaces)
     expect(await getStatus()).toBe('outdated')
     expect(await Activity.count()).toBe(0)
+    expect(await Message.count()).toBe(0)
   })
 
   test('refuses when a planned time has passed', async () => {
@@ -164,6 +168,30 @@ describe('POST /api/plans/:id/approve', () => {
 
     expect((await act('approve')).body.error).toBe('Choose a new time for Daniel Maina first')
     expect(await getStatus()).toBe('open')
+  })
+})
+
+describe('the messages of a plan', () => {
+  const getMessages = async () => (await api.get('/api/messages')).body
+
+  test('are sent on approval, exactly as the plan showed them', async () => {
+    expect(await getMessages()).toEqual([])
+    await act('approve')
+
+    expect(await getMessages()).toMatchObject([
+      { kind: 'moved', patient: { name: 'Daniel Maina' }, text: plan.changes[1].message },
+      { kind: 'moved', patient: { name: 'Wanjiru Njoroge' }, text: plan.changes[0].message },
+    ])
+  })
+
+  test('are corrected when the plan is undone', async () => {
+    await act('approve')
+    await act('undo')
+
+    expect((await getMessages()).slice(0, 2)).toMatchObject([
+      { kind: 'correction', text: plan.changes[1].undoMessage },
+      { kind: 'correction', text: plan.changes[0].undoMessage },
+    ])
   })
 })
 

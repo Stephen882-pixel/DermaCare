@@ -9,7 +9,9 @@ import {
   listAppointments,
   lockAppointments,
 } from '../../appointments/index.ts'
+import { sendMessage } from '../../messages/index.ts'
 import { lockPractitioner, setAbsenceConfirmed } from '../../practitioners/index.ts'
+import { toPlanDto } from '../dtos/plan.dto.ts'
 import type { PlanChange } from '../models/plan-change.model.ts'
 import type { Plan } from '../models/plan.model.ts'
 import { markOutdated } from '../repositories/plan.repository.ts'
@@ -85,6 +87,19 @@ async function moveAll(userId: number, moves: Move[], transaction: Transaction) 
   }
 }
 
+async function sendMessages(
+  userId: number,
+  plan: Plan,
+  kind: 'moved' | 'correction',
+  transaction: Transaction,
+) {
+  for (const { appointmentId, patient, message, undoMessage } of toPlanDto(plan).changes) {
+    const text = kind === 'moved' ? message! : undoMessage!
+    const { id: patientId, phone } = patient
+    await sendMessage(userId, { patientId, appointmentId, kind, phone, text }, transaction)
+  }
+}
+
 export async function approvePlan(userId: number, id: number) {
   try {
     await sequelize.transaction(async (transaction) => {
@@ -104,6 +119,7 @@ export async function approvePlan(userId: number, id: number) {
         { transaction },
       )
       await recordActivity(userId, 'plan.approved', { planId: id }, transaction)
+      await sendMessages(userId, plan, 'moved', transaction)
     })
   } catch (error) {
     if (isHttpError(error) && error.isOutdated) await markOutdated(id)
@@ -138,6 +154,7 @@ export async function undoPlan(userId: number, id: number) {
     await moveAll(userId, moves, transaction)
     await plan.update({ status: 'undone' }, { transaction })
     await recordActivity(userId, 'plan.undone', { planId: id }, transaction)
+    await sendMessages(userId, plan, 'correction', transaction)
   })
   return getPlan(id)
 }
