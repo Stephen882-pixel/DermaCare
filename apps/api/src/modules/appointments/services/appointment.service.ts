@@ -3,7 +3,7 @@ import type { Transaction } from 'sequelize'
 import { addDays, addMinutes, clinicDay, clinicInstant } from '../../../shared/clinic-time.ts'
 import { recordActivity } from '../../activity/index.ts'
 import { getPatient } from '../../patients/index.ts'
-import { getPractitioner } from '../../practitioners/index.ts'
+import { getPractitioner, lockPractitioner } from '../../practitioners/index.ts'
 import { toAppointmentDto } from '../dtos/appointment.dto.ts'
 import type { CreateAppointmentDto } from '../dtos/create-appointment.dto.ts'
 import type { ListAppointmentsDto } from '../dtos/list-appointments.dto.ts'
@@ -17,6 +17,7 @@ type Booking = Pick<Appointment, 'practitionerId' | 'serviceId' | 'startsAt'>
 
 async function findEnd(booking: Booking, transaction: Transaction) {
   const { practitionerId, serviceId, startsAt } = booking
+  await lockPractitioner(practitionerId, transaction)
   const practitioner = await getPractitioner(practitionerId, transaction)
 
   const service = practitioner.services.find(({ id }) => id === serviceId)
@@ -32,12 +33,18 @@ async function findEnd(booking: Booking, transaction: Transaction) {
 
 type AppointmentFilter = ListAppointmentsDto & { courseId?: number; status?: AppointmentStatus }
 
-export async function listAppointments({ from, to, ...columns }: AppointmentFilter) {
-  const appointments = await appointmentRepository.findAppointments({
-    ...columns,
-    startsFrom: from ? clinicInstant(from, '00:00') : undefined,
-    startsBefore: to ? clinicInstant(addDays(to, 1), '00:00') : undefined,
-  })
+export async function listAppointments(
+  { from, to, ...columns }: AppointmentFilter,
+  transaction?: Transaction,
+) {
+  const appointments = await appointmentRepository.findAppointments(
+    {
+      ...columns,
+      startsFrom: from ? clinicInstant(from, '00:00') : undefined,
+      startsBefore: to ? clinicInstant(addDays(to, 1), '00:00') : undefined,
+    },
+    transaction,
+  )
   return appointments.map(toAppointmentDto)
 }
 
@@ -67,34 +74,39 @@ export async function bookAppointment(userId: number, data: CreateAppointmentDto
   return saveBooking((transaction) => createBooking(userId, data, transaction))
 }
 
+export async function changeBooking(
+  userId: number,
+  id: number,
+  changes: UpdateAppointmentDto,
+  transaction: Transaction,
+) {
+  const appointment = await lockAppointment(id, ['booked', 'missed'], transaction)
+  const { practitionerId, serviceId, startsAt, onlyWithPractitioner } = appointment
+  const before = { practitionerId, startsAt, onlyWithPractitioner }
+  const after = { ...before, ...changes }
+
+  if (appointment.status === 'missed' && !changes.startsAt) {
+    throw createError(400, 'Choose a new time for a missed booking')
+  }
+  if (
+    after.practitionerId !== practitionerId &&
+    onlyWithPractitioner &&
+    changes.onlyWithPractitioner === undefined
+  ) {
+    throw createError(409, 'This patient only wants to see the practitioner they are booked with')
+  }
+
+  const isMoved = changes.startsAt || changes.practitionerId
+  const endsAt = isMoved ? await findEnd({ ...after, serviceId }, transaction) : appointment.endsAt
+
+  await appointment.update({ ...after, endsAt, status: 'booked' }, { transaction })
+  const details = { appointmentId: id, before, after }
+  await recordActivity(userId, 'appointment.updated', details, transaction)
+  return appointment
+}
+
 export function updateAppointment(userId: number, id: number, changes: UpdateAppointmentDto) {
-  return saveBooking(async (transaction) => {
-    const appointment = await lockAppointment(id, ['booked', 'missed'], transaction)
-    const { practitionerId, serviceId, startsAt, onlyWithPractitioner } = appointment
-    const before = { practitionerId, startsAt, onlyWithPractitioner }
-    const after = { ...before, ...changes }
-
-    if (appointment.status === 'missed' && !changes.startsAt) {
-      throw createError(400, 'Choose a new time for a missed booking')
-    }
-    if (
-      after.practitionerId !== practitionerId &&
-      onlyWithPractitioner &&
-      changes.onlyWithPractitioner === undefined
-    ) {
-      throw createError(409, 'This patient only wants to see the practitioner they are booked with')
-    }
-
-    const isMoved = changes.startsAt || changes.practitionerId
-    const endsAt = isMoved
-      ? await findEnd({ ...after, serviceId }, transaction)
-      : appointment.endsAt
-
-    await appointment.update({ ...after, endsAt, status: 'booked' }, { transaction })
-    const details = { appointmentId: id, before, after }
-    await recordActivity(userId, 'appointment.updated', details, transaction)
-    return appointment
-  })
+  return saveBooking((transaction) => changeBooking(userId, id, changes, transaction))
 }
 
 export function cancelAppointment(userId: number, id: number) {
