@@ -104,7 +104,7 @@ afterEach(() => {
 test('shows the booking and follows the visit step by step', async () => {
   const panel = await openPanel()
   expect(panel.getByText('14 Dec at 10:00 to 10:15')).toBeDefined()
-  expect(panel.getByText('+254700000008')).toBeDefined()
+  expect(panel.getByText('+254 700 000 008')).toBeDefined()
 
   for (const step of ['Check in', 'Call in', 'Finish visit']) {
     await userEvent.click(await panel.findByRole('button', { name: step }))
@@ -135,13 +135,13 @@ test('cancels after a second question, and sends the message only when asked', a
   expect(sent).toEqual([])
 
   await userEvent.click(panel.getByRole('button', { name: 'Yes, cancel it' }))
-  const message = await panel.findByLabelText<HTMLTextAreaElement>('Message to +254700000008')
+  const message = await panel.findByLabelText<HTMLTextAreaElement>('Message to +254 700 000 008')
   expect(message.value).toBe(text)
   expect(sent).toEqual([{ path: '/api/appointments/7/cancel', body: '' }])
 
   await userEvent.type(message, ' Call us.')
   await userEvent.click(panel.getByRole('button', { name: 'Send message' }))
-  expect((await panel.findByRole('status')).textContent).toBe('Sent to +254700000008.')
+  expect((await panel.findByRole('status')).textContent).toBe('Sent to +254 700 000 008.')
   expect(sent[1].body).toBe(JSON.stringify({ text: `${text} Call us.` }))
 })
 
@@ -156,7 +156,7 @@ test('moves to a free time and then shows the message', async () => {
   await userEvent.click(panel.getByRole('button', { name: '14:30' }))
   await userEvent.click(panel.getByRole('button', { name: 'Move to 16 Dec at 14:30' }))
 
-  expect(await panel.findByLabelText('Message to +254700000008')).toBeDefined()
+  expect(await panel.findByLabelText('Message to +254 700 000 008')).toBeDefined()
   expect(panel.getByText(/^16 Dec at 14:30/)).toBeDefined()
   expect(sent).toEqual([
     {
