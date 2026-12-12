@@ -1,38 +1,8 @@
-import type { Payer } from '@dermacare/shared'
+import type { BillDto, BillItemDto, Payer, PaymentDto } from '@dermacare/shared'
 import type { BillItem } from '../models/bill-item.model.ts'
 import type { Bill } from '../models/bill.model.ts'
-import type { Payment, PaymentMethod } from '../models/payment.model.ts'
+import type { Payment } from '../models/payment.model.ts'
 import { getInsuranceShare } from '../services/insurance.ts'
-
-export type BillItemDto = {
-  id: number
-  service: { id: number; name: string }
-  price: number
-  insurancePays: number
-}
-
-export type PaymentDto = {
-  id: number
-  method: PaymentMethod
-  amount: number
-  reference: string | null
-  paidAt: string
-}
-
-export type BillDto = {
-  id: number
-  appointmentId: number
-  createdAt: string
-  patient: { id: number; name: string; phone: string }
-  payer: Payer
-  items: BillItemDto[]
-  payments: PaymentDto[]
-  total: number
-  insurancePays: number
-  patientPays: number
-  paid: number
-  left: number
-}
 
 function toBillItemDto({ id, service, price }: BillItem, payer: Payer): BillItemDto {
   return {

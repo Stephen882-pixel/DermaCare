@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useSearchParams } from 'react-router'
+import { useNavigate, useSearchParams } from 'react-router'
 import { useDebounced } from '../../shared/use-debounced.ts'
 import { Button } from '../../shared/ui/button.tsx'
 import { Card } from '../../shared/ui/card.tsx'
@@ -15,6 +15,7 @@ import './patients-page.css'
 const maxResults = 50
 
 export function PatientsPage() {
+  const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
   const [isRegistering, setIsRegistering] = useState(false)
   const text = params.get('search') ?? ''
@@ -57,10 +58,7 @@ export function PatientsPage() {
       {isRegistering && (
         <Dialog title="Register patient" onClose={() => setIsRegistering(false)}>
           <RegisterForm
-            onRegistered={({ name }) => {
-              setIsRegistering(false)
-              setText(name)
-            }}
+            onRegistered={({ id }) => navigate(`/patients/${id}`)}
             onCancel={() => setIsRegistering(false)}
           />
         </Dialog>

@@ -19,12 +19,14 @@ import './new-booking-dialog.css'
 
 type NewBookingDialogProps = {
   date: string
+  patient?: PatientSummaryDto
   onBooked: (appointment: AppointmentDto) => void
   onClose: () => void
 }
 
-export function NewBookingDialog({ date, onBooked, onClose }: NewBookingDialogProps) {
-  const [patient, setPatient] = useState<PatientSummaryDto | null>(null)
+export function NewBookingDialog(props: NewBookingDialogProps) {
+  const { date, onBooked, onClose } = props
+  const [patient, setPatient] = useState(props.patient ?? null)
   const [serviceId, setServiceId] = useState<number>()
   const [isWalkIn, setIsWalkIn] = useState(false)
   const practitioners = usePractitioners()

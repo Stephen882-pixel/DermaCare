@@ -1,5 +1,6 @@
 import { clinicDay, formatClinicTime, formatTime, type AppointmentDto } from '@dermacare/shared'
 import { useState } from 'react'
+import { Link } from 'react-router'
 import { formatPhone } from '../../shared/format-phone.ts'
 import { useNow } from '../../shared/use-now.ts'
 import { Button } from '../../shared/ui/button.tsx'
@@ -34,6 +35,12 @@ export function BookingPanel(props: BookingPanelProps) {
   return (
     <Dialog title={patient.name} onClose={onClose}>
       <dl className="booking-details">
+        <dt>Patient</dt>
+        <dd>
+          <Link to={`/patients/${patient.id}`} onClick={onClose}>
+            Open the patient page
+          </Link>
+        </dd>
         <dt>Time</dt>
         <dd>
           {formatClinicTime(new Date(appointment.startsAt))} to{' '}

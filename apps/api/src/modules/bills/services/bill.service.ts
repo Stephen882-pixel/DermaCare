@@ -1,4 +1,4 @@
-import { addDays, clinicDay, clinicInstant } from '@dermacare/shared'
+import { addDays, clinicDay, clinicInstant, formatMoney, type BillDto } from '@dermacare/shared'
 import createError from 'http-errors'
 import { UniqueConstraintError, type Transaction } from 'sequelize'
 import { sequelize } from '../../../database/sequelize.ts'
@@ -6,7 +6,7 @@ import { recordActivity } from '../../activity/index.ts'
 import { completeVisit, getAppointment, listAppointments } from '../../appointments/index.ts'
 import { getPatient } from '../../patients/index.ts'
 import { getService } from '../../practitioners/index.ts'
-import { toBillDto, type BillDto } from '../dtos/bill.dto.ts'
+import { toBillDto } from '../dtos/bill.dto.ts'
 import type { ListBillsDto } from '../dtos/list-bills.dto.ts'
 import type { TakePaymentDto } from '../dtos/take-payment.dto.ts'
 import * as billRepository from '../repositories/bill.repository.ts'
@@ -102,7 +102,7 @@ export function removeBillItem(userId: number, billId: number, itemId: number) {
 export function takePayment(userId: number, billId: number, { method, amount }: TakePaymentDto) {
   return changeBill(userId, billId, async ({ left, patient }, transaction) => {
     if (amount > left) {
-      throw createError(409, `Only KES ${left.toLocaleString('en-KE')} is left to pay`)
+      throw createError(409, `Only ${formatMoney(left)} is left to pay`)
     }
 
     const reference = method === 'mpesa' ? await mpesa.charge(patient.phone, amount) : null

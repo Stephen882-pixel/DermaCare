@@ -33,6 +33,12 @@ const dayFormat = new Intl.DateTimeFormat('en-GB', {
   day: 'numeric',
   month: 'short',
 })
+const dateWithYearFormat = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Africa/Nairobi',
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+})
 const longDateFormat = new Intl.DateTimeFormat('en-GB', {
   timeZone: 'Africa/Nairobi',
   weekday: 'long',
@@ -50,6 +56,10 @@ const timeFormat = new Intl.DateTimeFormat('en-GB', {
 
 export function formatShortDate(date: string) {
   return dayFormat.format(clinicInstant(date, '12:00'))
+}
+
+export function formatDateWithYear(instant: Date) {
+  return dateWithYearFormat.format(instant)
 }
 
 export function formatWeekday(date: string) {

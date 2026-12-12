@@ -11,6 +11,13 @@ export function usePatientSearch(search: string, { enabled = true } = {}) {
   })
 }
 
+export function usePatient(id: string) {
+  return useQuery({
+    queryKey: ['patients', id],
+    queryFn: () => api<PatientDto>(`/patients/${id}`),
+  })
+}
+
 export function useRegisterPatient() {
   const queryClient = useQueryClient()
 

@@ -1,0 +1,35 @@
+.unpaid-bills {
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.unpaid-bills li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 16px;
+  padding: 10px 0;
+}
+
+.unpaid-bills li + li {
+  border-top: 1px solid var(--line-soft);
+}
+
+.unpaid-bills li div {
+  display: flex;
+  flex-direction: column;
+}
+
+.unpaid-bills li div:last-child {
+  text-align: right;
+}
+
+.unpaid-bills strong {
+  font-weight: 600;
+}
+
+.unpaid-bills span {
+  color: var(--text-quiet);
+  font-size: 13px;
+}
