@@ -27,3 +27,17 @@ export function minutesIntoDay(instant: Date) {
   const midnight = clinicInstant(clinicDay(instant).date, '00:00')
   return (instant.getTime() - midnight.getTime()) / (60 * 1000)
 }
+
+const dayFormat = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Africa/Nairobi',
+  day: 'numeric',
+  month: 'short',
+})
+const timeFormat = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Africa/Nairobi',
+  timeStyle: 'short',
+})
+
+export function formatClinicTime(instant: Date) {
+  return `${dayFormat.format(instant)} at ${timeFormat.format(instant)}`
+}

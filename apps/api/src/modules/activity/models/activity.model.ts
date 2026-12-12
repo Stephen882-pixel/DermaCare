@@ -22,6 +22,7 @@ export type ActivityAction =
   | 'bill.item_removed'
   | 'bill.payment_added'
   | 'course.booked'
+  | 'message.sent'
   | 'patient.registered'
   | 'plan.created'
   | 'plan.change_edited'

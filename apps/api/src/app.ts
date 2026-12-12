@@ -4,6 +4,7 @@ import { appointmentRoutes, slotRoutes, waitingRoomRoutes } from './modules/appo
 import { authRoutes, requireLogin } from './modules/auth/index.ts'
 import { billRoutes } from './modules/bills/index.ts'
 import { courseRoutes } from './modules/courses/index.ts'
+import { appointmentMessageRoutes, messageRoutes } from './modules/messages/index.ts'
 import { patientRoutes } from './modules/patients/index.ts'
 import { absenceRoutes, planRoutes } from './modules/plans/index.ts'
 import { practitionerRoutes } from './modules/practitioners/index.ts'
@@ -19,11 +20,12 @@ app.get('/health', (_req, res) => {
 
 app.use('/api/auth', authRoutes)
 app.use('/api', requireLogin)
-app.use('/api/appointments', appointmentRoutes)
+app.use('/api/appointments', appointmentRoutes, appointmentMessageRoutes)
 app.use('/api/slots', slotRoutes)
 app.use('/api/waiting-room', waitingRoomRoutes)
 app.use('/api/bills', billRoutes)
 app.use('/api/courses', courseRoutes)
+app.use('/api/messages', messageRoutes)
 app.use('/api/patients', patientRoutes)
 app.use('/api/plans', planRoutes)
 app.use('/api/practitioners', practitionerRoutes, absenceRoutes)
