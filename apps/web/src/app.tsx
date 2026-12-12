@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router'
 import { LoginPage, RequireLogin } from './features/auth/index.ts'
+import { TodayPage } from './features/today/index.ts'
 import { ComingPage } from './shared/layout/coming-page.tsx'
 import { PageLayout } from './shared/layout/page-layout.tsx'
 
@@ -9,7 +10,7 @@ export function App() {
       <Route path="/login" element={<LoginPage />} />
       <Route element={<RequireLogin />}>
         <Route element={<PageLayout />}>
-          <Route path="/" element={<ComingPage title="Today" />} />
+          <Route path="/" element={<TodayPage />} />
           <Route path="/patients" element={<ComingPage title="Patients" />} />
           <Route path="/billing" element={<ComingPage title="Billing" />} />
           <Route path="/overview" element={<ComingPage title="Overview" />} />

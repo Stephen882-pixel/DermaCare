@@ -6,6 +6,7 @@ import { BrowserRouter } from 'react-router'
 import { App } from './app.tsx'
 import './styles/tokens.css'
 import './styles/base.css'
+import './styles/practitioners.css'
 
 const queryClient = new QueryClient()
 

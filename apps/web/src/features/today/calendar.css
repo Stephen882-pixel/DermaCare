@@ -1,0 +1,135 @@
+.calendar {
+  overflow-x: auto;
+}
+
+.calendar-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: 46px repeat(auto-fit, minmax(150px, 1fr));
+  min-width: 680px;
+}
+
+.calendar-times {
+  padding-top: 52px;
+  color: var(--text-quiet);
+  font-size: 12px;
+}
+
+.calendar-times span {
+  display: block;
+  height: 46px;
+  transform: translateY(-8px);
+}
+
+.calendar-column {
+  min-width: 0;
+}
+
+.calendar-column header {
+  height: 52px;
+  padding: 0 4px;
+}
+
+.calendar-column h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.calendar-column h2::before {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--practitioner-ink);
+  content: '';
+}
+
+.calendar-column header p {
+  padding-left: 18px;
+  color: var(--text-quiet);
+  font-size: 12px;
+}
+
+.calendar-day {
+  position: relative;
+  background: repeating-linear-gradient(
+    to bottom,
+    var(--line) 0 1px,
+    transparent 1px 46px,
+    var(--line-soft) 46px 47px,
+    transparent 47px 92px
+  );
+}
+
+.calendar-day ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.calendar-off {
+  position: absolute;
+  right: 0;
+  left: 0;
+  background: var(--ground);
+  opacity: 0.8;
+}
+
+.booking {
+  position: absolute;
+  right: 4px;
+  left: 4px;
+  overflow: hidden;
+  border: solid transparent;
+  border-width: 2px 0;
+  border-radius: 10px;
+  padding: 3px 10px;
+  background: var(--practitioner-tint) padding-box;
+  color: var(--practitioner-ink);
+  font-size: 13px;
+  line-height: 1.3;
+}
+
+.booking strong {
+  display: block;
+  font-weight: 600;
+}
+
+.booking span {
+  font-size: 12px;
+}
+
+.booking[data-short] {
+  padding-block: 1px;
+  font-size: 12px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.booking[data-short] strong {
+  display: inline;
+}
+
+.booking[data-status='missed'] {
+  z-index: 0;
+  background: var(--surface) padding-box;
+  box-shadow: inset 0 0 0 1px var(--practitioner-tint);
+}
+
+.calendar-now-track {
+  position: absolute;
+  top: 52px;
+  right: 0;
+  bottom: 0;
+  left: 46px;
+  pointer-events: none;
+}
+
+.calendar-now {
+  position: absolute;
+  right: 0;
+  left: 0;
+  border-top: 2px solid var(--main);
+}
