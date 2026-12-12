@@ -1,3 +1,4 @@
+import type { PaymentMethod } from '@dermacare/shared'
 import {
   DataTypes,
   Model,
@@ -8,9 +9,6 @@ import {
 } from 'sequelize'
 import { sequelize } from '../../../database/sequelize.ts'
 import type { Bill } from './bill.model.ts'
-
-export const paymentMethods = ['cash', 'card', 'mpesa'] as const
-export type PaymentMethod = (typeof paymentMethods)[number]
 
 export class Payment extends Model<InferAttributes<Payment>, InferCreationAttributes<Payment>> {
   declare id: CreationOptional<number>

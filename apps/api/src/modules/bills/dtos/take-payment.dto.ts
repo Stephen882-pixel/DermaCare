@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { paymentMethods } from '../models/payment.model.ts'
+import { paymentMethods } from '@dermacare/shared'
 
 export const takePaymentDto = z.object({
   method: z.enum(paymentMethods),

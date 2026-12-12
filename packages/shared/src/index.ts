@@ -1,5 +1,6 @@
 export type { AppointmentDto, AppointmentStatus } from './appointment.ts'
 export type { LoginResultDto, UserDto } from './auth.ts'
+export * from './bill.ts'
 export * from './clinic-time.ts'
 export type { ErrorDto } from './error.ts'
 export type { MessageDraftDto, MessageDto, MessageKind } from './message.ts'
