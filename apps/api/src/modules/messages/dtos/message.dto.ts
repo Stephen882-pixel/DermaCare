@@ -1,17 +1,5 @@
-import type { Message, MessageKind } from '../models/message.model.ts'
-
-export type MessageDraftDto = {
-  kind: MessageKind
-  phone: string
-  text: string
-}
-
-export type MessageDto = MessageDraftDto & {
-  id: number
-  appointmentId: number
-  patient: { id: number; name: string }
-  sentAt: string
-}
+import type { MessageDto } from '@dermacare/shared'
+import type { Message } from '../models/message.model.ts'
 
 export function toMessageDto(message: Message): MessageDto {
   const { id, kind, phone, text, appointmentId, patient, createdAt } = message
