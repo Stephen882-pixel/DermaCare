@@ -1,6 +1,5 @@
 import createError from 'http-errors'
-import { ExclusionConstraintError, type Transaction } from 'sequelize'
-import { sequelize } from '../../../database/sequelize.ts'
+import type { Transaction } from 'sequelize'
 import { addDays, addMinutes, clinicDay, clinicInstant } from '../../../shared/clinic-time.ts'
 import { recordActivity } from '../../activity/index.ts'
 import { getPatient } from '../../patients/index.ts'
@@ -9,8 +8,9 @@ import { toAppointmentDto } from '../dtos/appointment.dto.ts'
 import type { CreateAppointmentDto } from '../dtos/create-appointment.dto.ts'
 import type { ListAppointmentsDto } from '../dtos/list-appointments.dto.ts'
 import type { UpdateAppointmentDto } from '../dtos/update-appointment.dto.ts'
-import type { Appointment, AppointmentStatus } from '../models/appointment.model.ts'
+import type { Appointment } from '../models/appointment.model.ts'
 import * as appointmentRepository from '../repositories/appointment.repository.ts'
+import { changeStatus, lockAppointment, saveBooking } from './save-booking.ts'
 import { findShift } from './shift.ts'
 
 type Booking = Pick<Appointment, 'practitionerId' | 'serviceId' | 'startsAt'>
@@ -28,32 +28,6 @@ async function findEnd(booking: Booking, transaction: Transaction) {
     throw createError(400, `${practitioner.name} is not working at that time`)
   }
   return endsAt
-}
-
-async function lockAppointment(id: number, allowed: AppointmentStatus[], transaction: Transaction) {
-  const appointment = await appointmentRepository.lockAppointment(id, transaction)
-  if (!appointment) throw createError(404, 'Booking not found')
-
-  if (!allowed.includes(appointment.status)) {
-    const status = appointment.status.replace('_', ' ')
-    throw createError(409, `This is not possible, because the status of the booking is "${status}"`)
-  }
-  return appointment
-}
-
-async function saveBooking(save: (transaction: Transaction) => Promise<Appointment>) {
-  try {
-    return await sequelize.transaction(async (transaction) => {
-      const appointment = await save(transaction)
-      return toAppointmentDto(await appointmentRepository.loadDetails(appointment, transaction))
-    })
-  } catch (error) {
-    if (!(error instanceof ExclusionConstraintError)) throw error
-
-    const isPatient = error.constraint === 'appointments_patient_overlap'
-    const who = isPatient ? 'The patient' : 'The practitioner'
-    throw createError(409, `${who} already has a booking at that time`)
-  }
 }
 
 export async function listAppointments({ from, to, ...ids }: ListAppointmentsDto) {
@@ -111,10 +85,7 @@ export function updateAppointment(userId: number, id: number, changes: UpdateApp
 }
 
 export function cancelAppointment(userId: number, id: number) {
-  return saveBooking(async (transaction) => {
-    const appointment = await lockAppointment(id, ['booked'], transaction)
-    await appointment.update({ status: 'cancelled' }, { transaction })
-    await recordActivity(userId, 'appointment.cancelled', { appointmentId: id }, transaction)
-    return appointment
-  })
+  return changeStatus(userId, id, 'booked', 'appointment.cancelled', () => ({
+    status: 'cancelled',
+  }))
 }

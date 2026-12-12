@@ -1,6 +1,6 @@
 import express from 'express'
 import createError from 'http-errors'
-import { appointmentRoutes, slotRoutes } from './modules/appointments/index.ts'
+import { appointmentRoutes, slotRoutes, waitingRoomRoutes } from './modules/appointments/index.ts'
 import { authRoutes, requireLogin } from './modules/auth/index.ts'
 import { patientRoutes } from './modules/patients/index.ts'
 import { practitionerRoutes } from './modules/practitioners/index.ts'
@@ -18,6 +18,7 @@ app.use('/api/auth', authRoutes)
 app.use('/api', requireLogin)
 app.use('/api/appointments', appointmentRoutes)
 app.use('/api/slots', slotRoutes)
+app.use('/api/waiting-room', waitingRoomRoutes)
 app.use('/api/patients', patientRoutes)
 app.use('/api/practitioners', practitionerRoutes)
 
