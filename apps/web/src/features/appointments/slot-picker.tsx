@@ -30,6 +30,7 @@ const isSameSlot = (a: SlotDto | null, b: SlotDto) =>
   a?.startsAt === b.startsAt && a.practitioner.id === b.practitioner.id
 
 type SlotPickerProps = {
+  slotsPath?: string
   serviceId: number
   patientId: number
   ignoredAppointmentId?: number
@@ -49,16 +50,19 @@ export function SlotPicker(props: SlotPickerProps) {
 
   const { after, before } = { after: undefined, before: undefined, ...partsOfDay[partOfDay] }
   const practitioners = usePractitioners()
-  const slots = useSlots({
-    serviceId,
-    patientId,
-    practitionerId,
-    ignoredAppointmentId,
-    from,
-    to: addDays(from, daysShown - 1),
-    after,
-    before,
-  })
+  const slots = useSlots(
+    {
+      serviceId,
+      patientId,
+      practitionerId,
+      ignoredAppointmentId,
+      from,
+      to: addDays(from, daysShown - 1),
+      after,
+      before,
+    },
+    props.slotsPath,
+  )
 
   const today = clinicToday()
   const weekBefore = addDays(from, -daysShown)

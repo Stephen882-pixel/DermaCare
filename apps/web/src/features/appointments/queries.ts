@@ -27,13 +27,13 @@ export type SlotSearch = {
   before?: string
 }
 
-export function useSlots(search: SlotSearch) {
+export function useSlots(search: SlotSearch, path = '/slots') {
   const entries = Object.entries(search).filter(([, value]) => value !== undefined)
   const params = new URLSearchParams(entries.map(([name, value]) => [name, String(value)]))
 
   return useQuery({
-    queryKey: ['slots', params.toString()],
-    queryFn: () => api<SlotDto[]>(`/slots?${params}`),
+    queryKey: ['slots', path, params.toString()],
+    queryFn: () => api<SlotDto[]>(`${path}?${params}`),
   })
 }
 
