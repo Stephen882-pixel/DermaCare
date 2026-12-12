@@ -1,0 +1,120 @@
+import request from 'supertest'
+import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
+import { app } from '../src/app.ts'
+import { sequelize } from '../src/database/sequelize.ts'
+import { Patient } from '../src/modules/patients/models/patient.model.ts'
+import { logIn } from './log-in.ts'
+
+const wanjiru = {
+  name: 'Wanjiru Njoroge',
+  phone: '+254700000001',
+  dateOfBirth: '1994-03-18',
+  payer: 'self',
+  notes: 'Prefers Saturdays',
+} as const
+
+const daniel = {
+  name: 'Daniel Maina',
+  phone: '+254700000002',
+  dateOfBirth: '1981-07-02',
+  payer: 'sha',
+} as const
+
+const api = request.agent(app)
+
+beforeAll(async () => {
+  api.auth(await logIn(), { type: 'bearer' })
+})
+beforeEach(() => Patient.destroy({ truncate: true, cascade: true }))
+afterAll(() => sequelize.close())
+
+describe('POST /api/patients', () => {
+  test('registers a patient', async () => {
+    const response = await api.post('/api/patients').send(wanjiru)
+
+    expect(response.status).toBe(201)
+    expect(response.body).toEqual({ id: expect.any(Number), ...wanjiru })
+  })
+
+  test('stores a local phone number in the international form', async () => {
+    const response = await api.post('/api/patients').send({ ...daniel, phone: '0700 000 002' })
+
+    expect(response.body).toMatchObject({ phone: '+254700000002', notes: '' })
+  })
+
+  test.each([
+    ['name', ' '],
+    ['phone', '12345'],
+    ['dateOfBirth', '2999-01-01'],
+    ['dateOfBirth', '1994-02-30'],
+    ['payer', 'credit'],
+  ])('refuses %s "%s"', async (field, value) => {
+    const response = await api.post('/api/patients').send({ ...wanjiru, [field]: value })
+
+    expect(response.status).toBe(400)
+    expect(Object.keys(response.body.fields)).toEqual([field])
+  })
+})
+
+describe('GET /api/patients', () => {
+  beforeEach(() => Patient.bulkCreate([wanjiru, daniel]))
+
+  test.each([
+    ['part of a name', 'njor', ['Wanjiru Njoroge']],
+    ['a local phone number', '0700 000 002', ['Daniel Maina']],
+    ['an international phone number', '+254 700 000 001', ['Wanjiru Njoroge']],
+    ['nothing', '', ['Daniel Maina', 'Wanjiru Njoroge']],
+    ['a wildcard', '%', []],
+    ['a name with a digit', 'Daniel 2', []],
+  ])('searches by %s', async (_case, search, names) => {
+    const response = await api.get('/api/patients').query({ search })
+
+    expect(response.body.map((patient: Patient) => patient.name)).toEqual(names)
+  })
+
+  test('leaves out the date of birth and notes', async () => {
+    const response = await api.get('/api/patients').query({ search: 'wanjiru' })
+
+    expect(response.body).toEqual([
+      { id: expect.any(Number), name: wanjiru.name, phone: wanjiru.phone },
+    ])
+  })
+})
+
+describe('GET and PATCH /api/patients/:id', () => {
+  let url: string
+
+  beforeEach(async () => {
+    const patient = await Patient.create(wanjiru)
+    url = `/api/patients/${patient.id}`
+  })
+
+  test('shows the whole patient', async () => {
+    const response = await api.get(url)
+
+    expect(response.body).toMatchObject(wanjiru)
+  })
+
+  test('changes only the fields that were sent', async () => {
+    const response = await api.patch(url).send({ payer: 'private' })
+
+    expect(response.status).toBe(200)
+    expect(response.body).toMatchObject({ ...wanjiru, payer: 'private' })
+    expect((await api.get(url)).body).toEqual(response.body)
+  })
+
+  test('cannot change the id', async () => {
+    const response = await api.patch(url).send({ id: 999 })
+
+    expect(url).toBe(`/api/patients/${response.body.id}`)
+  })
+
+  test.each([
+    ['999999', 404],
+    ['abc', 400],
+    ['99999999999', 400],
+  ])('answers for id %s with %i', async (id, status) => {
+    expect((await api.get(`/api/patients/${id}`)).status).toBe(status)
+    expect((await api.patch(`/api/patients/${id}`).send({})).status).toBe(status)
+  })
+})
