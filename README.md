@@ -6,16 +6,23 @@ The full requirements are in [PROMPT.md](PROMPT.md).
 
 ## Run it locally
 
-Needs Node.js 24 or newer.
+Needs Node.js 24 or newer and Docker.
 
 ```sh
 npm install
+cp .env.example .env
+docker compose up -d --wait
+npm run db:migrate
 npm run dev:api
 ```
 
-The API runs on http://localhost:3000. Check it with `GET /health`.
+The API runs on http://localhost:3000. Check it with `GET /health`. Postgres runs on port 5434.
+
+`npm run db:rollback` undoes the last migration.
 
 ## Checks
+
+The tests use their own database, `dermacare_test`, in the same Postgres container.
 
 ```sh
 npm run lint
