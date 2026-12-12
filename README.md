@@ -41,11 +41,11 @@ npm run db:create-seeder -- patients.ts
 
 These rules are invented for the demo. They are not what SHA or any private insurer really pays.
 
-| Payer | Share of an insured service |
-| --- | --- |
-| Self | 0% |
-| SHA | 60% |
-| Private | 80% |
+| Payer   | Share of an insured service |
+| ------- | --------------------------- |
+| Self    | 0%                          |
+| SHA     | 60%                         |
+| Private | 80%                         |
 
 Insurance pays nothing for laser sessions and chemical peels.
 
