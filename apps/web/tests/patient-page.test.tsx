@@ -81,7 +81,7 @@ beforeEach(() => {
       return Response.json({ error: 'Patient not found' }, { status: 404 })
     }
     if (path === '/api/appointments?patientId=3') return Response.json(appointments)
-    if (path === '/api/bills?patientId=3&unpaid=true') return Response.json([bill])
+    if (path === '/api/bills?unpaid=true&patientId=3') return Response.json([bill])
     return Response.json([])
   })
 })
