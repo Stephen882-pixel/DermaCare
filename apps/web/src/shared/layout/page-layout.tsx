@@ -1,0 +1,17 @@
+import { Outlet } from 'react-router'
+import { MainMenu } from './main-menu.tsx'
+import './page-layout.css'
+
+export function PageLayout() {
+  return (
+    <div className="layout">
+      <a className="skip-link" href="#content">
+        Skip to content
+      </a>
+      <MainMenu />
+      <main id="content" className="content" tabIndex={-1}>
+        <Outlet />
+      </main>
+    </div>
+  )
+}

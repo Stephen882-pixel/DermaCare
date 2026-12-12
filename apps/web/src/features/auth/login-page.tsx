@@ -1,5 +1,5 @@
 import type { LoginResultDto } from '@dermacare/shared'
-import { useMutation } from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import type { FormEvent } from 'react'
 import { Navigate } from 'react-router'
 import { api, ApiError } from '../../shared/api.ts'
@@ -10,10 +10,14 @@ import './login-page.css'
 
 export function LoginPage() {
   const session = useSession()
+  const queryClient = useQueryClient()
   const login = useMutation({
     mutationFn: (credentials: object) =>
       api<LoginResultDto>('/auth/login', { method: 'POST', body: credentials }),
-    onSuccess: setSession,
+    onSuccess: (newSession) => {
+      queryClient.clear()
+      setSession(newSession)
+    },
   })
 
   if (session) return <Navigate to="/" replace />
@@ -27,6 +31,7 @@ export function LoginPage() {
 
   return (
     <main className="login">
+      <title>Log in · DermaCare</title>
       <form className="login-card" onSubmit={submit} noValidate>
         <div>
           <p className="login-brand">DermaCare</p>

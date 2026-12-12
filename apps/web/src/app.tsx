@@ -1,26 +1,19 @@
 import { Navigate, Route, Routes } from 'react-router'
 import { LoginPage, RequireLogin } from './features/auth/index.ts'
-import { setSession, useSession } from './shared/session.ts'
-import { Button } from './shared/ui/button.tsx'
-
-function TodayPage() {
-  const session = useSession()
-
-  return (
-    <main>
-      <h1>Today</h1>
-      <p>Logged in as {session?.user.name}</p>
-      <Button onClick={() => setSession(null)}>Log out</Button>
-    </main>
-  )
-}
+import { ComingPage } from './shared/layout/coming-page.tsx'
+import { PageLayout } from './shared/layout/page-layout.tsx'
 
 export function App() {
   return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />
       <Route element={<RequireLogin />}>
-        <Route path="/" element={<TodayPage />} />
+        <Route element={<PageLayout />}>
+          <Route path="/" element={<ComingPage title="Today" />} />
+          <Route path="/patients" element={<ComingPage title="Patients" />} />
+          <Route path="/billing" element={<ComingPage title="Billing" />} />
+          <Route path="/overview" element={<ComingPage title="Overview" />} />
+        </Route>
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
