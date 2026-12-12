@@ -2,10 +2,12 @@ import type { ErrorDto } from '@dermacare/shared'
 import { getSession, setSession } from './session.ts'
 
 export class ApiError extends Error {
+  status: number | undefined
   fields: Record<string, string[]>
 
-  constructor({ error, fields = {} }: ErrorDto) {
+  constructor({ error, fields = {} }: ErrorDto, status?: number) {
     super(error)
+    this.status = status
     this.fields = fields
   }
 }
@@ -30,5 +32,8 @@ export async function api<Result>(
 
   if (token && response?.status === 401) setSession(null)
   const problem: ErrorDto | null = await response?.json().catch(() => null)
-  throw new ApiError(problem ?? { error: 'The server cannot be reached. Try again in a moment.' })
+  throw new ApiError(
+    problem ?? { error: 'The server cannot be reached. Try again in a moment.' },
+    response?.status,
+  )
 }
