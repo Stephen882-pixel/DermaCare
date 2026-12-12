@@ -1,7 +1,7 @@
+import { addDays, clinicDay, clinicInstant } from '@dermacare/shared'
 import createError from 'http-errors'
 import { UniqueConstraintError, type Transaction } from 'sequelize'
 import { sequelize } from '../../../database/sequelize.ts'
-import { addDays, clinicDay, clinicInstant } from '../../../shared/clinic-time.ts'
 import { recordActivity } from '../../activity/index.ts'
 import { completeVisit, getAppointment, listAppointments } from '../../appointments/index.ts'
 import { getPatient } from '../../patients/index.ts'

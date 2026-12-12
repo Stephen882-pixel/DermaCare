@@ -1,5 +1,5 @@
-import { addDays, clinicDay } from '../../../shared/clinic-time.ts'
-import { listAppointments, type AppointmentDto } from '../../appointments/index.ts'
+import { addDays, type AppointmentDto, clinicDay } from '@dermacare/shared'
+import { listAppointments } from '../../appointments/index.ts'
 import { listPayments } from '../../bills/index.ts'
 import { listPractitioners } from '../../practitioners/index.ts'
 import type { GetOverviewDto } from '../dtos/get-overview.dto.ts'

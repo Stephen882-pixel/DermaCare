@@ -1,5 +1,5 @@
-import { clinicDay, clinicInstant } from '../../../shared/clinic-time.ts'
-import type { PractitionerDto } from '../../practitioners/index.ts'
+import { clinicDay, clinicInstant } from './clinic-time.ts'
+import type { PractitionerDto } from './practitioner.ts'
 
 type Availability = Pick<PractitionerDto, 'workingHours' | 'absences'>
 

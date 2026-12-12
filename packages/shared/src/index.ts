@@ -1,2 +1,12 @@
+export type { AppointmentDto, AppointmentStatus } from './appointment.ts'
 export type { LoginResultDto, UserDto } from './auth.ts'
+export * from './clinic-time.ts'
 export type { ErrorDto } from './error.ts'
+export type {
+  AbsenceDto,
+  AbsenceReason,
+  PractitionerDto,
+  ServiceDto,
+  WorkingHoursDto,
+} from './practitioner.ts'
+export { findShift } from './shift.ts'

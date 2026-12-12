@@ -1,4 +1,4 @@
-import { addDays } from '../clinic-time.ts'
+import { addDays } from '@dermacare/shared'
 
 const maxDays = 31
 

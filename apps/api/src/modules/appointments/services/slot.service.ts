@@ -1,9 +1,8 @@
-import { addDays, addMinutes, clinicDay, clinicInstant } from '../../../shared/clinic-time.ts'
+import { addDays, addMinutes, clinicDay, clinicInstant, findShift } from '@dermacare/shared'
 import { listPractitioners } from '../../practitioners/index.ts'
 import type { FindSlotsDto } from '../dtos/find-slots.dto.ts'
 import type { SlotDto } from '../dtos/slot.dto.ts'
 import { findBusyTimes } from '../repositories/appointment.repository.ts'
-import { findShift } from './shift.ts'
 
 const stepMinutes = 15
 

@@ -1,4 +1,4 @@
-import { addDays, clinicDay, clinicInstant, clinicToday } from '../src/shared/clinic-time.ts'
+import { addDays, clinicDay, clinicInstant, clinicToday } from '@dermacare/shared'
 
 export function next(isoWeekday: number) {
   let date = addDays(clinicToday(), 1)

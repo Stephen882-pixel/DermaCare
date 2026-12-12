@@ -1,3 +1,3 @@
-import type { AppointmentDto } from './appointment.dto.ts'
+import type { AppointmentDto } from '@dermacare/shared'
 
 export type WaitingPatientDto = AppointmentDto & { waitedMinutes: number }

@@ -1,3 +1,4 @@
+import type { AppointmentStatus } from '@dermacare/shared'
 import {
   DataTypes,
   Model,
@@ -9,9 +10,6 @@ import {
 import { sequelize } from '../../../database/sequelize.ts'
 import { Patient } from '../../patients/index.ts'
 import { Practitioner, Service } from '../../practitioners/index.ts'
-
-export type AppointmentStatus =
-  'booked' | 'waiting' | 'with_doctor' | 'to_pay' | 'done' | 'missed' | 'cancelled'
 
 export const freeingStatuses: AppointmentStatus[] = ['cancelled', 'missed']
 

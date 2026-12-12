@@ -1,3 +1,4 @@
+import type { AbsenceReason } from '@dermacare/shared'
 import {
   DataTypes,
   Model,
@@ -7,8 +8,7 @@ import {
 } from 'sequelize'
 import { sequelize } from '../../../database/sequelize.ts'
 
-export const absenceReasons = ['sick', 'leave'] as const
-export type AbsenceReason = (typeof absenceReasons)[number]
+export const absenceReasons: AbsenceReason[] = ['sick', 'leave']
 
 export class Absence extends Model<InferAttributes<Absence>, InferCreationAttributes<Absence>> {
   declare id: CreationOptional<number>

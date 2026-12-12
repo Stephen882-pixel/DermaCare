@@ -1,8 +1,8 @@
+import type { PractitionerDto } from '@dermacare/shared'
 import request from 'supertest'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import { app } from '../src/app.ts'
 import { sequelize } from '../src/database/sequelize.ts'
-import type { PractitionerDto } from '../src/modules/practitioners/dtos/practitioner.dto.ts'
 import { logIn } from './log-in.ts'
 
 afterAll(() => sequelize.close())

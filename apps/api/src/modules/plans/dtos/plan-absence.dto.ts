@@ -1,5 +1,5 @@
+import { clinicToday } from '@dermacare/shared'
 import { z } from 'zod'
-import { clinicToday } from '../../../shared/clinic-time.ts'
 import { isShortRange, shortRangeError } from '../../../shared/dtos/date-range.dto.ts'
 import { absenceReasons } from '../../practitioners/index.ts'
 

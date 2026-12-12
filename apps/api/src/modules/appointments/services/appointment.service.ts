@@ -1,6 +1,13 @@
+import {
+  addDays,
+  addMinutes,
+  type AppointmentStatus,
+  clinicDay,
+  clinicInstant,
+  findShift,
+} from '@dermacare/shared'
 import createError from 'http-errors'
 import type { Transaction } from 'sequelize'
-import { addDays, addMinutes, clinicDay, clinicInstant } from '../../../shared/clinic-time.ts'
 import { recordActivity } from '../../activity/index.ts'
 import { getPatient } from '../../patients/index.ts'
 import { getPractitioner, lockPractitioner } from '../../practitioners/index.ts'
@@ -8,10 +15,9 @@ import { toAppointmentDto } from '../dtos/appointment.dto.ts'
 import type { CreateAppointmentDto } from '../dtos/create-appointment.dto.ts'
 import type { ListAppointmentsDto } from '../dtos/list-appointments.dto.ts'
 import type { UpdateAppointmentDto } from '../dtos/update-appointment.dto.ts'
-import type { Appointment, AppointmentStatus } from '../models/appointment.model.ts'
+import type { Appointment } from '../models/appointment.model.ts'
 import * as appointmentRepository from '../repositories/appointment.repository.ts'
 import { changeStatus, lockAppointment, saveBooking } from './save-booking.ts'
-import { findShift } from './shift.ts'
 
 type Booking = Pick<Appointment, 'practitionerId' | 'serviceId' | 'startsAt'>
 

@@ -1,18 +1,5 @@
-import type { Appointment, AppointmentStatus } from '../models/appointment.model.ts'
-
-export type AppointmentDto = {
-  id: number
-  courseId: number | null
-  startsAt: string
-  endsAt: string
-  status: AppointmentStatus
-  onlyWithPractitioner: boolean
-  checkedInAt: string | null
-  calledInAt: string | null
-  patient: { id: number; name: string; phone: string }
-  practitioner: { id: number; name: string }
-  service: { id: number; name: string }
-}
+import type { AppointmentDto } from '@dermacare/shared'
+import type { Appointment } from '../models/appointment.model.ts'
 
 export function toAppointmentDto(appointment: Appointment): AppointmentDto {
   const { id, courseId, startsAt, endsAt, status, onlyWithPractitioner, checkedInAt, calledInAt } =

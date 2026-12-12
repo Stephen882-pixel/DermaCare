@@ -1,5 +1,4 @@
-export type { PractitionerDto } from './dtos/practitioner.dto.ts'
-export { Absence, absenceReasons, type AbsenceReason } from './models/absence.model.ts'
+export { Absence, absenceReasons } from './models/absence.model.ts'
 export { Practitioner } from './models/practitioner.model.ts'
 export { Service } from './models/service.model.ts'
 export { createAbsence, setAbsenceConfirmed } from './repositories/absence.repository.ts'
