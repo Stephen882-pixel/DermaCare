@@ -17,3 +17,7 @@ export function findAllPractitioners() {
 export function findPractitionerById(id: number, transaction?: Transaction) {
   return Practitioner.findByPk(id, { include: details, transaction })
 }
+
+export async function lockPractitioner(id: number, transaction: Transaction) {
+  await Practitioner.findByPk(id, { transaction, lock: transaction.LOCK.UPDATE })
+}

@@ -16,7 +16,10 @@ type Filter = {
   status?: AppointmentStatus
 }
 
-export function findAppointments({ startsFrom, startsBefore, ...columns }: Filter) {
+export function findAppointments(
+  { startsFrom, startsBefore, ...columns }: Filter,
+  transaction?: Transaction,
+) {
   const where: WhereOptions<Appointment>[] = Object.entries(columns)
     .filter(([, value]) => value)
     .map(([column, value]) => ({ [column]: value }))
@@ -27,6 +30,7 @@ export function findAppointments({ startsFrom, startsBefore, ...columns }: Filte
     where: { [Op.and]: where },
     include: details,
     order: ['startsAt', 'id'],
+    transaction,
   })
 }
 
@@ -50,6 +54,15 @@ export function createAppointment(data: CreationAttributes<Appointment>, transac
 
 export function lockAppointment(id: number, transaction: Transaction) {
   return Appointment.findByPk(id, { transaction, lock: transaction.LOCK.UPDATE })
+}
+
+export function lockAppointments(ids: number[], transaction: Transaction) {
+  return Appointment.findAll({
+    where: { id: ids },
+    order: ['id'],
+    transaction,
+    lock: transaction.LOCK.UPDATE,
+  })
 }
 
 export function loadDetails(appointment: Appointment, transaction: Transaction) {

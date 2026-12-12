@@ -25,6 +25,9 @@ export type ActivityAction =
   | 'patient.registered'
   | 'plan.created'
   | 'plan.change_edited'
+  | 'plan.approved'
+  | 'plan.cancelled'
+  | 'plan.undone'
   | 'patient.updated'
   | 'patient.family_linked'
 

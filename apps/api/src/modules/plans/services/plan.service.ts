@@ -14,6 +14,7 @@ import type { EditChangeDto } from '../dtos/edit-change.dto.ts'
 import type { PlanAbsenceDto } from '../dtos/plan-absence.dto.ts'
 import { toPlanDto } from '../dtos/plan.dto.ts'
 import type { PlanChange } from '../models/plan-change.model.ts'
+import type { PlanStatus } from '../models/plan.model.ts'
 import * as planRepository from '../repositories/plan.repository.ts'
 import { findNewTimes, pickNearest, type TakenTime } from './new-times.ts'
 
@@ -79,6 +80,13 @@ export async function planAbsence(
   return getPlan(planId)
 }
 
+export async function lockPlan(id: number, expected: PlanStatus, transaction: Transaction) {
+  await planRepository.lockPlan(id, transaction)
+  const plan = await findPlan(id, transaction)
+  if (plan.status !== expected) throw createError(409, `This plan is ${plan.status}`)
+  return plan
+}
+
 async function findPlan(id: number, transaction?: Transaction) {
   const plan = await planRepository.findPlanById(id, transaction)
   if (!plan) throw createError(404, 'Plan not found')
@@ -109,9 +117,7 @@ export async function editChange(
   { practitionerId, startsAt }: EditChangeDto,
 ) {
   await sequelize.transaction(async (transaction) => {
-    await planRepository.lockPlan(planId, transaction)
-    const { status, absence, changes } = await findPlan(planId, transaction)
-    if (status !== 'open') throw createError(409, `This plan is ${status}`)
+    const { absence, changes } = await lockPlan(planId, 'open', transaction)
 
     const change = changes.find(({ id }) => id === changeId)
     if (!change) throw createError(404, 'This change is not in the plan')

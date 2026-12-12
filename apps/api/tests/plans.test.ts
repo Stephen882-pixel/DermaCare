@@ -85,6 +85,7 @@ describe('POST /api/practitioners/:id/absences', () => {
       kind: 'absence',
       status: 'open',
       createdAt: expect.any(String),
+      approvedAt: null,
       absence: { practitionerId: otieno, from: monday, to: monday, reason: 'sick' },
       changes: [
         {
