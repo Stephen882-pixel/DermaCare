@@ -1,0 +1,26 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: dermacare
+      POSTGRES_PASSWORD: dermacare
+      POSTGRES_DB: dermacare
+    ports:
+      - '127.0.0.1:5434:5432'
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    configs:
+      - source: create-test-database
+        target: /docker-entrypoint-initdb.d/create-test-database.sql
+    healthcheck:
+      test: pg_isready -h localhost -U dermacare
+      start_period: 60s
+      interval: 2s
+      retries: 15
+
+configs:
+  create-test-database:
+    content: CREATE DATABASE dermacare_test;
+
+volumes:
+  postgres-data:
