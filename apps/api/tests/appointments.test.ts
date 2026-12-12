@@ -56,6 +56,8 @@ describe('POST /api/appointments', () => {
       endsAt: new Date(at(monday, '10:30')).toISOString(),
       status: 'booked',
       onlyWithPractitioner: true,
+      checkedInAt: null,
+      calledInAt: null,
       patient: { id: wanjiru.id, name: 'Wanjiru Njoroge', phone: '+254700000001' },
       practitioner: { id: otieno, name: 'Dr. Samuel Otieno' },
       service: { id: consultation, name: 'New patient consultation' },
