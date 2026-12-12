@@ -20,11 +20,6 @@
   padding: 4px 12px 12px;
 }
 
-.waiting-room [role='alert'] {
-  color: var(--danger);
-  font-weight: 600;
-}
-
 .waiting-room-scroll {
   position: relative;
   overflow-x: auto;

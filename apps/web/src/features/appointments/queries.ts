@@ -9,12 +9,14 @@ export function useAppointmentsOn(date: string) {
   })
 }
 
-export function useCallIn() {
+export type BookingAction = 'check-in' | 'call-in' | 'finish' | 'missed' | 'cancel'
+
+export function useBookingAction() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: (id: number) =>
-      api<AppointmentDto>(`/appointments/${id}/call-in`, { method: 'POST' }),
+    mutationFn: ({ id, action }: { id: number; action: BookingAction }) =>
+      api<AppointmentDto>(`/appointments/${id}/${action}`, { method: 'POST' }),
     onSettled: () => queryClient.invalidateQueries({ queryKey: ['appointments'] }),
   })
 }

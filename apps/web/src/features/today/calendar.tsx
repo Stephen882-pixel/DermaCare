@@ -1,31 +1,17 @@
-import {
-  findShift,
-  formatTime,
-  type AppointmentDto,
-  type AppointmentStatus,
-  type PractitionerDto,
-} from '@dermacare/shared'
+import { findShift, formatTime, type AppointmentDto, type PractitionerDto } from '@dermacare/shared'
 import { useNow } from '../../shared/use-now.ts'
+import { statusLabels } from '../appointments/status-labels.ts'
 import { findRange, listRows, place, type CalendarRange } from './calendar-layout.ts'
 import './calendar.css'
-
-const statusLabels: Record<AppointmentStatus, string> = {
-  booked: '',
-  waiting: 'Waiting',
-  with_doctor: 'In the room',
-  to_pay: 'To pay',
-  done: 'Done',
-  missed: 'Did not arrive',
-  cancelled: 'Cancelled',
-}
 
 type CalendarProps = {
   date: string
   practitioners: PractitionerDto[]
   appointments: AppointmentDto[]
+  onSelect: (appointment: AppointmentDto) => void
 }
 
-export function Calendar({ date, practitioners, appointments }: CalendarProps) {
+export function Calendar({ date, practitioners, appointments, onSelect }: CalendarProps) {
   const now = useNow()
   const visible = appointments.filter(({ status }) => status !== 'cancelled')
   const range = findRange(date, practitioners, visible)
@@ -49,6 +35,7 @@ export function Calendar({ date, practitioners, appointments }: CalendarProps) {
             range={range}
             practitioner={practitioner}
             appointments={visible.filter((visit) => visit.practitioner.id === practitioner.id)}
+            onSelect={onSelect}
           />
         ))}
         {isNowVisible && (
@@ -66,9 +53,11 @@ type PractitionerColumnProps = {
   range: CalendarRange
   practitioner: PractitionerDto
   appointments: AppointmentDto[]
+  onSelect: (appointment: AppointmentDto) => void
 }
 
-function PractitionerColumn({ date, range, practitioner, appointments }: PractitionerColumnProps) {
+function PractitionerColumn(props: PractitionerColumnProps) {
+  const { date, range, practitioner, appointments, onSelect } = props
   const { id, name, role, absences } = practitioner
   const absence = absences.find(({ from, to }) => from <= date && date <= to)
   const shift = findShift(practitioner, date)
@@ -91,7 +80,12 @@ function PractitionerColumn({ date, range, practitioner, appointments }: Practit
         ))}
         <ul>
           {appointments.map((appointment) => (
-            <Booking key={appointment.id} range={range} appointment={appointment} />
+            <Booking
+              key={appointment.id}
+              range={range}
+              appointment={appointment}
+              onSelect={onSelect}
+            />
           ))}
         </ul>
       </div>
@@ -99,24 +93,32 @@ function PractitionerColumn({ date, range, practitioner, appointments }: Practit
   )
 }
 
-function Booking({ range, appointment }: { range: CalendarRange; appointment: AppointmentDto }) {
+type BookingProps = {
+  range: CalendarRange
+  appointment: AppointmentDto
+  onSelect: (appointment: AppointmentDto) => void
+}
+
+function Booking({ range, appointment, onSelect }: BookingProps) {
   const { status, patient, service } = appointment
   const startsAt = new Date(appointment.startsAt)
   const endsAt = new Date(appointment.endsAt)
   const position = place(range, startsAt, endsAt)
   const times = `${formatTime(startsAt)} to ${formatTime(endsAt)}`
-  const details = [service.name, statusLabels[status]].filter(Boolean).join(' · ')
+  const details = status === 'booked' ? service.name : `${service.name} · ${statusLabels[status]}`
 
   return (
-    <li
-      className="booking"
-      data-status={status}
-      data-short={position.height < 40 || undefined}
-      style={position}
-      title={`${times}, ${patient.name}, ${details}`}
-    >
-      <span className="visually-hidden">{times}</span>
-      <strong>{patient.name}</strong> <span>{details}</span>
+    <li className="booking" style={position}>
+      <button
+        type="button"
+        data-status={status}
+        data-short={position.height < 40 || undefined}
+        title={`${times}, ${patient.name}, ${details}`}
+        onClick={() => onSelect(appointment)}
+      >
+        <span className="visually-hidden">{times}</span>
+        <strong>{patient.name}</strong> <span>{details}</span>
+      </button>
     </li>
   )
 }

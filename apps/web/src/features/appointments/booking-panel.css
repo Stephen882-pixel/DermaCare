@@ -1,0 +1,24 @@
+.booking-details {
+  display: grid;
+  grid-template-columns: 72px 1fr;
+  gap: 10px 12px;
+  margin: 0;
+}
+
+.booking-details dt {
+  color: var(--text-quiet);
+}
+
+.booking-details dd {
+  margin: 0;
+}
+
+.booking-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+p + .booking-actions {
+  margin-top: 12px;
+}

@@ -1,7 +1,10 @@
 import { clinicDay, findShift, formatLongDate, formatTime } from '@dermacare/shared'
+import { useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { useNow } from '../../shared/use-now.ts'
 import { Card } from '../../shared/ui/card.tsx'
+import { ErrorMessage } from '../../shared/ui/error-message.tsx'
+import { BookingPanel } from '../appointments/booking-panel.tsx'
 import { useAppointmentsOn } from '../appointments/queries.ts'
 import { usePractitioners } from '../practitioners/queries.ts'
 import { Calendar } from './calendar.tsx'
@@ -26,6 +29,8 @@ export function TodayPage() {
   const practitioners = usePractitioners()
   const appointments = useAppointmentsOn(date)
   const waiting = date === today && appointments.data ? listWaiting(appointments.data, now) : null
+  const [selectedId, setSelectedId] = useState<number>()
+  const selected = appointments.data?.find(({ id }) => id === selectedId)
   const error = practitioners.error ?? appointments.error
 
   const shifts = practitioners.data?.flatMap((person) => findShift(person, date) ?? []) ?? []
@@ -55,18 +60,26 @@ export function TodayPage() {
       {appointments.data && <DayNumbers appointments={appointments.data} waiting={waiting} />}
 
       <Card>
-        {error && <p role="alert">{error.message}</p>}
+        <ErrorMessage error={error} />
         {!error && !(practitioners.data && appointments.data) && <p>Loading the calendar…</p>}
         {practitioners.data && appointments.data && (
           <Calendar
             date={date}
             practitioners={practitioners.data}
             appointments={appointments.data}
+            onSelect={({ id }) => setSelectedId(id)}
           />
         )}
       </Card>
 
       {waiting && <WaitingRoom waiting={waiting} />}
+      {selected && (
+        <BookingPanel
+          key={selected.id}
+          appointment={selected}
+          onClose={() => setSelectedId(undefined)}
+        />
+      )}
     </>
   )
 }
