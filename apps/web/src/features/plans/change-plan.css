@@ -1,0 +1,67 @@
+.change-plan {
+  margin: -8px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.change-plan > li {
+  display: grid;
+  grid-template-columns: minmax(150px, 1fr) minmax(0, 2fr);
+  gap: 4px 20px;
+  padding: 14px 0;
+}
+
+.change-plan > li + li {
+  border-top: 1px solid var(--line-soft);
+}
+
+.change-patient {
+  display: flex;
+  flex-direction: column;
+}
+
+.change-patient a {
+  font-weight: 600;
+}
+
+.change-patient span,
+.change-reason {
+  color: var(--text-quiet);
+  font-size: 13px;
+}
+
+.change-times s {
+  margin-right: 6px;
+  color: var(--text-quiet);
+}
+
+.change-times strong {
+  color: var(--practitioner-ink);
+  font-weight: 600;
+}
+
+.change-times .change-missing {
+  color: var(--danger);
+}
+
+.change-times summary {
+  display: inline-block;
+  padding: 6px 0;
+  color: var(--main);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.change-times details p {
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--ground);
+  font-size: 13px;
+}
+
+@media (max-width: 640px) {
+  .change-plan > li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
