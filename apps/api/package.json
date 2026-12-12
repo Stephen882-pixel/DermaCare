@@ -9,7 +9,9 @@
     "test": "vitest run",
     "db:migrate": "node --env-file=../../.env src/database/migrate.ts up",
     "db:rollback": "node --env-file=../../.env src/database/migrate.ts down",
-    "db:seed": "node --env-file=../../.env src/database/seed.ts up"
+    "db:seed": "node --env-file=../../.env src/database/seed.ts up",
+    "db:create-migration": "node --env-file=../../.env src/database/migrate.ts create --name",
+    "db:create-seeder": "node --env-file=../../.env src/database/seed.ts create --name"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

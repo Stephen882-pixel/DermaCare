@@ -21,6 +21,13 @@ The API runs on http://localhost:3000. Check it with `GET /health`. Postgres run
 
 `npm run db:rollback` undoes the last migration.
 
+Never name a migration or seeder file by hand. These commands create one with a timestamp:
+
+```sh
+npm run db:create-migration -- create-patients.ts
+npm run db:create-seeder -- patients.ts
+```
+
 ## Log in
 
 `npm run db:seed` adds the receptionist, Wambui Kariuki:
