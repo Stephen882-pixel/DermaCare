@@ -1,5 +1,5 @@
 import { Op, type CreationAttributes, type WhereOptions } from 'sequelize'
-import { Appointment } from '../models/appointment.model.ts'
+import { Appointment, freeingStatuses } from '../models/appointment.model.ts'
 
 const details = ['patient', 'practitioner', 'service']
 
@@ -21,6 +21,16 @@ export function findAppointments({ startsFrom, startsBefore, ...ids }: Filter) {
     where: { [Op.and]: where },
     include: details,
     order: ['startsAt', 'id'],
+  })
+}
+
+export function findBusyTimes(startsFrom: Date, startsBefore: Date) {
+  return Appointment.findAll({
+    attributes: ['practitionerId', 'startsAt', 'endsAt'],
+    where: {
+      startsAt: { [Op.gte]: startsFrom, [Op.lt]: startsBefore },
+      status: { [Op.notIn]: freeingStatuses },
+    },
   })
 }
 

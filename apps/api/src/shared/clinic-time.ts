@@ -12,3 +12,13 @@ export function clinicToday() {
 export function clinicInstant(date: string, time: string) {
   return new Date(`${date}T${time}:00+0${offsetHours}:00`)
 }
+
+export function addDays(date: string, days: number) {
+  const result = new Date(date)
+  result.setUTCDate(result.getUTCDate() + days)
+  return result.toISOString().slice(0, 10)
+}
+
+export function addMinutes(instant: Date, minutes: number) {
+  return new Date(instant.getTime() + minutes * 60 * 1000)
+}

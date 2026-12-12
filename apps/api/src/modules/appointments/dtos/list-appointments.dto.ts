@@ -1,13 +1,12 @@
 import { z } from 'zod'
-
-const id = z.coerce.number().pipe(z.int32().positive())
+import { idFromText } from '../../../shared/dtos/id-param.dto.ts'
 
 export const listAppointmentsDto = z
   .object({
     from: z.iso.date().optional(),
     to: z.iso.date().optional(),
-    patientId: id.optional(),
-    practitionerId: id.optional(),
+    patientId: idFromText.optional(),
+    practitionerId: idFromText.optional(),
   })
   .refine(({ from, to, patientId }) => patientId || (from && to), {
     path: ['from'],
