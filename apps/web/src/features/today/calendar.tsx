@@ -1,5 +1,6 @@
 import { findShift, formatTime, type AppointmentDto, type PractitionerDto } from '@dermacare/shared'
 import { useNow } from '../../shared/use-now.ts'
+import { absenceLabels } from '../plans/absence-reasons.ts'
 import { statusLabels } from '../appointments/status-labels.ts'
 import { findRange, listRows, place, type CalendarRange } from './calendar-layout.ts'
 import './calendar.css'
@@ -69,7 +70,7 @@ function PractitionerColumn(props: PractitionerColumnProps) {
     <section className="calendar-column" data-practitioner={id} aria-label={name}>
       <header>
         <h2>{name}</h2>
-        <p>{absence ? `Away, ${absence.reason === 'sick' ? 'sick' : 'on leave'}` : role}</p>
+        <p>{absence ? `Away, ${absenceLabels[absence.reason]}` : role}</p>
       </header>
       <div
         className="calendar-day"

@@ -1,0 +1,12 @@
+.plan-header p {
+  margin-top: 4px;
+  color: var(--text-quiet);
+}
+
+.plan-status {
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: var(--main-tint);
+  color: var(--main);
+  font-weight: 600;
+}
