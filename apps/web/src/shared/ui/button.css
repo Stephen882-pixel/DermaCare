@@ -1,0 +1,32 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.button:hover {
+  background: var(--ground);
+}
+
+.button-main {
+  border-color: var(--main);
+  background: var(--main);
+  color: var(--surface);
+}
+
+.button-main:hover {
+  background: var(--main-dark);
+}
+
+.button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}

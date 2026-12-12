@@ -6,14 +6,15 @@
     "node": ">=24"
   },
   "workspaces": [
-    "apps/*"
+    "apps/*",
+    "packages/*"
   ],
   "scripts": {
     "dev:api": "npm run dev --workspace apps/api",
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",
     "typecheck": "npm run typecheck --workspaces",
-    "test": "npm run test --workspaces",
+    "test": "npm run test --workspaces --if-present",
     "db:migrate": "npm run db:migrate --workspace apps/api",
     "db:rollback": "npm run db:rollback --workspace apps/api",
     "db:seed": "npm run db:seed --workspace apps/api",

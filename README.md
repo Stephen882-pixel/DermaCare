@@ -19,7 +19,7 @@ npm run dev:api
 
 The API runs on http://localhost:3000. Check it with `GET /health`. Postgres runs on port 5434.
 
-The website runs separately, on http://localhost:5173:
+The website runs separately, on http://localhost:5173. It needs the API, so keep both running:
 
 ```sh
 npm run dev:web

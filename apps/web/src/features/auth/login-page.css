@@ -1,0 +1,36 @@
+.login {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  padding: 24px 16px;
+}
+
+.login-card {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: 100%;
+  max-width: 400px;
+  padding: 32px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.login-brand {
+  margin-bottom: 12px;
+  color: var(--main);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.login-error {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.login-note {
+  color: var(--text-quiet);
+  font-size: 13px;
+}
