@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { relationships } from '../models/family-link.model.ts'
+import { relationships } from '@dermacare/shared'
 
 export const addFamilyMemberDto = z.object({
   relativeId: z.int32().positive(),

@@ -1,3 +1,4 @@
+import type { Relationship } from '@dermacare/shared'
 import {
   DataTypes,
   Model,
@@ -7,9 +8,6 @@ import {
 } from 'sequelize'
 import { sequelize } from '../../../database/sequelize.ts'
 import { Patient } from './patient.model.ts'
-
-export const relationships = ['parent', 'child', 'spouse', 'sibling', 'other'] as const
-export type Relationship = (typeof relationships)[number]
 
 export class FamilyLink extends Model<
   InferAttributes<FamilyLink>,

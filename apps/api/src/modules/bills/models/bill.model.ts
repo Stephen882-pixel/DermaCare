@@ -1,3 +1,4 @@
+import type { Payer } from '@dermacare/shared'
 import {
   DataTypes,
   Model,
@@ -8,7 +9,7 @@ import {
 } from 'sequelize'
 import { sequelize } from '../../../database/sequelize.ts'
 import { Appointment } from '../../appointments/index.ts'
-import { Patient, type Payer } from '../../patients/index.ts'
+import { Patient } from '../../patients/index.ts'
 import { BillItem } from './bill-item.model.ts'
 import { Payment } from './payment.model.ts'
 

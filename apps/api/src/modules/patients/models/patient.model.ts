@@ -1,3 +1,4 @@
+import type { Payer } from '@dermacare/shared'
 import {
   DataTypes,
   Model,
@@ -8,9 +9,6 @@ import {
 } from 'sequelize'
 import { sequelize } from '../../../database/sequelize.ts'
 import type { FamilyLink } from './family-link.model.ts'
-
-export const payers = ['self', 'sha', 'private'] as const
-export type Payer = (typeof payers)[number]
 
 export class Patient extends Model<InferAttributes<Patient>, InferCreationAttributes<Patient>> {
   declare id: CreationOptional<number>

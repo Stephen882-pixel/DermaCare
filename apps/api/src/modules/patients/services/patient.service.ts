@@ -1,3 +1,4 @@
+import type { Relationship } from '@dermacare/shared'
 import createError from 'http-errors'
 import { sequelize } from '../../../database/sequelize.ts'
 import { recordActivity } from '../../activity/index.ts'
@@ -5,7 +6,6 @@ import type { AddFamilyMemberDto } from '../dtos/add-family-member.dto.ts'
 import type { CreatePatientDto } from '../dtos/create-patient.dto.ts'
 import { toPatientDto, toPatientSummaryDto } from '../dtos/patient.dto.ts'
 import type { UpdatePatientDto } from '../dtos/update-patient.dto.ts'
-import type { Relationship } from '../models/family-link.model.ts'
 import { saveFamilyLinks } from '../repositories/family-link.repository.ts'
 import * as patientRepository from '../repositories/patient.repository.ts'
 
