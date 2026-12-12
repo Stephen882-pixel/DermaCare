@@ -7,6 +7,7 @@ import { App } from './app.tsx'
 import './styles/tokens.css'
 import './styles/base.css'
 import './styles/practitioners.css'
+import './styles/table.css'
 
 const queryClient = new QueryClient()
 

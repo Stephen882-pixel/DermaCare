@@ -1,0 +1,11 @@
+.register-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.register-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

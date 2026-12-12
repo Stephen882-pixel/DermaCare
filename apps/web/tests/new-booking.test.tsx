@@ -100,7 +100,7 @@ test('finds a child by the name of the mother, and says when nobody is found', a
 
   await userEvent.type(dialog.getByLabelText('Patient'), 'achieng')
   expect((await dialog.findByRole('listitem')).textContent).toBe(
-    'Brian Odhiambo+254700000003 · parent: Achieng Odhiambo',
+    'Brian Odhiambo+254 700 000 003 · Parent: Achieng Odhiambo',
   )
   await userEvent.type(dialog.getByLabelText('Patient'), 'x')
   expect(await dialog.findByText('No patient found.')).toBeDefined()
@@ -113,7 +113,7 @@ test('books a time and then shows the message', async () => {
   await userEvent.click(dialog.getByRole('button', { name: 'Book 14 Dec at 15:30' }))
 
   const panel = within(await screen.findByRole('dialog', { name: 'Brian Odhiambo' }))
-  expect(await panel.findByLabelText('Message to +254700000003')).toBeDefined()
+  expect(await panel.findByLabelText('Message to +254 700 000 003')).toBeDefined()
   expect(posts).toEqual([
     {
       path: '/api/appointments',

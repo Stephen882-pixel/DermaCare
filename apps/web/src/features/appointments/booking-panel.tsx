@@ -1,5 +1,6 @@
 import { clinicDay, formatClinicTime, formatTime, type AppointmentDto } from '@dermacare/shared'
 import { useState } from 'react'
+import { formatPhone } from '../../shared/format-phone.ts'
 import { useNow } from '../../shared/use-now.ts'
 import { Button } from '../../shared/ui/button.tsx'
 import { Dialog } from '../../shared/ui/dialog.tsx'
@@ -46,7 +47,7 @@ export function BookingPanel(props: BookingPanelProps) {
           {appointment.onlyWithPractitioner && ' Only wants to see this person'}
         </dd>
         <dt>Phone</dt>
-        <dd>{patient.phone}</dd>
+        <dd>{formatPhone(patient.phone)}</dd>
         <dt>Status</dt>
         <dd>{statusLabels[status]}</dd>
       </dl>

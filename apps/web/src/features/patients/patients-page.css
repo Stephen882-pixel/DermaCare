@@ -1,0 +1,25 @@
+.patients-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.patients-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.patients-card > .text-field {
+  max-width: 420px;
+}
+
+.patients-card .table-scroll {
+  margin: 0 -12px;
+}
+
+.patients-more {
+  color: var(--text-quiet);
+}

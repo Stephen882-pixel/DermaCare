@@ -45,16 +45,16 @@ describe('POST /api/patients', () => {
   })
 
   test.each([
-    ['name', ' '],
-    ['phone', '12345'],
-    ['dateOfBirth', '2999-01-01'],
-    ['dateOfBirth', '1994-02-30'],
-    ['payer', 'credit'],
-  ])('refuses %s "%s"', async (field, value) => {
+    ['name', ' ', 'Enter a name'],
+    ['phone', '12345', 'Use a number like 0700 000 001 or +254 700 000 001'],
+    ['dateOfBirth', '2999-01-01', 'Date of birth cannot be in the future'],
+    ['dateOfBirth', '1994-02-30', 'Enter a date of birth'],
+    ['payer', 'credit', 'Choose how the patient pays'],
+  ])('refuses %s "%s"', async (field, value, message) => {
     const response = await api.post('/api/patients').send({ ...wanjiru, [field]: value })
 
     expect(response.status).toBe(400)
-    expect(Object.keys(response.body.fields)).toEqual([field])
+    expect(response.body.fields).toEqual({ [field]: [message] })
   })
 })
 
