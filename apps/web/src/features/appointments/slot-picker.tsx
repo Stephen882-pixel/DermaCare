@@ -10,6 +10,7 @@ import {
 import { useState } from 'react'
 import { Button } from '../../shared/ui/button.tsx'
 import { ErrorMessage } from '../../shared/ui/error-message.tsx'
+import { Pill } from '../../shared/ui/pill.tsx'
 import { SelectField } from '../../shared/ui/select-field.tsx'
 import { PractitionerTag } from '../practitioners/practitioner-tag.tsx'
 import { usePractitioners } from '../practitioners/queries.ts'
@@ -125,16 +126,14 @@ export function SlotPicker(props: SlotPickerProps) {
 
       <div className="slot-picker-days" role="group" aria-label="Day">
         {Array.from({ length: daysShown }, (_, index) => addDays(from, index)).map((day) => (
-          <button
+          <Pill
             key={day}
-            type="button"
-            className="pill"
-            aria-pressed={day === date}
+            isPressed={day === date}
             disabled={!freeDates.has(day)}
             onClick={() => change(() => setChosenDate(day))}
           >
             <span>{formatWeekday(day)}</span> {formatShortDate(day)}
-          </button>
+          </Pill>
         ))}
       </div>
 
@@ -148,15 +147,13 @@ export function SlotPicker(props: SlotPickerProps) {
             <PractitionerTag id={id} name={name} />
             <div className="slot-picker-pills">
               {times?.map((slot) => (
-                <button
+                <Pill
                   key={slot.startsAt}
-                  type="button"
-                  className="pill"
-                  aria-pressed={isSameSlot(value, slot)}
+                  isPressed={isSameSlot(value, slot)}
                   onClick={() => onChange(slot)}
                 >
                   {formatTime(new Date(slot.startsAt))}
-                </button>
+                </Pill>
               ))}
             </div>
           </div>
