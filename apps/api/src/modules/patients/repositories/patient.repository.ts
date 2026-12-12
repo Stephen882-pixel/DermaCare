@@ -1,4 +1,4 @@
-import { Op } from 'sequelize'
+import { Op, type Transaction } from 'sequelize'
 import type { CreatePatientDto } from '../dtos/create-patient.dto.ts'
 import { Patient } from '../models/patient.model.ts'
 import { findPatientIdsByRelativeName } from './family-link.repository.ts'
@@ -28,6 +28,6 @@ export function findPatientById(id: number) {
   return Patient.findByPk(id, { include: withFamily })
 }
 
-export function createPatient(data: CreatePatientDto) {
-  return Patient.create(data)
+export function createPatient(data: CreatePatientDto, transaction: Transaction) {
+  return Patient.create(data, { transaction })
 }

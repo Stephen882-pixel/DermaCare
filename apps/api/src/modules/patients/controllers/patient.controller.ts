@@ -17,17 +17,20 @@ export const getPatient: RequestHandler = async (req, res) => {
 }
 
 export const registerPatient: RequestHandler = async (req, res) => {
-  const patient = await patientService.registerPatient(createPatientDto.parse(req.body))
+  const data = createPatientDto.parse(req.body)
+  const patient = await patientService.registerPatient(res.locals.userId, data)
   res.status(201).json(patient)
 }
 
 export const updatePatient: RequestHandler = async (req, res) => {
   const { id } = idParamDto.parse(req.params)
-  res.json(await patientService.updatePatient(id, updatePatientDto.parse(req.body)))
+  const changes = updatePatientDto.parse(req.body)
+  res.json(await patientService.updatePatient(res.locals.userId, id, changes))
 }
 
 export const addFamilyMember: RequestHandler = async (req, res) => {
   const { id } = idParamDto.parse(req.params)
-  const patient = await patientService.addFamilyMember(id, addFamilyMemberDto.parse(req.body))
+  const data = addFamilyMemberDto.parse(req.body)
+  const patient = await patientService.addFamilyMember(res.locals.userId, id, data)
   res.status(201).json(patient)
 }
