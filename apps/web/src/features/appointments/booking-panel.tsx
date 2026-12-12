@@ -6,6 +6,7 @@ import { useNow } from '../../shared/use-now.ts'
 import { Button } from '../../shared/ui/button.tsx'
 import { Dialog } from '../../shared/ui/dialog.tsx'
 import { ErrorMessage } from '../../shared/ui/error-message.tsx'
+import { VisitBill } from '../bills/visit-bill.tsx'
 import { MessageForm } from '../messages/message-form.tsx'
 import { PractitionerTag } from '../practitioners/practitioner-tag.tsx'
 import { MoveForm } from './move-form.tsx'
@@ -60,6 +61,7 @@ export function BookingPanel(props: BookingPanelProps) {
       </dl>
 
       <ErrorMessage error={bookingAction.error} />
+      {(status === 'to_pay' || status === 'done') && <VisitBill appointmentId={id} />}
 
       {step === 'actions' && (
         <div className="booking-actions">
