@@ -33,7 +33,7 @@ describe('POST /api/patients', () => {
     const response = await api.post('/api/patients').send(wanjiru)
 
     expect(response.status).toBe(201)
-    expect(response.body).toEqual({ id: expect.any(Number), ...wanjiru })
+    expect(response.body).toEqual({ id: expect.any(Number), family: [], ...wanjiru })
   })
 
   test('stores a local phone number in the international form', async () => {
@@ -76,7 +76,7 @@ describe('GET /api/patients', () => {
     const response = await api.get('/api/patients').query({ search: 'wanjiru' })
 
     expect(response.body).toEqual([
-      { id: expect.any(Number), name: wanjiru.name, phone: wanjiru.phone },
+      { id: expect.any(Number), name: wanjiru.name, phone: wanjiru.phone, family: [] },
     ])
   })
 })
@@ -116,5 +116,68 @@ describe('GET and PATCH /api/patients/:id', () => {
   ])('answers for id %s with %i', async (id, status) => {
     expect((await api.get(`/api/patients/${id}`)).status).toBe(status)
     expect((await api.patch(`/api/patients/${id}`).send({})).status).toBe(status)
+  })
+})
+
+describe('POST /api/patients/:id/family', () => {
+  let mother: Patient
+  let son: Patient
+
+  const link = (patientId: number, body: object) =>
+    api.post(`/api/patients/${patientId}/family`).send(body)
+
+  beforeEach(async () => {
+    mother = await Patient.create({ ...wanjiru, name: 'Achieng Odhiambo' })
+    son = await Patient.create({ ...wanjiru, name: 'Brian Otieno' })
+    await Patient.create(daniel)
+  })
+
+  test('links both patients to each other', async () => {
+    const response = await link(mother.id, { relativeId: son.id, relationship: 'child' })
+
+    expect(response.status).toBe(201)
+    expect(response.body.family).toEqual([
+      { id: son.id, name: 'Brian Otieno', relationship: 'child' },
+    ])
+    expect((await api.get(`/api/patients/${son.id}`)).body.family).toEqual([
+      { id: mother.id, name: 'Achieng Odhiambo', relationship: 'parent' },
+    ])
+  })
+
+  test('finds a child by the name of the mother', async () => {
+    await link(mother.id, { relativeId: son.id, relationship: 'child' })
+    const response = await api.get('/api/patients').query({ search: 'achieng' })
+
+    expect(response.body).toMatchObject([
+      { name: 'Achieng Odhiambo', family: [{ relationship: 'child' }] },
+      { name: 'Brian Otieno', family: [{ name: 'Achieng Odhiambo', relationship: 'parent' }] },
+    ])
+  })
+
+  test('corrects the relationship when linked again', async () => {
+    await link(mother.id, { relativeId: son.id, relationship: 'spouse' })
+    const response = await link(son.id, { relativeId: mother.id, relationship: 'parent' })
+
+    expect(response.body.family).toMatchObject([{ relationship: 'parent' }])
+    expect((await api.get(`/api/patients/${mother.id}`)).body.family).toMatchObject([
+      { relationship: 'child' },
+    ])
+  })
+
+  test('refuses a link to the same patient', async () => {
+    const response = await link(son.id, { relativeId: son.id, relationship: 'sibling' })
+
+    expect(response.status).toBe(400)
+  })
+
+  test('refuses a patient who does not exist', async () => {
+    expect((await link(son.id, { relativeId: 999999, relationship: 'child' })).status).toBe(404)
+    expect((await link(999999, { relativeId: son.id, relationship: 'child' })).status).toBe(404)
+  })
+
+  test('refuses an unknown relationship', async () => {
+    const response = await link(mother.id, { relativeId: son.id, relationship: 'boss' })
+
+    expect(Object.keys(response.body.fields)).toEqual(['relationship'])
   })
 })
