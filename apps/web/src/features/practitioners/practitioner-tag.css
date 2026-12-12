@@ -1,0 +1,10 @@
+.practitioner-tag {
+  display: inline-flex;
+  padding: 3px 9px;
+  border-radius: 7px;
+  background: var(--practitioner-tint);
+  color: var(--practitioner-ink);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}

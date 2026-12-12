@@ -1,0 +1,29 @@
+.day-numbers {
+  padding: 14px 20px;
+}
+
+.day-numbers dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  margin: 0;
+}
+
+.day-numbers dl > div {
+  display: flex;
+  flex: 1 1 130px;
+  flex-direction: column-reverse;
+  padding: 4px 0;
+}
+
+.day-numbers dt {
+  color: var(--text-quiet);
+  font-size: 13px;
+}
+
+.day-numbers dd {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}

@@ -5,7 +5,10 @@ import { Card } from '../../shared/ui/card.tsx'
 import { useAppointmentsOn } from '../appointments/queries.ts'
 import { usePractitioners } from '../practitioners/queries.ts'
 import { Calendar } from './calendar.tsx'
+import { DayNumbers } from './day-numbers.tsx'
 import { DayPicker } from './day-picker.tsx'
+import { WaitingRoom } from './waiting-room.tsx'
+import { listWaiting } from './waiting.ts'
 import './today-page.css'
 
 function readDate(params: URLSearchParams) {
@@ -22,6 +25,7 @@ export function TodayPage() {
 
   const practitioners = usePractitioners()
   const appointments = useAppointmentsOn(date)
+  const waiting = date === today && appointments.data ? listWaiting(appointments.data, now) : null
   const error = practitioners.error ?? appointments.error
 
   const shifts = practitioners.data?.flatMap((person) => findShift(person, date) ?? []) ?? []
@@ -48,6 +52,8 @@ export function TodayPage() {
         />
       </header>
 
+      {appointments.data && <DayNumbers appointments={appointments.data} waiting={waiting} />}
+
       <Card>
         {error && <p role="alert">{error.message}</p>}
         {!error && !(practitioners.data && appointments.data) && <p>Loading the calendar…</p>}
@@ -59,6 +65,8 @@ export function TodayPage() {
           />
         )}
       </Card>
+
+      {waiting && <WaitingRoom waiting={waiting} />}
     </>
   )
 }
