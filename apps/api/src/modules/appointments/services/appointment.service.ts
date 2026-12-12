@@ -30,7 +30,11 @@ async function findEnd(booking: Booking, transaction: Transaction) {
   return endsAt
 }
 
-export async function listAppointments({ from, to, ...ids }: ListAppointmentsDto) {
+export async function listAppointments({
+  from,
+  to,
+  ...ids
+}: ListAppointmentsDto & { courseId?: number }) {
   const appointments = await appointmentRepository.findAppointments({
     ...ids,
     startsFrom: from ? clinicInstant(from, '00:00') : undefined,
@@ -39,19 +43,24 @@ export async function listAppointments({ from, to, ...ids }: ListAppointmentsDto
   return appointments.map(toAppointmentDto)
 }
 
+export async function createBooking(
+  userId: number,
+  data: CreateAppointmentDto & { courseId?: number },
+  transaction: Transaction,
+) {
+  const endsAt = await findEnd(data, transaction)
+  const appointment = await appointmentRepository.createAppointment(
+    { ...data, endsAt },
+    transaction,
+  )
+  const details = { appointmentId: appointment.id }
+  await recordActivity(userId, 'appointment.booked', details, transaction)
+  return appointment
+}
+
 export async function bookAppointment(userId: number, data: CreateAppointmentDto) {
   await getPatient(data.patientId)
-
-  return saveBooking(async (transaction) => {
-    const endsAt = await findEnd(data, transaction)
-    const appointment = await appointmentRepository.createAppointment(
-      { ...data, endsAt },
-      transaction,
-    )
-    const details = { appointmentId: appointment.id }
-    await recordActivity(userId, 'appointment.booked', details, transaction)
-    return appointment
-  })
+  return saveBooking((transaction) => createBooking(userId, data, transaction))
 }
 
 export function updateAppointment(userId: number, id: number, changes: UpdateAppointmentDto) {

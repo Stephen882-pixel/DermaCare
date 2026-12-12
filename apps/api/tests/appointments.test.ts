@@ -52,6 +52,7 @@ describe('POST /api/appointments', () => {
     expect(response.status).toBe(201)
     expect(response.body).toEqual({
       id: expect.any(Number),
+      courseId: null,
       startsAt: new Date(at(monday, '10:00')).toISOString(),
       endsAt: new Date(at(monday, '10:30')).toISOString(),
       status: 'booked',
