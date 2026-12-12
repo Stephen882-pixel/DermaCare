@@ -1,11 +1,16 @@
-import { addDays, type AppointmentDto, clinicToday, type BillDto } from '@dermacare/shared'
+import {
+  addDays,
+  type AppointmentDto,
+  clinicToday,
+  type BillDto,
+  type CourseSessionDto,
+} from '@dermacare/shared'
 import { readdirSync } from 'node:fs'
 import request from 'supertest'
 import { afterAll, afterEach, describe, expect, test, vi } from 'vitest'
 import { app } from '../src/app.ts'
 import { sequelize } from '../src/database/sequelize.ts'
 import type { WaitingPatientDto } from '../src/modules/appointments/dtos/waiting-patient.dto.ts'
-import type { CourseSessionDto } from '../src/modules/courses/dtos/course-preview.dto.ts'
 import type { MissedBookingDto } from '../src/modules/overview/dtos/overview.dto.ts'
 import { Patient } from '../src/modules/patients/index.ts'
 import type { PlanDto } from '../src/modules/plans/dtos/plan.dto.ts'

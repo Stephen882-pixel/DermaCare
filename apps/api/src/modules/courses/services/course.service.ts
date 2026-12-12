@@ -1,4 +1,11 @@
-import { addDays, addMinutes, clinicDay, type SlotDto } from '@dermacare/shared'
+import {
+  addDays,
+  addMinutes,
+  clinicDay,
+  type SlotDto,
+  type CoursePreviewDto,
+  type CourseSessionDto,
+} from '@dermacare/shared'
 import createError, { isHttpError } from 'http-errors'
 import { sequelize } from '../../../database/sequelize.ts'
 import { recordActivity } from '../../activity/index.ts'
@@ -11,7 +18,6 @@ import {
 import { getPatient } from '../../patients/index.ts'
 import { getPractitioner } from '../../practitioners/index.ts'
 import type { BookCourseDto } from '../dtos/book-course.dto.ts'
-import type { CoursePreviewDto, CourseSessionDto } from '../dtos/course-preview.dto.ts'
 import { toCourseDto } from '../dtos/course.dto.ts'
 import type { PreviewCourseDto } from '../dtos/preview-course.dto.ts'
 import * as courseRepository from '../repositories/course.repository.ts'
