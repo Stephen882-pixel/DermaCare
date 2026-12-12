@@ -4,8 +4,10 @@ import {
   type CreationOptional,
   type InferAttributes,
   type InferCreationAttributes,
+  type NonAttribute,
 } from 'sequelize'
 import { sequelize } from '../../../database/sequelize.ts'
+import type { Bill } from './bill.model.ts'
 
 export const paymentMethods = ['cash', 'card', 'mpesa'] as const
 export type PaymentMethod = (typeof paymentMethods)[number]
@@ -17,6 +19,7 @@ export class Payment extends Model<InferAttributes<Payment>, InferCreationAttrib
   declare amount: number
   declare reference: string | null
   declare createdAt: CreationOptional<Date>
+  declare bill: NonAttribute<Bill>
 }
 
 Payment.init(
