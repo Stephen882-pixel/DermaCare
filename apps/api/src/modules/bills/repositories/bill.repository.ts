@@ -1,4 +1,4 @@
-import type { CreationAttributes, Transaction } from 'sequelize'
+import { Op, type CreationAttributes, type Transaction } from 'sequelize'
 import { BillItem } from '../models/bill-item.model.ts'
 import { Bill } from '../models/bill.model.ts'
 import { Payment } from '../models/payment.model.ts'
@@ -55,4 +55,11 @@ export function deleteBillItem(id: number, transaction: Transaction) {
 
 export function createPayment(data: CreationAttributes<Payment>, transaction: Transaction) {
   return Payment.create(data, { transaction })
+}
+
+export function findPayments(paidFrom: Date, paidBefore: Date) {
+  return Payment.findAll({
+    where: { createdAt: { [Op.gte]: paidFrom, [Op.lt]: paidBefore } },
+    include: { association: 'bill', include: ['appointment'] },
+  })
 }

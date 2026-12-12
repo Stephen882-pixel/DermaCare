@@ -1,8 +1,7 @@
 import { z } from 'zod'
-import { addDays } from '../../../shared/clinic-time.ts'
+import { isShortRange, shortRangeError } from '../../../shared/dtos/date-range.dto.ts'
 import { idFromText } from '../../../shared/dtos/id-param.dto.ts'
 
-const maxDays = 31
 const time = z.iso.time({ precision: -1 })
 
 export const findSlotsDto = z
@@ -16,9 +15,6 @@ export const findSlotsDto = z
     after: time.optional(),
     before: time.optional(),
   })
-  .refine(({ from, to }) => to >= from && to < addDays(from, maxDays), {
-    path: ['to'],
-    message: `Choose a date from 0 to ${maxDays - 1} days after "from"`,
-  })
+  .refine(isShortRange, shortRangeError)
 
 export type FindSlotsDto = z.infer<typeof findSlotsDto>

@@ -1,6 +1,7 @@
 import createError from 'http-errors'
 import { UniqueConstraintError, type Transaction } from 'sequelize'
 import { sequelize } from '../../../database/sequelize.ts'
+import { addDays, clinicDay, clinicInstant } from '../../../shared/clinic-time.ts'
 import { recordActivity } from '../../activity/index.ts'
 import { completeVisit, getAppointment, listAppointments } from '../../appointments/index.ts'
 import { getPatient } from '../../patients/index.ts'
@@ -109,4 +110,16 @@ export function takePayment(userId: number, billId: number, { method, amount }: 
     const details = { billId, method, amount }
     await recordActivity(userId, 'bill.payment_added', details, transaction)
   })
+}
+
+export async function listPayments(from: string, to: string) {
+  const payments = await billRepository.findPayments(
+    clinicInstant(from, '00:00'),
+    clinicInstant(addDays(to, 1), '00:00'),
+  )
+  return payments.map(({ amount, createdAt, bill }) => ({
+    amount,
+    date: clinicDay(createdAt).date,
+    practitionerId: bill.appointment.practitionerId,
+  }))
 }

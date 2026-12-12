@@ -1,4 +1,5 @@
 import type { Transaction } from 'sequelize'
+import { announceChange } from '../services/live-changes.ts'
 import { Activity, type ActivityAction } from '../models/activity.model.ts'
 
 export async function recordActivity(
@@ -8,4 +9,5 @@ export async function recordActivity(
   transaction: Transaction,
 ) {
   await Activity.create({ userId, action, details }, { transaction })
+  transaction.afterCommit(() => announceChange(action))
 }
