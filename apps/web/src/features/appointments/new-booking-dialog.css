@@ -1,0 +1,18 @@
+.new-booking-kind {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.new-booking-only {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+}
+
+.new-booking-only input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--main);
+}

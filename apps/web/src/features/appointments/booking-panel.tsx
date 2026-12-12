@@ -11,14 +11,18 @@ import { useBookingAction, type BookingAction } from './queries.ts'
 import { statusLabels } from './status-labels.ts'
 import './booking-panel.css'
 
+type Step = 'actions' | 'move' | 'confirm-cancel' | 'message'
+
 type BookingPanelProps = {
   appointment: AppointmentDto
+  firstStep?: Step
   onChange: (appointment: AppointmentDto) => void
   onClose: () => void
 }
 
-export function BookingPanel({ appointment, onChange, onClose }: BookingPanelProps) {
-  const [step, setStep] = useState<'actions' | 'move' | 'confirm-cancel' | 'message'>('actions')
+export function BookingPanel(props: BookingPanelProps) {
+  const { appointment, firstStep = 'actions', onChange, onClose } = props
+  const [step, setStep] = useState(firstStep)
   const bookingAction = useBookingAction()
   const { id, patient, practitioner, service, status } = appointment
 
