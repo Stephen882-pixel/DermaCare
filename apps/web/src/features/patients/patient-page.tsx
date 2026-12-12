@@ -13,7 +13,8 @@ import { Dialog } from '../../shared/ui/dialog.tsx'
 import { ErrorMessage } from '../../shared/ui/error-message.tsx'
 import { Icon } from '../../shared/ui/icon.tsx'
 import { BookingTable } from '../appointments/booking-table.tsx'
-import { CourseCard } from '../appointments/course-card.tsx'
+import { CourseCard } from '../courses/course-card.tsx'
+import { NewCourseDialog } from '../courses/new-course-dialog.tsx'
 import { useAppointmentsOf } from '../appointments/queries.ts'
 import { useBookingDialogs } from '../appointments/use-booking-dialogs.tsx'
 import { useUnpaidBillsOf } from '../bills/queries.ts'
@@ -36,7 +37,7 @@ function groupCourses(appointments: AppointmentDto[]) {
 export function PatientPage() {
   const id = useParams().id!
   const now = useNow()
-  const [editing, setEditing] = useState<'details' | 'family'>()
+  const [openDialog, setOpenDialog] = useState<'details' | 'family' | 'course'>()
   const patient = usePatient(id)
   const appointments = useAppointmentsOf(id)
   const bills = useUnpaidBillsOf(id)
@@ -70,7 +71,8 @@ export function PatientPage() {
           )}
         </div>
         <div className="patient-actions">
-          <Button onClick={() => setEditing('details')}>Edit details</Button>
+          <Button onClick={() => setOpenDialog('details')}>Edit details</Button>
+          <Button onClick={() => setOpenDialog('course')}>Book a course</Button>
           <Button variant="main" onClick={startNewBooking}>
             <Icon name="plus" />
             New booking
@@ -78,7 +80,7 @@ export function PatientPage() {
         </div>
       </header>
 
-      <PatientDetails patient={patient.data} onEditFamily={() => setEditing('family')} />
+      <PatientDetails patient={patient.data} onEditFamily={() => setOpenDialog('family')} />
       <ErrorMessage error={appointments.error ?? bills.error} />
 
       {bills.data && bills.data.length > 0 && <UnpaidBills bills={bills.data} />}
@@ -108,17 +110,20 @@ export function PatientPage() {
         </Card>
       )}
       {dialogs}
-      {editing === 'details' && (
-        <Dialog title="Edit details" onClose={() => setEditing(undefined)}>
+      {openDialog === 'details' && (
+        <Dialog title="Edit details" onClose={() => setOpenDialog(undefined)}>
           <PatientForm
             patient={patient.data}
-            onSaved={() => setEditing(undefined)}
-            onCancel={() => setEditing(undefined)}
+            onSaved={() => setOpenDialog(undefined)}
+            onCancel={() => setOpenDialog(undefined)}
           />
         </Dialog>
       )}
-      {editing === 'family' && (
-        <FamilyDialog patient={patient.data} onClose={() => setEditing(undefined)} />
+      {openDialog === 'course' && (
+        <NewCourseDialog patientId={patient.data.id} onClose={() => setOpenDialog(undefined)} />
+      )}
+      {openDialog === 'family' && (
+        <FamilyDialog patient={patient.data} onClose={() => setOpenDialog(undefined)} />
       )}
     </>
   )

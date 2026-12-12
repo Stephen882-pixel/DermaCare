@@ -8,3 +8,9 @@ export function usePractitioners() {
     queryFn: () => api<PractitionerDto[]>('/practitioners'),
   })
 }
+
+export function useServices() {
+  const { data = [], error } = usePractitioners()
+  const offered = data.flatMap(({ services }) => services)
+  return { data: [...new Map(offered.map((service) => [service.id, service])).values()], error }
+}

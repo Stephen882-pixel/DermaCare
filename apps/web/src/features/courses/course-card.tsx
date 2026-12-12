@@ -1,6 +1,6 @@
 import { clinicDay, formatShortDate, type AppointmentDto } from '@dermacare/shared'
 import { Card } from '../../shared/ui/card.tsx'
-import { statusLabels } from './status-labels.ts'
+import { statusLabels } from '../appointments/status-labels.ts'
 import './course-card.css'
 
 export function CourseCard({ sessions }: { sessions: AppointmentDto[] }) {

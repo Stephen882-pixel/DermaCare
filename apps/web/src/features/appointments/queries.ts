@@ -37,7 +37,7 @@ export function useSlots(search: SlotSearch) {
   })
 }
 
-async function refreshBookings(queryClient: QueryClient) {
+export async function refreshBookings(queryClient: QueryClient) {
   await Promise.all([
     queryClient.invalidateQueries({ queryKey: ['appointments'] }),
     queryClient.invalidateQueries({ queryKey: ['slots'] }),
