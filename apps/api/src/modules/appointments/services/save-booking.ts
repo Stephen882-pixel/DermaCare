@@ -54,3 +54,9 @@ export function changeStatus(
     return appointment
   })
 }
+
+export async function completeVisit(userId: number, id: number, transaction: Transaction) {
+  const appointment = await lockAppointment(id, ['to_pay'], transaction)
+  await appointment.update({ status: 'done' }, { transaction })
+  await recordActivity(userId, 'appointment.done', { appointmentId: id }, transaction)
+}

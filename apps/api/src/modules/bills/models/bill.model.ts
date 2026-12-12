@@ -9,6 +9,7 @@ import {
 import { sequelize } from '../../../database/sequelize.ts'
 import { Patient, type Payer } from '../../patients/index.ts'
 import { BillItem } from './bill-item.model.ts'
+import { Payment } from './payment.model.ts'
 
 export class Bill extends Model<InferAttributes<Bill>, InferCreationAttributes<Bill>> {
   declare id: CreationOptional<number>
@@ -18,6 +19,7 @@ export class Bill extends Model<InferAttributes<Bill>, InferCreationAttributes<B
   declare createdAt: CreationOptional<Date>
   declare patient: NonAttribute<Patient>
   declare items: NonAttribute<BillItem[]>
+  declare payments: NonAttribute<Payment[]>
 }
 
 Bill.init(
@@ -33,3 +35,4 @@ Bill.init(
 
 Bill.belongsTo(Patient, { as: 'patient', foreignKey: 'patientId' })
 Bill.hasMany(BillItem, { as: 'items', foreignKey: 'billId' })
+Bill.hasMany(Payment, { as: 'payments', foreignKey: 'billId' })

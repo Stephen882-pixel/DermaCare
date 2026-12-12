@@ -1,8 +1,13 @@
 import type { CreationAttributes, Transaction } from 'sequelize'
 import { BillItem } from '../models/bill-item.model.ts'
 import { Bill } from '../models/bill.model.ts'
+import { Payment } from '../models/payment.model.ts'
 
-const details = ['patient', { association: 'items', include: ['service'] }]
+const details = [
+  'patient',
+  { association: 'items', include: ['service'] },
+  { association: 'payments' },
+]
 
 export function findBills(filter: { patientId?: number }) {
   return Bill.findAll({
@@ -11,12 +16,20 @@ export function findBills(filter: { patientId?: number }) {
     order: [
       ['id', 'DESC'],
       ['items', 'id', 'ASC'],
+      ['payments', 'id', 'ASC'],
     ],
   })
 }
 
-export function findBillById(id: number) {
-  return Bill.findByPk(id, { include: details, order: [['items', 'id', 'ASC']] })
+export function findBillById(id: number, transaction?: Transaction) {
+  return Bill.findByPk(id, {
+    include: details,
+    order: [
+      ['items', 'id', 'ASC'],
+      ['payments', 'id', 'ASC'],
+    ],
+    transaction,
+  })
 }
 
 export async function findBilledAppointmentIds(appointmentIds: number[]) {
@@ -36,6 +49,10 @@ export function createBillItem(data: CreationAttributes<BillItem>, transaction: 
   return BillItem.create(data, { transaction })
 }
 
-export function findBillItems(billId: number, transaction: Transaction) {
-  return BillItem.findAll({ where: { billId }, transaction })
+export function deleteBillItem(id: number, transaction: Transaction) {
+  return BillItem.destroy({ where: { id }, transaction })
+}
+
+export function createPayment(data: CreationAttributes<Payment>, transaction: Transaction) {
+  return Payment.create(data, { transaction })
 }
