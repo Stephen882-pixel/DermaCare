@@ -13,6 +13,8 @@ import { Practitioner, Service } from '../../practitioners/index.ts'
 export type AppointmentStatus =
   'booked' | 'waiting' | 'with_doctor' | 'to_pay' | 'done' | 'missed' | 'cancelled'
 
+export const freeingStatuses: AppointmentStatus[] = ['cancelled', 'missed']
+
 export class Appointment extends Model<
   InferAttributes<Appointment>,
   InferCreationAttributes<Appointment>
