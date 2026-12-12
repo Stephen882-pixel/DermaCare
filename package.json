@@ -19,13 +19,15 @@
     "db:seed": "npm run db:seed --workspace apps/api",
     "db:create-migration": "npm run db:create-migration --workspace apps/api --",
     "db:create-seeder": "npm run db:create-seeder --workspace apps/api --",
-    "db:reset": "npm run db:reset --workspace apps/api"
+    "db:reset": "npm run db:reset --workspace apps/api",
+    "dev:web": "npm run dev --workspace apps/web"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@types/node": "^24.19.5",
     "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.2.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
     "prettier": "^3.10.2",
     "typescript": "~6.0",
     "typescript-eslint": "^8.75.0"
