@@ -7,7 +7,9 @@ import { relationshipLabels } from './format-family.ts'
 import { payerLabels } from './payer-labels.ts'
 import './patient-details.css'
 
-export function PatientDetails({ patient }: { patient: PatientDto }) {
+type PatientDetailsProps = { patient: PatientDto; onEditFamily: () => void }
+
+export function PatientDetails({ patient, onEditFamily }: PatientDetailsProps) {
   return (
     <Card>
       <dl className="patient-details">
@@ -25,12 +27,16 @@ export function PatientDetails({ patient }: { patient: PatientDto }) {
         </div>
         <div>
           <dt>Family</dt>
-          {patient.family.length === 0 && <dd>–</dd>}
           {patient.family.map(({ id, name, relationship }) => (
             <dd key={id}>
               {relationshipLabels[relationship]}: <Link to={`/patients/${id}`}>{name}</Link>
             </dd>
           ))}
+          <dd>
+            <button type="button" className="patient-details-edit" onClick={onEditFamily}>
+              Change family
+            </button>
+          </dd>
         </div>
       </dl>
     </Card>
