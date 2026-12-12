@@ -32,7 +32,9 @@ function overlaps(a: Period, b: Period) {
   return a.startsAt < b.endsAt && b.startsAt < a.endsAt
 }
 
-export async function findSlots(query: FindSlotsDto): Promise<SlotDto[]> {
+type SlotQuery = FindSlotsDto & { ignoredAppointmentId?: number }
+
+export async function findSlots(query: SlotQuery): Promise<SlotDto[]> {
   const {
     serviceId,
     practitionerId,
@@ -51,13 +53,16 @@ export async function findSlots(query: FindSlotsDto): Promise<SlotDto[]> {
   )
 
   const slots = listDates(query).flatMap((date) =>
-    practitioners.flatMap(({ id, name, services, workingHours }) => {
+    practitioners.flatMap((practitioner) => {
+      const { id, name, services } = practitioner
       const service = services.find((offered) => offered.id === serviceId)
-      const shift = findShift(workingHours, date)
+      const shift = findShift(practitioner, date)
       if (!service || !shift || (practitionerId && practitionerId !== id)) return []
 
       const busy = busyTimes.filter(
-        (booking) => booking.practitionerId === id || booking.patientId === patientId,
+        (booking) =>
+          booking.id !== query.ignoredAppointmentId &&
+          (booking.practitionerId === id || booking.patientId === patientId),
       )
       return divideShift(shift, service.durationMinutes)
         .filter(({ startsAt }) => startsAt > now && startsAt >= clinicInstant(date, after))

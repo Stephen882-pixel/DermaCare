@@ -23,7 +23,7 @@ async function findEnd(booking: Booking, transaction: Transaction) {
   if (!service) throw createError(400, `${practitioner.name} does not offer this service`)
 
   const endsAt = addMinutes(startsAt, service.durationMinutes)
-  const shift = findShift(practitioner.workingHours, clinicDay(startsAt).date)
+  const shift = findShift(practitioner, clinicDay(startsAt).date)
   if (!shift || startsAt < shift.startsAt || endsAt > shift.endsAt) {
     throw createError(400, `${practitioner.name} is not working at that time`)
   }

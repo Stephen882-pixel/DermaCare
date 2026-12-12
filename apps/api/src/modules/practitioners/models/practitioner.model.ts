@@ -7,6 +7,7 @@ import {
   type NonAttribute,
 } from 'sequelize'
 import { sequelize } from '../../../database/sequelize.ts'
+import { Absence } from './absence.model.ts'
 import { Service } from './service.model.ts'
 import { WorkingHours } from './working-hours.model.ts'
 
@@ -19,6 +20,7 @@ export class Practitioner extends Model<
   declare role: string
   declare services: NonAttribute<Service[]>
   declare workingHours: NonAttribute<WorkingHours[]>
+  declare absences: NonAttribute<Absence[]>
 }
 
 Practitioner.init(
@@ -38,3 +40,4 @@ Practitioner.belongsToMany(Service, {
   timestamps: false,
 })
 Practitioner.hasMany(WorkingHours, { as: 'workingHours', foreignKey: 'practitionerId' })
+Practitioner.hasMany(Absence, { as: 'absences', foreignKey: 'practitionerId' })

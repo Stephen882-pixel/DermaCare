@@ -1,3 +1,4 @@
+import type { Absence, AbsenceReason } from '../models/absence.model.ts'
 import type { Practitioner } from '../models/practitioner.model.ts'
 import type { Service } from '../models/service.model.ts'
 import type { WorkingHours } from '../models/working-hours.model.ts'
@@ -17,12 +18,19 @@ export type WorkingHoursDto = {
   endsAt: string
 }
 
+export type AbsenceDto = {
+  from: string
+  to: string
+  reason: AbsenceReason
+}
+
 export type PractitionerDto = {
   id: number
   name: string
   role: string
   services: ServiceDto[]
   workingHours: WorkingHoursDto[]
+  absences: AbsenceDto[]
 }
 
 export function toServiceDto(service: Service): ServiceDto {
@@ -34,6 +42,10 @@ function toWorkingHoursDto({ isoWeekday, startsAt, endsAt }: WorkingHours): Work
   return { isoWeekday, startsAt: startsAt.slice(0, 5), endsAt: endsAt.slice(0, 5) }
 }
 
+function toAbsenceDto({ fromDate, toDate, reason }: Absence): AbsenceDto {
+  return { from: fromDate, to: toDate, reason }
+}
+
 export function toPractitionerDto(practitioner: Practitioner): PractitionerDto {
   return {
     id: practitioner.id,
@@ -41,5 +53,6 @@ export function toPractitionerDto(practitioner: Practitioner): PractitionerDto {
     role: practitioner.role,
     services: practitioner.services.map(toServiceDto),
     workingHours: practitioner.workingHours.map(toWorkingHoursDto),
+    absences: practitioner.absences.map(toAbsenceDto),
   }
 }

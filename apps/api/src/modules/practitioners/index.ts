@@ -1,5 +1,7 @@
-export type { WorkingHoursDto } from './dtos/practitioner.dto.ts'
+export type { PractitionerDto } from './dtos/practitioner.dto.ts'
+export { Absence, absenceReasons, type AbsenceReason } from './models/absence.model.ts'
 export { Practitioner } from './models/practitioner.model.ts'
 export { Service } from './models/service.model.ts'
+export { createAbsence } from './repositories/absence.repository.ts'
 export { practitionerRoutes } from './routes/practitioner.routes.ts'
 export { getPractitioner, getService, listPractitioners } from './services/practitioner.service.ts'
