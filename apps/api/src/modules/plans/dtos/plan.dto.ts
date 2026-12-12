@@ -23,6 +23,7 @@ export type PlanDto = {
   kind: Plan['kind']
   status: PlanStatus
   createdAt: string
+  approvedAt: string | null
   absence: {
     practitionerId: number
     from: string
@@ -52,12 +53,14 @@ function toPlanChangeDto(change: PlanChange): PlanChangeDto {
   }
 }
 
-export function toPlanDto({ id, kind, status, createdAt, absence, changes }: Plan): PlanDto {
+export function toPlanDto(plan: Plan): PlanDto {
+  const { id, kind, status, createdAt, approvedAt, absence, changes } = plan
   return {
     id,
     kind,
     status,
     createdAt: createdAt.toISOString(),
+    approvedAt: approvedAt?.toISOString() ?? null,
     absence: {
       practitionerId: absence.practitionerId,
       from: absence.fromDate,
