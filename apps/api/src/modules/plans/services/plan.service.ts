@@ -13,9 +13,11 @@ import { recordActivity } from '../../activity/index.ts'
 import { getAppointment, listAppointments } from '../../appointments/index.ts'
 import { createAbsence, getPractitioner } from '../../practitioners/index.ts'
 import type { EditChangeDto } from '../dtos/edit-change.dto.ts'
+import type { FindChangeSlotsDto as Search } from '../dtos/find-change-slots.dto.ts'
 import type { PlanAbsenceDto } from '../dtos/plan-absence.dto.ts'
 import { toPlanDto } from '../dtos/plan.dto.ts'
 import type { PlanChange } from '../models/plan-change.model.ts'
+import type { Plan } from '../models/plan.model.ts'
 import * as planRepository from '../repositories/plan.repository.ts'
 import { findNewTimes, pickNearest, type TakenTime } from './new-times.ts'
 
@@ -111,6 +113,24 @@ function listTakenTimes(changes: PlanChange[]): TakenTime[] {
   })
 }
 
+async function findTimesForChange({ absence, changes }: Plan, changeId: number, search: Search) {
+  const change = changes.find(({ id }) => id === changeId)
+  if (!change) throw createError(404, 'This change is not in the plan')
+
+  const slots = await findNewTimes({
+    ...search,
+    booking: await getAppointment(change.appointmentId),
+    away: { practitionerId: absence.practitionerId, from: absence.fromDate, to: absence.toDate },
+    taken: listTakenTimes(changes.filter((other) => other !== change)),
+  })
+  return { change, slots }
+}
+
+export async function findChangeSlots(planId: number, changeId: number, search: Search) {
+  const { slots } = await findTimesForChange(await findPlan(planId), changeId, search)
+  return slots
+}
+
 export async function editChange(
   userId: number,
   planId: number,
@@ -118,19 +138,10 @@ export async function editChange(
   { practitionerId, startsAt }: EditChangeDto,
 ) {
   await sequelize.transaction(async (transaction) => {
-    const { absence, changes } = await lockPlan(planId, 'open', transaction)
-
-    const change = changes.find(({ id }) => id === changeId)
-    if (!change) throw createError(404, 'This change is not in the plan')
-
+    const plan = await lockPlan(planId, 'open', transaction)
     const { date } = clinicDay(startsAt)
-    const slots = await findNewTimes({
-      booking: await getAppointment(change.appointmentId),
-      away: { practitionerId: absence.practitionerId, from: absence.fromDate, to: absence.toDate },
-      taken: listTakenTimes(changes.filter((other) => other !== change)),
-      from: date,
-      to: date,
-    })
+    const { change, slots } = await findTimesForChange(plan, changeId, { from: date, to: date })
+
     const isPossible = slots.some(
       (slot) => slot.practitioner.id === practitionerId && slot.startsAt === startsAt.toISOString(),
     )

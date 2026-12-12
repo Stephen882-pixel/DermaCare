@@ -3,6 +3,7 @@ import {
   approvePlan,
   cancelPlan,
   editChange,
+  findChangeSlots,
   getPlan,
   undoPlan,
 } from '../controllers/plan.controller.ts'
@@ -10,6 +11,7 @@ import {
 export const planRoutes = Router()
 
 planRoutes.get('/:id', getPlan)
+planRoutes.get('/:id/changes/:changeId/slots', findChangeSlots)
 planRoutes.patch('/:id/changes/:changeId', editChange)
 planRoutes.post('/:id/approve', approvePlan)
 planRoutes.post('/:id/cancel', cancelPlan)

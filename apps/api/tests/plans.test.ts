@@ -1,4 +1,4 @@
-import { addDays, type PlanDto } from '@dermacare/shared'
+import { addDays, type PlanDto, type SlotDto } from '@dermacare/shared'
 import request from 'supertest'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { app } from '../src/app.ts'
@@ -200,6 +200,25 @@ describe('PATCH /api/plans/:id/changes/:changeId', () => {
     ['a time taken by another row', 0, otieno, iso(tuesday, '11:00')],
   ])('refuses %s', async (_case, index, practitionerId, startsAt) => {
     expect((await edit(index, practitionerId, startsAt)).status).toBe(409)
+  })
+
+  test('offers only times that are possible within the plan', async () => {
+    const find = async (index: number, query: object) => {
+      const url = `/api/plans/${plan.id}/changes/${plan.changes[index].id}/slots`
+      const { body } = await api.get(url).query({ from: monday, to: tuesday, ...query })
+      return body.map((slot: SlotDto) => [slot.practitioner.id, slot.startsAt])
+    }
+
+    expect(await find(0, { after: '11:00', before: '11:15' })).toEqual([
+      [kamau, iso(monday, '11:00')],
+      [kamau, iso(tuesday, '11:00')],
+    ])
+    expect(await find(0, { practitionerId: otieno, before: '08:15' })).toEqual([
+      [otieno, iso(tuesday, '08:00')],
+    ])
+    expect(await find(1, { practitionerId: kamau, before: '08:15' })).toEqual([
+      [otieno, iso(tuesday, '08:00')],
+    ])
   })
 
   test('refuses a plan that is no longer open, or does not exist', async () => {

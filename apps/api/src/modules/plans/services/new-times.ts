@@ -9,16 +9,24 @@ export type TakenTime = {
   endsAt: string
 }
 
-type Search = { booking: AppointmentDto; away: Away; taken: TakenTime[]; from: string; to: string }
+type Search = {
+  booking: AppointmentDto
+  away: Away
+  taken: TakenTime[]
+  from: string
+  to: string
+  practitionerId?: number
+  after?: string
+  before?: string
+}
 
-export async function findNewTimes({ booking, away, taken, from, to }: Search) {
+export async function findNewTimes({ booking, away, taken, practitionerId, ...period }: Search) {
   const slots = await findSlots({
     serviceId: booking.service.id,
     patientId: booking.patient.id,
-    practitionerId: booking.onlyWithPractitioner ? booking.practitioner.id : undefined,
+    practitionerId: booking.onlyWithPractitioner ? booking.practitioner.id : practitionerId,
     ignoredAppointmentId: booking.id,
-    from,
-    to,
+    ...period,
   })
 
   return slots.filter((slot) => !isAway(slot, away) && !isTaken(slot, booking.patient.id, taken))
