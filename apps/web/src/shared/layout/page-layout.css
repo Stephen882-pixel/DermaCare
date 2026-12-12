@@ -1,0 +1,161 @@
+.layout {
+  display: grid;
+  grid-template-columns: 208px minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 24px 28px 32px;
+  outline: none;
+}
+
+.skip-link {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 1;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: var(--surface);
+  font-weight: 600;
+}
+
+.skip-link:not(:focus) {
+  top: -100px;
+}
+
+.menu {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  height: 100vh;
+  padding: 24px 16px;
+  border-right: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.menu-brand {
+  padding: 0 14px;
+  color: var(--main);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.menu-links {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-quiet);
+  font-weight: 500;
+}
+
+.menu-item:hover {
+  background: var(--ground);
+}
+
+.menu-item[aria-current='page'] {
+  background: var(--main-tint);
+  color: var(--main);
+  font-weight: 600;
+}
+
+.menu-user {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.menu-user p {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0 14px;
+}
+
+.menu-user strong {
+  font-weight: 600;
+}
+
+.menu-user span {
+  color: var(--text-quiet);
+  font-size: 12px;
+}
+
+@media (max-width: 860px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+  }
+
+  .content {
+    padding: 20px 16px 32px;
+  }
+
+  .menu {
+    position: static;
+    flex-flow: row wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    height: auto;
+    padding: 12px 16px;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .menu-brand {
+    padding: 0;
+  }
+
+  .menu-links {
+    flex-flow: row wrap;
+    order: 1;
+    width: 100%;
+  }
+
+  .menu-user {
+    flex-direction: row;
+    align-items: center;
+    margin: 0;
+  }
+
+  .menu-user p {
+    padding: 0;
+  }
+
+  .menu-user .menu-item {
+    width: auto;
+  }
+}
+
+@media (max-width: 480px) {
+  .menu-links svg {
+    display: none;
+  }
+
+  .menu-links .menu-item {
+    padding: 0 12px;
+  }
+}
