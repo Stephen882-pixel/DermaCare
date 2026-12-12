@@ -25,7 +25,7 @@
   text-align: right;
 }
 
-.unpaid-bills strong {
+.unpaid-bills :is(a, strong) {
   font-weight: 600;
 }
 

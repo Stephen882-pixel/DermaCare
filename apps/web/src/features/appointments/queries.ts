@@ -41,6 +41,7 @@ export async function refreshBookings(queryClient: QueryClient) {
   await Promise.all([
     queryClient.invalidateQueries({ queryKey: ['appointments'] }),
     queryClient.invalidateQueries({ queryKey: ['slots'] }),
+    queryClient.invalidateQueries({ queryKey: ['bills'] }),
   ])
 }
 

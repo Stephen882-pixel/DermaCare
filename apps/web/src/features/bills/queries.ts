@@ -1,10 +1,57 @@
-import type { BillDto } from '@dermacare/shared'
-import { useQuery } from '@tanstack/react-query'
+import type { AppointmentDto, BillDto } from '@dermacare/shared'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '../../shared/api.ts'
 
-export function useUnpaidBillsOf(patientId: string) {
+function useBills(filter: Record<string, string>) {
   return useQuery({
-    queryKey: ['bills', { patientId, unpaid: true }],
-    queryFn: () => api<BillDto[]>(`/bills?patientId=${patientId}&unpaid=true`),
+    queryKey: ['bills', filter],
+    queryFn: () => api<BillDto[]>(`/bills?${new URLSearchParams(filter)}`),
   })
+}
+
+export const useUnpaidBills = () => useBills({ unpaid: 'true' })
+export const useUnpaidBillsOf = (patientId: string) => useBills({ unpaid: 'true', patientId })
+export const useBillsOfVisit = (appointmentId: number) =>
+  useBills({ appointmentId: String(appointmentId) })
+
+export function useUnbilledVisits() {
+  return useQuery({
+    queryKey: ['bills', 'unbilled'],
+    queryFn: () => api<AppointmentDto[]>('/bills/unbilled'),
+  })
+}
+
+export function useBill(id: string) {
+  return useQuery({ queryKey: ['bills', id], queryFn: () => api<BillDto>(`/bills/${id}`) })
+}
+
+function useBillMutation<Input>(send: (input: Input) => Promise<BillDto>) {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: send,
+    onSettled: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['bills'] }),
+        queryClient.invalidateQueries({ queryKey: ['appointments'] }),
+      ]),
+  })
+}
+
+export function useCreateBill() {
+  return useBillMutation((appointmentId: number) =>
+    api<BillDto>('/bills', { method: 'POST', body: { appointmentId } }),
+  )
+}
+
+export function useAddBillItem(billId: number) {
+  return useBillMutation((serviceId: number) =>
+    api<BillDto>(`/bills/${billId}/items`, { method: 'POST', body: { serviceId } }),
+  )
+}
+
+export function useRemoveBillItem(billId: number) {
+  return useBillMutation((itemId: number) =>
+    api<BillDto>(`/bills/${billId}/items/${itemId}`, { method: 'DELETE' }),
+  )
 }

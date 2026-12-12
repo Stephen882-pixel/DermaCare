@@ -29,3 +29,36 @@
 .table tbody tr:last-child > * {
   border-bottom: 0;
 }
+
+.table .table-number {
+  text-align: right;
+}
+
+.table tfoot :is(th, td) {
+  border-top: 1px solid var(--line);
+  border-bottom: 0;
+  font-weight: 700;
+}
+
+.table-card {
+  padding: 18px 8px 8px;
+}
+
+.table-card h2,
+.table-card > p {
+  padding: 0 12px 8px;
+}
+
+.table-card .table {
+  min-width: 520px;
+}
+
+@media (max-width: 640px) {
+  .table-card .table-narrow {
+    min-width: 0;
+  }
+
+  .table-narrow .table-optional {
+    display: none;
+  }
+}

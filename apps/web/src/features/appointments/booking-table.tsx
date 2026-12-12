@@ -13,7 +13,7 @@ type BookingTableProps = {
 
 export function BookingTable({ title, emptyText, appointments, onSelect }: BookingTableProps) {
   return (
-    <Card className="booking-table" aria-label={title}>
+    <Card className="table-card booking-table" aria-label={title}>
       <h2>{title}</h2>
       {appointments.length === 0 ? (
         <p>{emptyText}</p>

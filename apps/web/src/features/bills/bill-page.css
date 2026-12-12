@@ -1,0 +1,19 @@
+.bill-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.bill-header p {
+  margin-top: 4px;
+  color: var(--text-quiet);
+}
+
+.bill-paid {
+  padding: 6px 14px;
+  border-radius: 10px;
+  background: var(--main-tint);
+  color: var(--main);
+}

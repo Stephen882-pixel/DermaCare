@@ -1,4 +1,5 @@
 import { formatDateWithYear, formatMoney, type BillDto } from '@dermacare/shared'
+import { Link } from 'react-router'
 import { Card } from '../../shared/ui/card.tsx'
 import './unpaid-bills.css'
 
@@ -10,7 +11,9 @@ export function UnpaidBills({ bills }: { bills: BillDto[] }) {
         {bills.map(({ id, createdAt, items, left, patientPays }) => (
           <li key={id}>
             <div>
-              <strong>{items.map(({ service }) => service.name).join(', ')}</strong>
+              <Link to={`/billing/${id}`}>
+                {items.map(({ service }) => service.name).join(', ')}
+              </Link>
               <span>{formatDateWithYear(new Date(createdAt))}</span>
             </div>
             <div>

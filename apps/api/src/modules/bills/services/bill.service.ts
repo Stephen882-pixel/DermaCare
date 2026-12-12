@@ -12,8 +12,8 @@ import type { TakePaymentDto } from '../dtos/take-payment.dto.ts'
 import * as billRepository from '../repositories/bill.repository.ts'
 import { mpesa } from './mpesa.ts'
 
-export async function listBills({ patientId, unpaid }: ListBillsDto) {
-  const bills = await billRepository.findBills(patientId ? { patientId } : {})
+export async function listBills({ unpaid, ...filter }: ListBillsDto) {
+  const bills = await billRepository.findBills(filter)
   return bills.map(toBillDto).filter(({ left }) => !unpaid || left > 0)
 }
 
