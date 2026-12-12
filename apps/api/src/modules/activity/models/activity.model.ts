@@ -16,6 +16,7 @@ export type ActivityAction =
   | 'appointment.called_in'
   | 'appointment.finished'
   | 'appointment.missed'
+  | 'course.booked'
   | 'patient.registered'
   | 'patient.updated'
   | 'patient.family_linked'

@@ -21,6 +21,14 @@ export async function lockAppointment(
   return appointment
 }
 
+export function explainOverlap(error: unknown) {
+  if (!(error instanceof ExclusionConstraintError)) return error
+
+  const isPatient = error.constraint === 'appointments_patient_overlap'
+  const who = isPatient ? 'The patient' : 'The practitioner'
+  return createError(409, `${who} already has a booking at that time`)
+}
+
 export async function saveBooking(save: (transaction: Transaction) => Promise<Appointment>) {
   try {
     return await sequelize.transaction(async (transaction) => {
@@ -28,11 +36,7 @@ export async function saveBooking(save: (transaction: Transaction) => Promise<Ap
       return toAppointmentDto(await appointmentRepository.loadDetails(appointment, transaction))
     })
   } catch (error) {
-    if (!(error instanceof ExclusionConstraintError)) throw error
-
-    const isPatient = error.constraint === 'appointments_patient_overlap'
-    const who = isPatient ? 'The patient' : 'The practitioner'
-    throw createError(409, `${who} already has a booking at that time`)
+    throw explainOverlap(error)
   }
 }
 

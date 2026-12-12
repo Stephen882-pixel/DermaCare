@@ -78,6 +78,9 @@ describe('GET /api/slots', () => {
     const around = { after: '09:30', before: '11:00' }
 
     expect(times(await findSlots(around))).toEqual(['09:30', '10:30'])
+    expect(
+      times(await findSlots({ ...around, practitionerId: hassan, patientId: patient.id })),
+    ).toEqual(['09:30', '10:30'])
     await booking.update({ status: 'cancelled' })
     expect(times(await findSlots(around))).toEqual(['09:30', '09:45', '10:00', '10:15', '10:30'])
   })

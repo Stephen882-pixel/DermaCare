@@ -1,3 +1,8 @@
+export type { AppointmentDto } from './dtos/appointment.dto.ts'
+export type { SlotDto } from './dtos/slot.dto.ts'
 export { appointmentRoutes } from './routes/appointment.routes.ts'
 export { slotRoutes } from './routes/slot.routes.ts'
 export { waitingRoomRoutes } from './routes/waiting-room.routes.ts'
+export { createBooking, listAppointments } from './services/appointment.service.ts'
+export { explainOverlap } from './services/save-booking.ts'
+export { findSlots } from './services/slot.service.ts'

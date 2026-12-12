@@ -23,6 +23,7 @@ export class Appointment extends Model<
   declare patientId: number
   declare practitionerId: number
   declare serviceId: number
+  declare courseId: CreationOptional<number | null>
   declare startsAt: Date
   declare endsAt: Date
   declare status: CreationOptional<AppointmentStatus>
@@ -40,6 +41,7 @@ Appointment.init(
     patientId: { type: DataTypes.INTEGER, allowNull: false },
     practitionerId: { type: DataTypes.INTEGER, allowNull: false },
     serviceId: { type: DataTypes.INTEGER, allowNull: false },
+    courseId: { type: DataTypes.INTEGER },
     startsAt: { type: DataTypes.DATE, allowNull: false },
     endsAt: { type: DataTypes.DATE, allowNull: false },
     status: { type: DataTypes.TEXT, allowNull: false, defaultValue: 'booked' },

@@ -33,7 +33,15 @@ function overlaps(a: Period, b: Period) {
 }
 
 export async function findSlots(query: FindSlotsDto): Promise<SlotDto[]> {
-  const { serviceId, practitionerId, from, to, after = '00:00', before = '23:59' } = query
+  const {
+    serviceId,
+    practitionerId,
+    patientId,
+    from,
+    to,
+    after = '00:00',
+    before = '23:59',
+  } = query
   const now = new Date()
 
   const practitioners = await listPractitioners()
@@ -48,7 +56,9 @@ export async function findSlots(query: FindSlotsDto): Promise<SlotDto[]> {
       const shift = findShift(workingHours, date)
       if (!service || !shift || (practitionerId && practitionerId !== id)) return []
 
-      const busy = busyTimes.filter((booking) => booking.practitionerId === id)
+      const busy = busyTimes.filter(
+        (booking) => booking.practitionerId === id || booking.patientId === patientId,
+      )
       return divideShift(shift, service.durationMinutes)
         .filter(({ startsAt }) => startsAt > now && startsAt >= clinicInstant(date, after))
         .filter(({ endsAt }) => endsAt <= clinicInstant(date, before))

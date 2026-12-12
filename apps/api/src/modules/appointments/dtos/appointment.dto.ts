@@ -2,6 +2,7 @@ import type { Appointment, AppointmentStatus } from '../models/appointment.model
 
 export type AppointmentDto = {
   id: number
+  courseId: number | null
   startsAt: string
   endsAt: string
   status: AppointmentStatus
@@ -14,12 +15,13 @@ export type AppointmentDto = {
 }
 
 export function toAppointmentDto(appointment: Appointment): AppointmentDto {
-  const { id, startsAt, endsAt, status, onlyWithPractitioner, checkedInAt, calledInAt } =
+  const { id, courseId, startsAt, endsAt, status, onlyWithPractitioner, checkedInAt, calledInAt } =
     appointment
   const { patient, practitioner, service } = appointment
 
   return {
     id,
+    courseId,
     startsAt: startsAt.toISOString(),
     endsAt: endsAt.toISOString(),
     status,
