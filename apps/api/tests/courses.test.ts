@@ -1,3 +1,4 @@
+import { addDays } from '@dermacare/shared'
 import request from 'supertest'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { app } from '../src/app.ts'
@@ -7,7 +8,6 @@ import { Appointment } from '../src/modules/appointments/models/appointment.mode
 import type { CourseSessionDto } from '../src/modules/courses/dtos/course-preview.dto.ts'
 import { Course } from '../src/modules/courses/models/course.model.ts'
 import { Patient } from '../src/modules/patients/index.ts'
-import { addDays } from '../src/shared/clinic-time.ts'
 import { at, next } from './clinic-dates.ts'
 import { emptyTables } from './empty-tables.ts'
 import { logIn } from './log-in.ts'

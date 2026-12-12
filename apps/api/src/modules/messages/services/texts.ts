@@ -1,4 +1,4 @@
-import { formatClinicTime } from '../../../shared/clinic-time.ts'
+import { formatClinicTime } from '@dermacare/shared'
 
 type Booking = { patientName: string; practitionerName: string; startsAt: Date }
 

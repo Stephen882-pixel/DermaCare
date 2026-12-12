@@ -1,5 +1,4 @@
-import { addMinutes } from '../../shared/clinic-time.ts'
-import type { AppointmentStatus } from '../../modules/appointments/models/appointment.model.ts'
+import { addMinutes, type AppointmentStatus } from '@dermacare/shared'
 import type { Service } from '../../modules/practitioners/models/service.model.ts'
 
 export type DemoBooking = {

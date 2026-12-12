@@ -1,5 +1,5 @@
+import { clinicDay, clinicToday } from '@dermacare/shared'
 import createError from 'http-errors'
-import { clinicDay, clinicToday } from '../../../shared/clinic-time.ts'
 import { recordActivity } from '../../activity/index.ts'
 import { getPatient } from '../../patients/index.ts'
 import type { AddWalkInDto } from '../dtos/add-walk-in.dto.ts'

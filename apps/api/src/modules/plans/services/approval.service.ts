@@ -1,7 +1,7 @@
+import { addMinutes } from '@dermacare/shared'
 import createError, { isHttpError } from 'http-errors'
 import type { Transaction } from 'sequelize'
 import { sequelize } from '../../../database/sequelize.ts'
-import { addMinutes } from '../../../shared/clinic-time.ts'
 import { recordActivity } from '../../activity/index.ts'
 import {
   changeBooking,

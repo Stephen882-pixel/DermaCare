@@ -1,10 +1,4 @@
-import {
-  addDays,
-  addMinutes,
-  clinicDay,
-  clinicInstant,
-  clinicToday,
-} from '../../shared/clinic-time.ts'
+import { addDays, addMinutes, clinicDay, clinicInstant, clinicToday } from '@dermacare/shared'
 import type { Patient } from '../../modules/patients/models/patient.model.ts'
 import type { Service } from '../../modules/practitioners/models/service.model.ts'
 import { Diary, type DemoBooking } from './diary.ts'

@@ -1,5 +1,5 @@
+import { clinicToday } from '@dermacare/shared'
 import { z } from 'zod'
-import { clinicToday } from '../../../shared/clinic-time.ts'
 import { payers } from '../models/patient.model.ts'
 
 const phone = z

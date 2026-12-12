@@ -1,5 +1,6 @@
+import type { AbsenceReason } from '@dermacare/shared'
 import { writeCorrection, writeMoved } from '../../messages/index.ts'
-import type { AbsenceReason, Practitioner } from '../../practitioners/index.ts'
+import type { Practitioner } from '../../practitioners/index.ts'
 import type { PlanChange } from '../models/plan-change.model.ts'
 import type { Plan, PlanStatus } from '../models/plan.model.ts'
 

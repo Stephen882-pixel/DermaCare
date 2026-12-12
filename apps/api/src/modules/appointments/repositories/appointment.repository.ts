@@ -1,9 +1,6 @@
+import type { AppointmentStatus } from '@dermacare/shared'
 import { Op, type CreationAttributes, type Transaction, type WhereOptions } from 'sequelize'
-import {
-  Appointment,
-  freeingStatuses,
-  type AppointmentStatus,
-} from '../models/appointment.model.ts'
+import { Appointment, freeingStatuses } from '../models/appointment.model.ts'
 
 const details = ['patient', 'practitioner', 'service']
 

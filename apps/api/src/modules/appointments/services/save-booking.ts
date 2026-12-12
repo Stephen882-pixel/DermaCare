@@ -1,9 +1,10 @@
+import type { AppointmentStatus } from '@dermacare/shared'
 import createError from 'http-errors'
 import { ExclusionConstraintError, type Transaction } from 'sequelize'
 import { sequelize } from '../../../database/sequelize.ts'
 import { recordActivity, type ActivityAction } from '../../activity/index.ts'
 import { toAppointmentDto } from '../dtos/appointment.dto.ts'
-import type { Appointment, AppointmentStatus } from '../models/appointment.model.ts'
+import type { Appointment } from '../models/appointment.model.ts'
 import * as appointmentRepository from '../repositories/appointment.repository.ts'
 
 export async function lockAppointment(

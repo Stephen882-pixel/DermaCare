@@ -1,4 +1,4 @@
-import type { AppointmentDto } from '../../appointments/index.ts'
+import type { AppointmentDto } from '@dermacare/shared'
 import type { Course } from '../models/course.model.ts'
 
 export type CourseDto = {
