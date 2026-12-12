@@ -1,0 +1,33 @@
+import {
+  DataTypes,
+  Model,
+  type CreationOptional,
+  type InferAttributes,
+  type InferCreationAttributes,
+} from 'sequelize'
+import { sequelize } from '../../../database/sequelize.ts'
+
+export type ActivityAction =
+  | 'appointment.booked'
+  | 'appointment.updated'
+  | 'appointment.cancelled'
+  | 'patient.registered'
+  | 'patient.updated'
+  | 'patient.family_linked'
+
+export class Activity extends Model<InferAttributes<Activity>, InferCreationAttributes<Activity>> {
+  declare id: CreationOptional<number>
+  declare userId: number
+  declare action: ActivityAction
+  declare details: object
+}
+
+Activity.init(
+  {
+    id: { type: DataTypes.INTEGER, primaryKey: true, autoIncrement: true },
+    userId: { type: DataTypes.INTEGER, allowNull: false },
+    action: { type: DataTypes.TEXT, allowNull: false },
+    details: { type: DataTypes.JSONB, allowNull: false },
+  },
+  { sequelize, tableName: 'activity_log', updatedAt: false },
+)
