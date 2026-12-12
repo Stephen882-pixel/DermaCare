@@ -1,3 +1,4 @@
+import type { Transaction } from 'sequelize'
 import { Practitioner } from '../models/practitioner.model.ts'
 
 export function findAllPractitioners() {
@@ -7,6 +8,6 @@ export function findAllPractitioners() {
   })
 }
 
-export function findPractitionerById(id: number) {
-  return Practitioner.findByPk(id, { include: ['services', 'workingHours'] })
+export function findPractitionerById(id: number, transaction?: Transaction) {
+  return Practitioner.findByPk(id, { include: ['services', 'workingHours'], transaction })
 }

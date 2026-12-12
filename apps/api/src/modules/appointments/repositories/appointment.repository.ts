@@ -1,4 +1,4 @@
-import { Op, type CreationAttributes, type WhereOptions } from 'sequelize'
+import { Op, type CreationAttributes, type Transaction, type WhereOptions } from 'sequelize'
 import { Appointment, freeingStatuses } from '../models/appointment.model.ts'
 
 const details = ['patient', 'practitioner', 'service']
@@ -34,7 +34,14 @@ export function findBusyTimes(startsFrom: Date, startsBefore: Date) {
   })
 }
 
-export async function createAppointment(data: CreationAttributes<Appointment>) {
-  const appointment = await Appointment.create(data)
-  return appointment.reload({ include: details })
+export function createAppointment(data: CreationAttributes<Appointment>, transaction: Transaction) {
+  return Appointment.create(data, { transaction })
+}
+
+export function lockAppointment(id: number, transaction: Transaction) {
+  return Appointment.findByPk(id, { transaction, lock: transaction.LOCK.UPDATE })
+}
+
+export function loadDetails(appointment: Appointment, transaction: Transaction) {
+  return appointment.reload({ include: details, transaction })
 }
