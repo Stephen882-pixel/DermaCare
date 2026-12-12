@@ -53,7 +53,7 @@ describe('POST /api/bills', () => {
       id: expect.any(Number),
       appointmentId: visit.id,
       createdAt: expect.any(String),
-      patient: { id: daniel.id, name: 'Daniel Maina' },
+      patient: { id: daniel.id, name: 'Daniel Maina', phone: '+254700000002' },
       payer: 'sha',
       items: [
         {
@@ -63,9 +63,12 @@ describe('POST /api/bills', () => {
           insurancePays: 7200,
         },
       ],
+      payments: [],
       total: 12000,
       insurancePays: 7200,
       patientPays: 4800,
+      paid: 0,
+      left: 4800,
     })
   })
 
@@ -164,4 +167,92 @@ test('GET /api/bills lists bills, for everyone or for one patient', async () => 
   expect(await list({})).toMatchObject([{ id }])
   expect(await list({ patientId: daniel.id })).toMatchObject([{ id }])
   expect(await list({ patientId: 999999 })).toEqual([])
+})
+
+describe('POST /api/bills/:id/payments', () => {
+  let billId: number
+
+  const pay = (method: string, amount: number) =>
+    api.post(`/api/bills/${billId}/payments`).send({ method, amount })
+
+  beforeEach(async () => {
+    billId = (await createBill()).body.id
+  })
+
+  test('takes a payment in parts and finishes the visit when nothing is left', async () => {
+    const first = await pay('cash', 900)
+
+    expect(first.status).toBe(201)
+    expect(first.body).toMatchObject({ paid: 900, left: 3900 })
+    expect((await visit.reload()).status).toBe('to_pay')
+
+    const second = await pay('mpesa', 3900)
+    expect(second.body).toMatchObject({
+      payments: [
+        { method: 'cash', amount: 900, reference: null },
+        { method: 'mpesa', amount: 3900, reference: expect.stringMatching(/^SIM/) },
+      ],
+      paid: 4800,
+      left: 0,
+    })
+    expect((await visit.reload()).status).toBe('done')
+  })
+
+  test('refuses more than what is left', async () => {
+    const response = await pay('card', 4801)
+
+    expect(response.status).toBe(409)
+    expect(response.body.error).toBe('Only KES 4,800 is left to pay')
+  })
+
+  test('takes the money once when two requests arrive together', async () => {
+    const responses = await Promise.all([pay('cash', 4800), pay('cash', 4800)])
+
+    expect(responses.map(({ status }) => status).sort()).toEqual([201, 409])
+    expect((await api.get(`/api/bills/${billId}`)).body).toMatchObject({ paid: 4800, left: 0 })
+  })
+
+  test.each([
+    ['amount', 'cash', 0],
+    ['amount', 'cash', 10.5],
+    ['method', 'cheque', 100],
+  ])('refuses a wrong %s', async (field, method, amount) => {
+    const response = await pay(method, amount)
+
+    expect(response.status).toBe(400)
+    expect(Object.keys(response.body.fields)).toEqual([field])
+  })
+
+  test('closes the bill for changes once it is paid', async () => {
+    await pay('cash', 4800)
+
+    expect((await addItem(billId, woundCheck)).status).toBe(409)
+    expect((await pay('cash', 1)).status).toBe(409)
+  })
+
+  test('refuses to remove an item when more than the rest is already paid', async () => {
+    const { items } = (await addItem(billId, woundCheck)).body
+    await pay('cash', 1000)
+    const response = await api.delete(`/api/bills/${billId}/items/${items[0].id}`)
+
+    expect(response.status).toBe(409)
+    expect((await api.get(`/api/bills/${billId}`)).body.items).toHaveLength(2)
+  })
+
+  test('finishes the visit when removing an item leaves nothing to pay', async () => {
+    const { items } = (await addItem(billId, woundCheck)).body
+    await pay('cash', 4800)
+    const response = await api.delete(`/api/bills/${billId}/items/${items[1].id}`)
+
+    expect(response.body.left).toBe(0)
+    expect((await visit.reload()).status).toBe('done')
+  })
+
+  test('takes the bill off the unpaid list', async () => {
+    const unpaid = async () => (await api.get('/api/bills').query({ unpaid: true })).body
+
+    expect(await unpaid()).toMatchObject([{ id: billId }])
+    await pay('cash', 4800)
+    expect(await unpaid()).toEqual([])
+  })
 })
