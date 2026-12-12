@@ -13,12 +13,22 @@ npm install
 cp .env.example .env
 docker compose up -d --wait
 npm run db:migrate
+npm run db:seed
 npm run dev:api
 ```
 
 The API runs on http://localhost:3000. Check it with `GET /health`. Postgres runs on port 5434.
 
 `npm run db:rollback` undoes the last migration.
+
+## Log in
+
+`npm run db:seed` adds the receptionist, Wambui Kariuki:
+
+- Email: `wambui@dermacare.example`
+- Password: `dermacare-demo`
+
+`POST /api/auth/login` returns a token that is valid for 12 hours. Everything else under `/api` needs it in an `Authorization: Bearer <token>` header.
 
 ## Checks
 
