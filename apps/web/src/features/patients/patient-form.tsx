@@ -7,32 +7,36 @@ import { SelectField } from '../../shared/ui/select-field.tsx'
 import { TextAreaField } from '../../shared/ui/text-area-field.tsx'
 import { TextField } from '../../shared/ui/text-field.tsx'
 import { payerLabels } from './payer-labels.ts'
-import { useRegisterPatient } from './queries.ts'
-import './register-form.css'
+import { useSavePatient } from './queries.ts'
+import './patient-form.css'
 
-type RegisterFormProps = {
+type PatientFormProps = {
+  patient?: PatientDto
   name?: string
-  onRegistered: (patient: PatientDto) => void
+  onSaved: (patient: PatientDto) => void
   onCancel: () => void
 }
 
-export function RegisterForm({ name, onRegistered, onCancel }: RegisterFormProps) {
-  const register = useRegisterPatient()
-  const fields = register.error instanceof ApiError ? register.error.fields : {}
+export function PatientForm({ patient, name, onSaved, onCancel }: PatientFormProps) {
+  const save = useSavePatient(patient?.id)
+  const fields = save.error instanceof ApiError ? save.error.fields : {}
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    const body = Object.fromEntries(new FormData(event.currentTarget))
-    register.mutate(body, { onSuccess: onRegistered })
+    const entries = [...new FormData(event.currentTarget)]
+    const changed = entries.filter(([key, value]) => patient?.[key as keyof PatientDto] !== value)
+
+    if (patient && changed.length === 0) return onSaved(patient)
+    save.mutate(Object.fromEntries(changed), { onSuccess: onSaved })
   }
 
   return (
-    <form className="register-form" onSubmit={submit} noValidate>
-      <ErrorMessage error={register.error} />
+    <form className="patient-form" onSubmit={submit} noValidate>
+      <ErrorMessage error={save.error} />
       <TextField
         label="Name"
         name="name"
-        defaultValue={name}
+        defaultValue={patient?.name ?? name}
         autoComplete="off"
         autoFocus
         data-autofocus
@@ -43,6 +47,7 @@ export function RegisterForm({ name, onRegistered, onCancel }: RegisterFormProps
         name="phone"
         type="tel"
         placeholder="0700 000 001"
+        defaultValue={patient?.phone}
         autoComplete="off"
         errors={fields.phone}
       />
@@ -51,9 +56,15 @@ export function RegisterForm({ name, onRegistered, onCancel }: RegisterFormProps
         name="dateOfBirth"
         type="date"
         max={clinicToday()}
+        defaultValue={patient?.dateOfBirth}
         errors={fields.dateOfBirth}
       />
-      <SelectField label="Pays with" name="payer" defaultValue="" errors={fields.payer}>
+      <SelectField
+        label="Pays with"
+        name="payer"
+        defaultValue={patient?.payer ?? ''}
+        errors={fields.payer}
+      >
         <option value="" disabled>
           Choose one
         </option>
@@ -63,10 +74,15 @@ export function RegisterForm({ name, onRegistered, onCancel }: RegisterFormProps
           </option>
         ))}
       </SelectField>
-      <TextAreaField label="Notes for the front desk (optional)" name="notes" rows={2} />
-      <div className="register-actions">
-        <Button type="submit" variant="main" disabled={register.isPending}>
-          Register patient
+      <TextAreaField
+        label="Notes for the front desk (optional)"
+        name="notes"
+        rows={2}
+        defaultValue={patient?.notes}
+      />
+      <div className="patient-form-actions">
+        <Button type="submit" variant="main" disabled={save.isPending}>
+          {patient ? 'Save details' : 'Register patient'}
         </Button>
         <Button onClick={onCancel}>Back</Button>
       </div>

@@ -31,6 +31,7 @@ export type ActivityAction =
   | 'plan.undone'
   | 'patient.updated'
   | 'patient.family_linked'
+  | 'patient.family_unlinked'
 
 export class Activity extends Model<InferAttributes<Activity>, InferCreationAttributes<Activity>> {
   declare id: CreationOptional<number>

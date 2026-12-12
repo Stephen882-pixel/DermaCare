@@ -1,6 +1,6 @@
 import type { RequestHandler } from 'express'
 import { idParamDto } from '../../../shared/dtos/id-param.dto.ts'
-import { addFamilyMemberDto } from '../dtos/add-family-member.dto.ts'
+import { addFamilyMemberDto, familyMemberParamsDto } from '../dtos/add-family-member.dto.ts'
 import { createPatientDto } from '../dtos/create-patient.dto.ts'
 import { searchPatientsDto } from '../dtos/search-patients.dto.ts'
 import { updatePatientDto } from '../dtos/update-patient.dto.ts'
@@ -33,4 +33,9 @@ export const addFamilyMember: RequestHandler = async (req, res) => {
   const data = addFamilyMemberDto.parse(req.body)
   const patient = await patientService.addFamilyMember(res.locals.userId, id, data)
   res.status(201).json(patient)
+}
+
+export const removeFamilyMember: RequestHandler = async (req, res) => {
+  const { id, relativeId } = familyMemberParamsDto.parse(req.params)
+  res.json(await patientService.removeFamilyMember(res.locals.userId, id, relativeId))
 }

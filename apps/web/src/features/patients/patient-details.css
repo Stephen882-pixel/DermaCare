@@ -18,3 +18,15 @@
   margin: 2px 0 0;
   font-weight: 500;
 }
+
+.patient-details-edit {
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--main);
+  font-weight: 600;
+}
+
+.patient-details-edit:hover {
+  text-decoration: underline;
+}

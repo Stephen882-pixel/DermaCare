@@ -4,10 +4,12 @@ import {
   type AppointmentDto,
   type AppointmentStatus,
 } from '@dermacare/shared'
+import { useState } from 'react'
 import { useParams } from 'react-router'
 import { useNow } from '../../shared/use-now.ts'
 import { Button } from '../../shared/ui/button.tsx'
 import { Card } from '../../shared/ui/card.tsx'
+import { Dialog } from '../../shared/ui/dialog.tsx'
 import { ErrorMessage } from '../../shared/ui/error-message.tsx'
 import { Icon } from '../../shared/ui/icon.tsx'
 import { BookingTable } from '../appointments/booking-table.tsx'
@@ -16,7 +18,9 @@ import { useAppointmentsOf } from '../appointments/queries.ts'
 import { useBookingDialogs } from '../appointments/use-booking-dialogs.tsx'
 import { useUnpaidBillsOf } from '../bills/queries.ts'
 import { UnpaidBills } from '../bills/unpaid-bills.tsx'
+import { FamilyDialog } from './family-dialog.tsx'
 import { PatientDetails } from './patient-details.tsx'
+import { PatientForm } from './patient-form.tsx'
 import { usePatient } from './queries.ts'
 import './patient-page.css'
 
@@ -32,6 +36,7 @@ function groupCourses(appointments: AppointmentDto[]) {
 export function PatientPage() {
   const id = useParams().id!
   const now = useNow()
+  const [editing, setEditing] = useState<'details' | 'family'>()
   const patient = usePatient(id)
   const appointments = useAppointmentsOf(id)
   const bills = useUnpaidBillsOf(id)
@@ -64,13 +69,16 @@ export function PatientPage() {
             </p>
           )}
         </div>
-        <Button variant="main" onClick={startNewBooking}>
-          <Icon name="plus" />
-          New booking
-        </Button>
+        <div className="patient-actions">
+          <Button onClick={() => setEditing('details')}>Edit details</Button>
+          <Button variant="main" onClick={startNewBooking}>
+            <Icon name="plus" />
+            New booking
+          </Button>
+        </div>
       </header>
 
-      <PatientDetails patient={patient.data} />
+      <PatientDetails patient={patient.data} onEditFamily={() => setEditing('family')} />
       <ErrorMessage error={appointments.error ?? bills.error} />
 
       {bills.data && bills.data.length > 0 && <UnpaidBills bills={bills.data} />}
@@ -100,6 +108,18 @@ export function PatientPage() {
         </Card>
       )}
       {dialogs}
+      {editing === 'details' && (
+        <Dialog title="Edit details" onClose={() => setEditing(undefined)}>
+          <PatientForm
+            patient={patient.data}
+            onSaved={() => setEditing(undefined)}
+            onCancel={() => setEditing(undefined)}
+          />
+        </Dialog>
+      )}
+      {editing === 'family' && (
+        <FamilyDialog patient={patient.data} onClose={() => setEditing(undefined)} />
+      )}
     </>
   )
 }

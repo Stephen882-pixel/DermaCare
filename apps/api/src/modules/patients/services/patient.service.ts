@@ -6,7 +6,7 @@ import type { AddFamilyMemberDto } from '../dtos/add-family-member.dto.ts'
 import type { CreatePatientDto } from '../dtos/create-patient.dto.ts'
 import { toPatientDto, toPatientSummaryDto } from '../dtos/patient.dto.ts'
 import type { UpdatePatientDto } from '../dtos/update-patient.dto.ts'
-import { saveFamilyLinks } from '../repositories/family-link.repository.ts'
+import { deleteFamilyLinks, saveFamilyLinks } from '../repositories/family-link.repository.ts'
 import * as patientRepository from '../repositories/patient.repository.ts'
 
 const inverse: Record<Relationship, Relationship> = {
@@ -70,6 +70,17 @@ export async function addFamilyMember(
   await sequelize.transaction(async (transaction) => {
     await saveFamilyLinks(links, transaction)
     await recordActivity(userId, 'patient.family_linked', links[0], transaction)
+  })
+  return getPatient(patientId)
+}
+
+export async function removeFamilyMember(userId: number, patientId: number, relativeId: number) {
+  await sequelize.transaction(async (transaction) => {
+    const count = await deleteFamilyLinks(patientId, relativeId, transaction)
+    if (count === 0) throw createError(404, 'These patients are not linked')
+
+    const details = { patientId, relativeId }
+    await recordActivity(userId, 'patient.family_unlinked', details, transaction)
   })
   return getPatient(patientId)
 }

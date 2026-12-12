@@ -14,3 +14,15 @@ export function saveFamilyLinks(
 ) {
   return FamilyLink.bulkCreate(links, { updateOnDuplicate: ['relationship'], transaction })
 }
+
+export function deleteFamilyLinks(patientId: number, relativeId: number, transaction: Transaction) {
+  return FamilyLink.destroy({
+    where: {
+      [Op.or]: [
+        { patientId, relativeId },
+        { patientId: relativeId, relativeId: patientId },
+      ],
+    },
+    transaction,
+  })
+}

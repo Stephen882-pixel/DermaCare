@@ -7,7 +7,7 @@ import { ErrorMessage } from '../../shared/ui/error-message.tsx'
 import { TextField } from '../../shared/ui/text-field.tsx'
 import { formatFamily } from './format-family.ts'
 import { usePatientSearch } from './queries.ts'
-import { RegisterForm } from './register-form.tsx'
+import { PatientForm } from './patient-form.tsx'
 import './patient-picker.css'
 
 type PatientPickerProps = {
@@ -32,9 +32,9 @@ export function PatientPicker({ value, onChange }: PatientPickerProps) {
 
   if (isRegistering) {
     return (
-      <RegisterForm
+      <PatientForm
         name={text.trim()}
-        onRegistered={(patient) => {
+        onSaved={(patient) => {
           setIsRegistering(false)
           onChange(patient)
         }}

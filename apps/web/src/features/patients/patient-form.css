@@ -1,10 +1,10 @@
-.register-form {
+.patient-form {
   display: flex;
   flex-direction: column;
   gap: 14px;
 }
 
-.register-actions {
+.patient-form-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;

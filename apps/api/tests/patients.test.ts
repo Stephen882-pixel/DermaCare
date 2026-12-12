@@ -184,6 +184,35 @@ describe('POST /api/patients/:id/family', () => {
   })
 })
 
+test('family members always come in the same order', async () => {
+  const [mother, first, second] = await Patient.bulkCreate([wanjiru, daniel, daniel])
+  for (const { id } of [second, first]) {
+    await api
+      .post(`/api/patients/${mother.id}/family`)
+      .send({ relativeId: id, relationship: 'child' })
+  }
+
+  const alone = (await api.get(`/api/patients/${mother.id}`)).body
+  const found = (await api.get('/api/patients').query({ search: 'wanjiru' })).body
+  for (const { family } of [alone, found.find(({ id }: Patient) => id === mother.id)]) {
+    expect(family.map(({ id }: Patient) => id)).toEqual([first.id, second.id])
+  }
+})
+
+test('DELETE /api/patients/:id/family/:relativeId removes the link on both sides', async () => {
+  const [mother, son] = await Patient.bulkCreate([wanjiru, daniel])
+  const unlink = () => api.delete(`/api/patients/${son.id}/family/${mother.id}`)
+  await api
+    .post(`/api/patients/${mother.id}/family`)
+    .send({ relativeId: son.id, relationship: 'child' })
+
+  const response = await unlink()
+  expect(response.status).toBe(200)
+  expect(response.body.family).toEqual([])
+  expect((await api.get(`/api/patients/${mother.id}`)).body.family).toEqual([])
+  expect((await unlink()).status).toBe(404)
+})
+
 test('the activity log names the changed fields, without their values', async () => {
   await Activity.destroy({ where: {} })
   const { id } = (await api.post('/api/patients').send(wanjiru)).body
