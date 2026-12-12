@@ -22,3 +22,9 @@
 p + .booking-actions {
   margin-top: 12px;
 }
+
+.move-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}

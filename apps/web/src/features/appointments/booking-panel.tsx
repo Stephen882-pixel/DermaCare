@@ -6,14 +6,19 @@ import { Dialog } from '../../shared/ui/dialog.tsx'
 import { ErrorMessage } from '../../shared/ui/error-message.tsx'
 import { MessageForm } from '../messages/message-form.tsx'
 import { PractitionerTag } from '../practitioners/practitioner-tag.tsx'
+import { MoveForm } from './move-form.tsx'
 import { useBookingAction, type BookingAction } from './queries.ts'
 import { statusLabels } from './status-labels.ts'
 import './booking-panel.css'
 
-type BookingPanelProps = { appointment: AppointmentDto; onClose: () => void }
+type BookingPanelProps = {
+  appointment: AppointmentDto
+  onChange: (appointment: AppointmentDto) => void
+  onClose: () => void
+}
 
-export function BookingPanel({ appointment, onClose }: BookingPanelProps) {
-  const [step, setStep] = useState<'actions' | 'confirm-cancel' | 'message'>('actions')
+export function BookingPanel({ appointment, onChange, onClose }: BookingPanelProps) {
+  const [step, setStep] = useState<'actions' | 'move' | 'confirm-cancel' | 'message'>('actions')
   const bookingAction = useBookingAction()
   const { id, patient, practitioner, service, status } = appointment
 
@@ -47,6 +52,9 @@ export function BookingPanel({ appointment, onClose }: BookingPanelProps) {
       {step === 'actions' && (
         <div className="booking-actions">
           <VisitActions appointment={appointment} isPending={bookingAction.isPending} onAct={act} />
+          {(status === 'booked' || status === 'missed') && (
+            <Button onClick={() => setStep('move')}>Move</Button>
+          )}
           {status === 'booked' && (
             <>
               <Button onClick={() => setStep('message')}>Write a message</Button>
@@ -54,6 +62,17 @@ export function BookingPanel({ appointment, onClose }: BookingPanelProps) {
             </>
           )}
         </div>
+      )}
+
+      {step === 'move' && (
+        <MoveForm
+          appointment={appointment}
+          onMoved={(moved) => {
+            onChange(moved)
+            setStep('message')
+          }}
+          onCancel={() => setStep('actions')}
+        />
       )}
 
       {step === 'confirm-cancel' && (
