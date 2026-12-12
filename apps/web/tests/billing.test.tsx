@@ -86,6 +86,18 @@ beforeEach(() => {
   vi.stubGlobal('fetch', async (path: string, { method, body }: RequestInit) => {
     if (method !== 'GET') sent.push(`${method} ${path} ${body ?? ''}`.trim())
     if (method === 'DELETE') current = bill()
+    if (path === '/api/bills/9/payments') {
+      const payment = JSON.parse(String(body))
+      if (payment.amount > current.left) {
+        return Response.json({ error: 'Only KES 3,900 is left to pay' }, { status: 409 })
+      }
+      const reference = payment.method === 'mpesa' ? 'SIM123' : null
+      const paidAt = '2026-12-14T07:00:00.000Z'
+      current = bill({
+        payments: [...current.payments, { id: 2, ...payment, reference, paidAt }],
+        left: current.left - payment.amount,
+      })
+    }
     if (path === '/api/bills/9/items') current = withTwoItems()
     if (path === '/api/practitioners') return Response.json([practitioner])
     if (path === '/api/bills/unbilled') return Response.json(unbilled)
@@ -154,4 +166,42 @@ test('a paid bill cannot be changed', async () => {
   expect(await screen.findByText('Paid')).toBeDefined()
   expect(screen.queryByRole('button', { name: 'Add item' })).toBeNull()
   expect(screen.queryByRole('button', { name: /^Remove/ })).toBeNull()
+})
+
+test('takes a payment in parts until nothing is left', async () => {
+  openApp('/billing/9')
+  const amount = await screen.findByLabelText<HTMLInputElement>('Amount, KES')
+  expect(amount.value).toBe('3900')
+  await userEvent.clear(amount)
+  await userEvent.type(amount, '1000')
+  await userEvent.click(screen.getByRole('button', { name: 'Take payment' }))
+
+  expect((await screen.findByRole('status')).textContent).toBe('KES 1,000 received, cash.')
+  await vi.waitFor(() =>
+    expect(screen.getByLabelText<HTMLInputElement>('Amount, KES').value).toBe('2900'),
+  )
+
+  await userEvent.click(screen.getByRole('button', { name: 'M-Pesa' }))
+  expect(screen.getByText(/goes to \+254 700 000 002/)).toBeDefined()
+  await userEvent.click(screen.getByRole('button', { name: 'Send payment request' }))
+
+  expect(await screen.findByText('Everything is paid')).toBeDefined()
+  expect(screen.getByText('Paid on 14 Dec, M-Pesa SIM123')).toBeDefined()
+  expect(summary().at(-1)).toBe('KES 0')
+  expect(screen.queryByLabelText('Amount, KES')).toBeNull()
+  expect(sent).toEqual([
+    'POST /api/bills/9/payments {"method":"cash","amount":1000}',
+    'POST /api/bills/9/payments {"method":"mpesa","amount":2900}',
+  ])
+})
+
+test('explains why a payment is refused, and keeps the amount', async () => {
+  openApp('/billing/9')
+  const amount = await screen.findByLabelText<HTMLInputElement>('Amount, KES')
+  await userEvent.clear(amount)
+  await userEvent.type(amount, '5000')
+  await userEvent.click(screen.getByRole('button', { name: 'Take payment' }))
+
+  expect((await screen.findByRole('alert')).textContent).toBe('Only KES 3,900 is left to pay')
+  expect(amount.value).toBe('5000')
 })
