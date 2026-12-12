@@ -19,6 +19,7 @@ function toPaymentDto({ id, method, amount, reference, createdAt }: Payment): Pa
 
 export function toBillDto(bill: Bill): BillDto {
   const { id, appointmentId, createdAt, patient, payer } = bill
+  const { startsAt, practitioner, service } = bill.appointment
   const items = bill.items.map((item) => toBillItemDto(item, payer))
   const total = items.reduce((sum, item) => sum + item.price, 0)
   const insurancePays = items.reduce((sum, item) => sum + item.insurancePays, 0)
@@ -30,6 +31,11 @@ export function toBillDto(bill: Bill): BillDto {
     appointmentId,
     createdAt: createdAt.toISOString(),
     patient: { id: patient.id, name: patient.name, phone: patient.phone },
+    visit: {
+      startsAt: startsAt.toISOString(),
+      practitioner: { id: practitioner.id, name: practitioner.name },
+      service: { id: service.id, name: service.name },
+    },
     payer,
     items,
     payments: bill.payments.map(toPaymentDto),

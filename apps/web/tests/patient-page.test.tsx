@@ -43,6 +43,11 @@ const bill: BillDto = {
   appointmentId: 1,
   createdAt: '2026-11-02T08:00:00.000Z',
   patient: { id: 3, name: 'Achieng Odhiambo', phone: '+254700000003' },
+  visit: {
+    startsAt: '2026-11-02T07:00:00.000Z',
+    practitioner: { id: 4, name: 'Lilian Chebet' },
+    service: { id: 7, name: 'Laser session' },
+  },
   payer: 'private',
   items: [{ id: 1, service: { id: 7, name: 'Laser session' }, price: 8000, insurancePays: 0 }],
   payments: [],

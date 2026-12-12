@@ -5,11 +5,12 @@ import { Payment } from '../models/payment.model.ts'
 
 const details = [
   'patient',
+  { association: 'appointment', include: ['practitioner', 'service'] },
   { association: 'items', include: ['service'] },
   { association: 'payments' },
 ]
 
-export function findBills(filter: { patientId?: number }) {
+export function findBills(filter: { patientId?: number; appointmentId?: number }) {
   return Bill.findAll({
     where: filter,
     include: details,

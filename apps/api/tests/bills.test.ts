@@ -54,6 +54,11 @@ describe('POST /api/bills', () => {
       appointmentId: visit.id,
       createdAt: expect.any(String),
       patient: { id: daniel.id, name: 'Daniel Maina', phone: '+254700000002' },
+      visit: {
+        startsAt: '2026-12-07T07:00:00.000Z',
+        practitioner: { id: hassan, name: 'Dr. Farida Hassan' },
+        service: { id: moleRemoval, name: 'Mole removal' },
+      },
       payer: 'sha',
       items: [
         {
@@ -167,6 +172,8 @@ test('GET /api/bills lists bills, for everyone or for one patient', async () => 
   expect(await list({})).toMatchObject([{ id }])
   expect(await list({ patientId: daniel.id })).toMatchObject([{ id }])
   expect(await list({ patientId: 999999 })).toEqual([])
+  expect(await list({ appointmentId: visit.id })).toMatchObject([{ id }])
+  expect(await list({ appointmentId: 999999 })).toEqual([])
 })
 
 describe('POST /api/bills/:id/payments', () => {

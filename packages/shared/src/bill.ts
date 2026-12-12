@@ -23,6 +23,11 @@ export type BillDto = {
   appointmentId: number
   createdAt: string
   patient: { id: number; name: string; phone: string }
+  visit: {
+    startsAt: string
+    practitioner: { id: number; name: string }
+    service: { id: number; name: string }
+  }
   payer: Payer
   items: BillItemDto[]
   payments: PaymentDto[]
@@ -33,6 +38,10 @@ export type BillDto = {
   left: number
 }
 
+export function formatAmount(shillings: number) {
+  return shillings.toLocaleString('en-KE')
+}
+
 export function formatMoney(shillings: number) {
-  return `KES ${shillings.toLocaleString('en-KE')}`
+  return `KES ${formatAmount(shillings)}`
 }
