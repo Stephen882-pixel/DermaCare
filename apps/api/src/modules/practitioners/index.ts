@@ -1,1 +1,5 @@
+export type { PractitionerDto } from './dtos/practitioner.dto.ts'
+export { Practitioner } from './models/practitioner.model.ts'
+export { Service } from './models/service.model.ts'
 export { practitionerRoutes } from './routes/practitioner.routes.ts'
+export { getPractitioner } from './services/practitioner.service.ts'

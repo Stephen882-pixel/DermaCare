@@ -6,3 +6,7 @@ export function findAllPractitioners() {
     order: ['id', ['services', 'id', 'ASC'], ['workingHours', 'isoWeekday', 'ASC']],
   })
 }
+
+export function findPractitionerById(id: number) {
+  return Practitioner.findByPk(id, { include: ['services', 'workingHours'] })
+}
