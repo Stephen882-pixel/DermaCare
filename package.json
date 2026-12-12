@@ -18,7 +18,8 @@
     "db:rollback": "npm run db:rollback --workspace apps/api",
     "db:seed": "npm run db:seed --workspace apps/api",
     "db:create-migration": "npm run db:create-migration --workspace apps/api --",
-    "db:create-seeder": "npm run db:create-seeder --workspace apps/api --"
+    "db:create-seeder": "npm run db:create-seeder --workspace apps/api --",
+    "db:reset": "npm run db:reset --workspace apps/api"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

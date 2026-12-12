@@ -11,7 +11,8 @@
     "db:rollback": "node --env-file=../../.env src/database/migrate.ts down",
     "db:seed": "node --env-file=../../.env src/database/seed.ts up",
     "db:create-migration": "node --env-file=../../.env src/database/migrate.ts create --name",
-    "db:create-seeder": "node --env-file=../../.env src/database/seed.ts create --name"
+    "db:create-seeder": "node --env-file=../../.env src/database/seed.ts create --name",
+    "db:reset": "node --env-file=../../.env src/database/reset.ts"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

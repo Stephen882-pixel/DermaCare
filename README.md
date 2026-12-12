@@ -21,6 +21,14 @@ The API runs on http://localhost:3000. Check it with `GET /health`. Postgres run
 
 `npm run db:rollback` undoes the last migration.
 
+The demo data is made relative to today, so it goes stale after a day. To start again with fresh data:
+
+```sh
+npm run db:reset
+```
+
+This deletes everything in the database, so it only works on a local one.
+
 Never name a migration or seeder file by hand. These commands create one with a timestamp:
 
 ```sh
