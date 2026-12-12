@@ -1,5 +1,6 @@
+import { payers } from '@dermacare/shared'
 import type { CreationAttributes } from 'sequelize'
-import { payers, type Patient } from '../../modules/patients/models/patient.model.ts'
+import type { Patient } from '../../modules/patients/models/patient.model.ts'
 
 const firstNames = [
   'Grace',

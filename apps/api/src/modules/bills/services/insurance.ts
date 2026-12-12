@@ -1,4 +1,4 @@
-import type { Payer } from '../../patients/index.ts'
+import type { Payer } from '@dermacare/shared'
 
 const inventedPercentages: Record<Payer, number> = { self: 0, sha: 60, private: 80 }
 

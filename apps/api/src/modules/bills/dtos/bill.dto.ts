@@ -1,4 +1,4 @@
-import type { Payer } from '../../patients/index.ts'
+import type { Payer } from '@dermacare/shared'
 import type { BillItem } from '../models/bill-item.model.ts'
 import type { Bill } from '../models/bill.model.ts'
 import type { Payment, PaymentMethod } from '../models/payment.model.ts'

@@ -1,24 +1,6 @@
-import type { FamilyLink, Relationship } from '../models/family-link.model.ts'
-import type { Patient, Payer } from '../models/patient.model.ts'
-
-export type FamilyMemberDto = {
-  id: number
-  name: string
-  relationship: Relationship
-}
-
-export type PatientSummaryDto = {
-  id: number
-  name: string
-  phone: string
-  family: FamilyMemberDto[]
-}
-
-export type PatientDto = PatientSummaryDto & {
-  dateOfBirth: string
-  payer: Payer
-  notes: string
-}
+import type { FamilyMemberDto, PatientDto, PatientSummaryDto } from '@dermacare/shared'
+import type { FamilyLink } from '../models/family-link.model.ts'
+import type { Patient } from '../models/patient.model.ts'
 
 function toFamilyMemberDto({ relative, relationship }: FamilyLink): FamilyMemberDto {
   return { id: relative.id, name: relative.name, relationship }

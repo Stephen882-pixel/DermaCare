@@ -61,3 +61,32 @@ export function useMoveBooking(id: number) {
     onSettled: () => refreshBookings(queryClient),
   })
 }
+
+type NewBooking = {
+  patientId: number
+  serviceId: number
+  practitionerId: number
+  startsAt: string
+  onlyWithPractitioner: boolean
+}
+
+export function useBook() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (body: NewBooking) =>
+      api<AppointmentDto>('/appointments', { method: 'POST', body }),
+    onSettled: () => refreshBookings(queryClient),
+  })
+}
+
+type WalkIn = { patientId: number; serviceId: number; practitionerId?: number }
+
+export function useAddWalkIn() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (body: WalkIn) => api<AppointmentDto>('/waiting-room', { method: 'POST', body }),
+    onSettled: () => refreshBookings(queryClient),
+  })
+}

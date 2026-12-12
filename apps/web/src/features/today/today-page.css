@@ -10,3 +10,9 @@
   margin-top: 4px;
   color: var(--text-quiet);
 }
+
+.today-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}

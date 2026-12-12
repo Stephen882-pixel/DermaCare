@@ -9,7 +9,9 @@ export function Dialog({ title, onClose, children }: DialogProps) {
   const titleId = useId()
 
   useEffect(() => {
-    if (!ref.current?.open) ref.current?.showModal()
+    if (ref.current?.open) return
+    ref.current?.showModal()
+    ref.current?.querySelector<HTMLElement>('[data-autofocus]')?.focus()
   }, [])
 
   const close = () => ref.current?.close()
