@@ -91,7 +91,7 @@ describe('POST /api/practitioners/:id/absences', () => {
         {
           id: expect.any(Number),
           appointmentId: booking.id,
-          patient: { id: patients[0].id, name: 'Wanjiru Njoroge' },
+          patient: { id: patients[0].id, name: 'Wanjiru Njoroge', phone: '+254700000001' },
           service: { id: review, name: 'Review' },
           onlyWithPractitioner: false,
           from: {
@@ -103,6 +103,8 @@ describe('POST /api/practitioners/:id/absences', () => {
             startsAt: iso(monday, '10:00'),
           },
           reason: 'Same time with someone else',
+          message: expect.stringContaining('It is now on'),
+          undoMessage: expect.stringContaining('please ignore our last message'),
         },
       ],
     })
