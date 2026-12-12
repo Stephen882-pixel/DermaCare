@@ -8,6 +8,7 @@ type Filter = {
   startsBefore?: Date
   patientId?: number
   practitionerId?: number
+  courseId?: number
 }
 
 export function findAppointments({ startsFrom, startsBefore, ...ids }: Filter) {
@@ -26,7 +27,7 @@ export function findAppointments({ startsFrom, startsBefore, ...ids }: Filter) {
 
 export function findBusyTimes(startsFrom: Date, startsBefore: Date) {
   return Appointment.findAll({
-    attributes: ['practitionerId', 'startsAt', 'endsAt'],
+    attributes: ['practitionerId', 'patientId', 'startsAt', 'endsAt'],
     where: {
       startsAt: { [Op.gte]: startsFrom, [Op.lt]: startsBefore },
       status: { [Op.notIn]: freeingStatuses },
