@@ -1,0 +1,24 @@
+[data-practitioner] {
+  --practitioner-tint: var(--main-tint);
+  --practitioner-ink: var(--main);
+}
+
+[data-practitioner='1'] {
+  --practitioner-tint: #e7dcf3;
+  --practitioner-ink: #4b2468;
+}
+
+[data-practitioner='2'] {
+  --practitioner-tint: #d6e6f5;
+  --practitioner-ink: #174a75;
+}
+
+[data-practitioner='3'] {
+  --practitioner-tint: #fbe3c8;
+  --practitioner-ink: #71400a;
+}
+
+[data-practitioner='4'] {
+  --practitioner-tint: #d5ede6;
+  --practitioner-ink: #10523f;
+}
