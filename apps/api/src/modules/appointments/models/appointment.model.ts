@@ -27,6 +27,8 @@ export class Appointment extends Model<
   declare endsAt: Date
   declare status: CreationOptional<AppointmentStatus>
   declare onlyWithPractitioner: CreationOptional<boolean>
+  declare checkedInAt: CreationOptional<Date | null>
+  declare calledInAt: CreationOptional<Date | null>
   declare patient: NonAttribute<Patient>
   declare practitioner: NonAttribute<Practitioner>
   declare service: NonAttribute<Service>
@@ -42,6 +44,8 @@ Appointment.init(
     endsAt: { type: DataTypes.DATE, allowNull: false },
     status: { type: DataTypes.TEXT, allowNull: false, defaultValue: 'booked' },
     onlyWithPractitioner: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
+    checkedInAt: { type: DataTypes.DATE },
+    calledInAt: { type: DataTypes.DATE },
   },
   { sequelize, tableName: 'appointments' },
 )

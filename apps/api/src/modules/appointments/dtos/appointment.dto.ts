@@ -6,13 +6,16 @@ export type AppointmentDto = {
   endsAt: string
   status: AppointmentStatus
   onlyWithPractitioner: boolean
+  checkedInAt: string | null
+  calledInAt: string | null
   patient: { id: number; name: string; phone: string }
   practitioner: { id: number; name: string }
   service: { id: number; name: string }
 }
 
 export function toAppointmentDto(appointment: Appointment): AppointmentDto {
-  const { id, startsAt, endsAt, status, onlyWithPractitioner } = appointment
+  const { id, startsAt, endsAt, status, onlyWithPractitioner, checkedInAt, calledInAt } =
+    appointment
   const { patient, practitioner, service } = appointment
 
   return {
@@ -21,6 +24,8 @@ export function toAppointmentDto(appointment: Appointment): AppointmentDto {
     endsAt: endsAt.toISOString(),
     status,
     onlyWithPractitioner,
+    checkedInAt: checkedInAt?.toISOString() ?? null,
+    calledInAt: calledInAt?.toISOString() ?? null,
     patient: { id: patient.id, name: patient.name, phone: patient.phone },
     practitioner: { id: practitioner.id, name: practitioner.name },
     service: { id: service.id, name: service.name },
