@@ -1,5 +1,5 @@
-import type { AppointmentDto } from '@dermacare/shared'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import type { AppointmentDto, SlotDto } from '@dermacare/shared'
+import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { api } from '../../shared/api.ts'
 
 export function useAppointmentsOn(date: string) {
@@ -7,6 +7,34 @@ export function useAppointmentsOn(date: string) {
     queryKey: ['appointments', date],
     queryFn: () => api<AppointmentDto[]>(`/appointments?from=${date}&to=${date}`),
   })
+}
+
+export type SlotSearch = {
+  serviceId: number
+  patientId: number
+  practitionerId?: number
+  ignoredAppointmentId?: number
+  from: string
+  to: string
+  after?: string
+  before?: string
+}
+
+export function useSlots(search: SlotSearch) {
+  const entries = Object.entries(search).filter(([, value]) => value !== undefined)
+  const params = new URLSearchParams(entries.map(([name, value]) => [name, String(value)]))
+
+  return useQuery({
+    queryKey: ['slots', params.toString()],
+    queryFn: () => api<SlotDto[]>(`/slots?${params}`),
+  })
+}
+
+async function refreshBookings(queryClient: QueryClient) {
+  await Promise.all([
+    queryClient.invalidateQueries({ queryKey: ['appointments'] }),
+    queryClient.invalidateQueries({ queryKey: ['slots'] }),
+  ])
 }
 
 export type BookingAction = 'check-in' | 'call-in' | 'finish' | 'missed' | 'cancel'
@@ -17,6 +45,19 @@ export function useBookingAction() {
   return useMutation({
     mutationFn: ({ id, action }: { id: number; action: BookingAction }) =>
       api<AppointmentDto>(`/appointments/${id}/${action}`, { method: 'POST' }),
-    onSettled: () => queryClient.invalidateQueries({ queryKey: ['appointments'] }),
+    onSettled: () => refreshBookings(queryClient),
+  })
+}
+
+export function useMoveBooking(id: number) {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: ({ startsAt, practitioner }: SlotDto) =>
+      api<AppointmentDto>(`/appointments/${id}`, {
+        method: 'PATCH',
+        body: { startsAt, practitionerId: practitioner.id },
+      }),
+    onSettled: () => refreshBookings(queryClient),
   })
 }

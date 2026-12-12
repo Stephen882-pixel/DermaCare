@@ -1,0 +1,77 @@
+.slot-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.slot-picker-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+}
+
+.slot-picker-weeks {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-weight: 600;
+}
+
+.slot-picker-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+}
+
+.slot-picker-days .pill {
+  padding: 6px 2px;
+  font-size: 12px;
+}
+
+.slot-picker-days .pill span {
+  display: block;
+  font-weight: 500;
+}
+
+.slot-picker-times {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-height: 232px;
+  overflow-y: auto;
+  padding: 3px;
+}
+
+.slot-picker-pills {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(68px, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.pill {
+  min-height: 44px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.pill:hover:enabled {
+  background: var(--ground);
+}
+
+.pill[aria-pressed='true'] {
+  border-color: var(--main);
+  background: var(--main-tint);
+  color: var(--main);
+}
+
+.pill:disabled {
+  border-color: var(--line);
+  background: var(--ground);
+  color: var(--text-quiet);
+  cursor: default;
+}
