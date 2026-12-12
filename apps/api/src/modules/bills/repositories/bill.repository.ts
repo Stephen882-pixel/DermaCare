@@ -15,6 +15,7 @@ export function findBills(filter: { patientId?: number; appointmentId?: number }
     where: filter,
     include: details,
     order: [
+      ['createdAt', 'DESC'],
       ['id', 'DESC'],
       ['items', 'id', 'ASC'],
       ['payments', 'id', 'ASC'],

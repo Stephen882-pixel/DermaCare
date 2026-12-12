@@ -4,6 +4,7 @@ import { app } from '../src/app.ts'
 import { sequelize } from '../src/database/sequelize.ts'
 import { Activity } from '../src/modules/activity/models/activity.model.ts'
 import { Appointment } from '../src/modules/appointments/models/appointment.model.ts'
+import { Bill } from '../src/modules/bills/models/bill.model.ts'
 import { Patient } from '../src/modules/patients/index.ts'
 import { emptyTables } from './empty-tables.ts'
 import { logIn } from './log-in.ts'
@@ -163,6 +164,23 @@ test('GET /api/bills/unbilled lists finished visits until they have a bill', asy
   expect(await unbilled()).toMatchObject([{ id: visit.id, service: { name: 'Mole removal' } }])
   await createBill()
   expect(await unbilled()).toEqual([])
+})
+
+test('GET /api/bills lists the newest bill first', async () => {
+  const { id: today } = (await createBill()).body
+  const other = await Appointment.create({
+    patientId: daniel.id,
+    practitionerId: hassan,
+    serviceId: woundCheck,
+    startsAt: new Date('2026-12-01T10:00:00+03:00'),
+    endsAt: new Date('2026-12-01T10:15:00+03:00'),
+    status: 'to_pay',
+  })
+  const { id: older } = (await createBill(other.id)).body
+  await Bill.update({ createdAt: new Date('2026-12-01T08:00:00Z') }, { where: { id: older } })
+
+  const bills = (await api.get('/api/bills')).body
+  expect(bills.map(({ id }: { id: number }) => id)).toEqual([today, older])
 })
 
 test('GET /api/bills lists bills, for everyone or for one patient', async () => {
