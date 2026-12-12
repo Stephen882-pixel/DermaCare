@@ -8,7 +8,7 @@ import { toAppointmentDto } from '../dtos/appointment.dto.ts'
 import type { CreateAppointmentDto } from '../dtos/create-appointment.dto.ts'
 import type { ListAppointmentsDto } from '../dtos/list-appointments.dto.ts'
 import type { UpdateAppointmentDto } from '../dtos/update-appointment.dto.ts'
-import type { Appointment } from '../models/appointment.model.ts'
+import type { Appointment, AppointmentStatus } from '../models/appointment.model.ts'
 import * as appointmentRepository from '../repositories/appointment.repository.ts'
 import { changeStatus, lockAppointment, saveBooking } from './save-booking.ts'
 import { findShift } from './shift.ts'
@@ -30,17 +30,21 @@ async function findEnd(booking: Booking, transaction: Transaction) {
   return endsAt
 }
 
-export async function listAppointments({
-  from,
-  to,
-  ...ids
-}: ListAppointmentsDto & { courseId?: number }) {
+type AppointmentFilter = ListAppointmentsDto & { courseId?: number; status?: AppointmentStatus }
+
+export async function listAppointments({ from, to, ...columns }: AppointmentFilter) {
   const appointments = await appointmentRepository.findAppointments({
-    ...ids,
+    ...columns,
     startsFrom: from ? clinicInstant(from, '00:00') : undefined,
     startsBefore: to ? clinicInstant(addDays(to, 1), '00:00') : undefined,
   })
   return appointments.map(toAppointmentDto)
+}
+
+export async function getAppointment(id: number) {
+  const appointment = await appointmentRepository.findAppointmentById(id)
+  if (!appointment) throw createError(404, 'Booking not found')
+  return toAppointmentDto(appointment)
 }
 
 export async function createBooking(

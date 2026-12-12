@@ -1,5 +1,9 @@
 import { Op, type CreationAttributes, type Transaction, type WhereOptions } from 'sequelize'
-import { Appointment, freeingStatuses } from '../models/appointment.model.ts'
+import {
+  Appointment,
+  freeingStatuses,
+  type AppointmentStatus,
+} from '../models/appointment.model.ts'
 
 const details = ['patient', 'practitioner', 'service']
 
@@ -9,12 +13,13 @@ type Filter = {
   patientId?: number
   practitionerId?: number
   courseId?: number
+  status?: AppointmentStatus
 }
 
-export function findAppointments({ startsFrom, startsBefore, ...ids }: Filter) {
-  const where: WhereOptions<Appointment>[] = Object.entries(ids)
-    .filter(([, id]) => id)
-    .map(([column, id]) => ({ [column]: id }))
+export function findAppointments({ startsFrom, startsBefore, ...columns }: Filter) {
+  const where: WhereOptions<Appointment>[] = Object.entries(columns)
+    .filter(([, value]) => value)
+    .map(([column, value]) => ({ [column]: value }))
   if (startsFrom) where.push({ startsAt: { [Op.gte]: startsFrom } })
   if (startsBefore) where.push({ startsAt: { [Op.lt]: startsBefore } })
 
@@ -23,6 +28,10 @@ export function findAppointments({ startsFrom, startsBefore, ...ids }: Filter) {
     include: details,
     order: ['startsAt', 'id'],
   })
+}
+
+export function findAppointmentById(id: number) {
+  return Appointment.findByPk(id, { include: details })
 }
 
 export function findBusyTimes(startsFrom: Date, startsBefore: Date) {
