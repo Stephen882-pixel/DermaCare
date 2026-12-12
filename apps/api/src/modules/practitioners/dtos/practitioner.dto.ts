@@ -8,6 +8,7 @@ export type ServiceDto = {
   durationMinutes: number
   price: number
   minGapDays: number | null
+  isInsured: boolean
 }
 
 export type WorkingHoursDto = {
@@ -24,8 +25,9 @@ export type PractitionerDto = {
   workingHours: WorkingHoursDto[]
 }
 
-function toServiceDto({ id, name, durationMinutes, price, minGapDays }: Service): ServiceDto {
-  return { id, name, durationMinutes, price, minGapDays }
+export function toServiceDto(service: Service): ServiceDto {
+  const { id, name, durationMinutes, price, minGapDays, isInsured } = service
+  return { id, name, durationMinutes, price, minGapDays, isInsured }
 }
 
 function toWorkingHoursDto({ isoWeekday, startsAt, endsAt }: WorkingHours): WorkingHoursDto {

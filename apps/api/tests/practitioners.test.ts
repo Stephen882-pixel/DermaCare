@@ -48,6 +48,7 @@ describe('GET /api/practitioners', () => {
       durationMinutes: 45,
       price: 8000,
       minGapDays: 28,
+      isInsured: false,
     })
   })
 

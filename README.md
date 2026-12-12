@@ -37,6 +37,18 @@ npm run db:create-seeder -- patients.ts
 
 `POST /api/auth/login` returns a token that is valid for 12 hours. Everything else under `/api` needs it in an `Authorization: Bearer <token>` header.
 
+## Insurance rules
+
+These rules are invented for the demo. They are not what SHA or any private insurer really pays.
+
+| Payer   | Share of an insured service |
+| ------- | --------------------------- |
+| Self    | 0%                          |
+| SHA     | 60%                         |
+| Private | 80%                         |
+
+Insurance pays nothing for laser sessions and chemical peels.
+
 ## Checks
 
 The tests use their own database, `dermacare_test`, in the same Postgres container.
