@@ -4,6 +4,7 @@ import {
   clinicToday,
   type BillDto,
   type CourseSessionDto,
+  type PlanDto,
 } from '@dermacare/shared'
 import { readdirSync } from 'node:fs'
 import request from 'supertest'
@@ -13,7 +14,6 @@ import { sequelize } from '../src/database/sequelize.ts'
 import type { WaitingPatientDto } from '../src/modules/appointments/dtos/waiting-patient.dto.ts'
 import type { MissedBookingDto } from '../src/modules/overview/dtos/overview.dto.ts'
 import { Patient } from '../src/modules/patients/index.ts'
-import type { PlanDto } from '../src/modules/plans/dtos/plan.dto.ts'
 import { at, next } from './clinic-dates.ts'
 import { emptyTables } from './empty-tables.ts'
 import { logIn } from './log-in.ts'

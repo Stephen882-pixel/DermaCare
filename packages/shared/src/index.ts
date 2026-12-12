@@ -15,3 +15,4 @@ export type {
 export { findShift } from './shift.ts'
 export type { SlotDto } from './slot.ts'
 export * from './patient.ts'
+export type { PlanChangeDto, PlanDto, PlanStatus, PlanTimeDto } from './plan.ts'
