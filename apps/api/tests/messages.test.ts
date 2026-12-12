@@ -4,6 +4,7 @@ import { app } from '../src/app.ts'
 import { sequelize } from '../src/database/sequelize.ts'
 import { Appointment } from '../src/modules/appointments/models/appointment.model.ts'
 import { Patient } from '../src/modules/patients/index.ts'
+import { emptyTables } from './empty-tables.ts'
 import { logIn } from './log-in.ts'
 
 const otieno = 2
@@ -21,7 +22,7 @@ beforeAll(async () => {
   api.auth(await logIn(), { type: 'bearer' })
 })
 beforeEach(async () => {
-  await Patient.destroy({ truncate: true, cascade: true })
+  await emptyTables()
   brian = await Patient.create({
     name: 'Brian Odhiambo',
     phone: '+254700000003',

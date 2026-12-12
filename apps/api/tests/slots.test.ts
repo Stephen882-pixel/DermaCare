@@ -7,6 +7,7 @@ import { Appointment } from '../src/modules/appointments/models/appointment.mode
 import { Patient } from '../src/modules/patients/index.ts'
 import { addDays } from '../src/shared/clinic-time.ts'
 import { at, next } from './clinic-dates.ts'
+import { emptyTables } from './empty-tables.ts'
 import { logIn } from './log-in.ts'
 
 const kamau = 1
@@ -43,7 +44,7 @@ const times = (slots: SlotDto[]) =>
 beforeAll(async () => {
   api.auth(await logIn(), { type: 'bearer' })
 })
-beforeEach(() => Patient.destroy({ truncate: true, cascade: true }))
+beforeEach(emptyTables)
 afterEach(() => {
   vi.useRealTimers()
 })

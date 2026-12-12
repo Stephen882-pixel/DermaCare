@@ -10,6 +10,7 @@ import type { PlanDto } from '../src/modules/plans/dtos/plan.dto.ts'
 import { Absence } from '../src/modules/practitioners/index.ts'
 import { addDays, addMinutes } from '../src/shared/clinic-time.ts'
 import { at, next } from './clinic-dates.ts'
+import { emptyTables } from './empty-tables.ts'
 import { logIn } from './log-in.ts'
 
 const kamau = 1
@@ -56,8 +57,7 @@ const newPlaces = [
 beforeEach(async () => {
   vi.useFakeTimers({ toFake: ['Date'], now: instant(monday, '08:00') })
   api.auth(await logIn(), { type: 'bearer' })
-  await Absence.destroy({ truncate: true, cascade: true })
-  await Patient.destroy({ truncate: true, cascade: true })
+  await emptyTables()
 
   const details = { phone: '+254700000001', dateOfBirth: '1990-01-01', payer: 'self' } as const
   wanjiru = await Patient.create({ ...details, name: 'Wanjiru Njoroge' })
@@ -67,15 +67,12 @@ beforeEach(async () => {
 
   const absence = { from: monday, to: monday, reason: 'sick' }
   plan = (await api.post(`/api/practitioners/${otieno}/absences`).send(absence)).body
-  await Activity.destroy({ truncate: true })
+  await Activity.destroy({ where: {} })
 })
 afterEach(() => {
   vi.useRealTimers()
 })
-afterAll(async () => {
-  await Absence.destroy({ truncate: true, cascade: true })
-  await sequelize.close()
-})
+afterAll(() => sequelize.close())
 
 describe('POST /api/plans/:id/approve', () => {
   test('moves everyone and marks the practitioner as away', async () => {

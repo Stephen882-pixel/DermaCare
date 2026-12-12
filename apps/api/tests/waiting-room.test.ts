@@ -7,6 +7,7 @@ import type { WaitingPatientDto } from '../src/modules/appointments/dtos/waiting
 import { Appointment } from '../src/modules/appointments/models/appointment.model.ts'
 import { Patient } from '../src/modules/patients/index.ts'
 import { at, next } from './clinic-dates.ts'
+import { emptyTables } from './empty-tables.ts'
 import { logIn } from './log-in.ts'
 
 const kamau = 1
@@ -41,8 +42,7 @@ const getWaitingRoom = async (): Promise<WaitingPatientDto[]> =>
 beforeEach(async () => {
   vi.useFakeTimers({ toFake: ['Date'], now: instant('09:00') })
   api.auth(await logIn(), { type: 'bearer' })
-  await Activity.destroy({ truncate: true })
-  await Patient.destroy({ truncate: true, cascade: true })
+  await emptyTables()
   patients = await Patient.bulkCreate(
     ['Wanjiru Njoroge', 'Daniel Maina', 'Achieng Odhiambo'].map((name) => ({
       name,

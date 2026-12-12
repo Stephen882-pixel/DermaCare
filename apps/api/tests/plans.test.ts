@@ -8,6 +8,7 @@ import type { PlanDto } from '../src/modules/plans/dtos/plan.dto.ts'
 import { Absence } from '../src/modules/practitioners/index.ts'
 import { addDays } from '../src/shared/clinic-time.ts'
 import { at, next } from './clinic-dates.ts'
+import { emptyTables } from './empty-tables.ts'
 import { logIn } from './log-in.ts'
 
 const kamau = 1
@@ -58,8 +59,7 @@ beforeAll(async () => {
   api.auth(await logIn(), { type: 'bearer' })
 })
 beforeEach(async () => {
-  await Absence.destroy({ truncate: true, cascade: true })
-  await Patient.destroy({ truncate: true, cascade: true })
+  await emptyTables()
   patients = await Patient.bulkCreate(
     ['Wanjiru Njoroge', 'Daniel Maina', 'Achieng Odhiambo'].map((name) => ({
       name,
@@ -69,10 +69,7 @@ beforeEach(async () => {
     })),
   )
 })
-afterAll(async () => {
-  await Absence.destroy({ truncate: true, cascade: true })
-  await sequelize.close()
-})
+afterAll(() => sequelize.close())
 
 describe('POST /api/practitioners/:id/absences', () => {
   test('plans the same time with a colleague, and moves nothing yet', async () => {
