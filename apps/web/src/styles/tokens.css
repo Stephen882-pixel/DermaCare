@@ -1,0 +1,16 @@
+:root {
+  --font: 'Instrument Sans Variable', system-ui, sans-serif;
+
+  --ground: #f6f5f9;
+  --surface: #ffffff;
+  --line: #e3dfe9;
+  --line-soft: #f0edf4;
+  --line-strong: #cfc8d8;
+
+  --text: #231b2e;
+  --text-quiet: #62586f;
+
+  --main: #5a2a6b;
+  --main-dark: #3f1b4c;
+  --main-tint: #f1e9f5;
+}
