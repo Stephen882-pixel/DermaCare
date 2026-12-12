@@ -1,7 +1,8 @@
 import { formatTime } from '@dermacare/shared'
 import { Button } from '../../shared/ui/button.tsx'
 import { Card } from '../../shared/ui/card.tsx'
-import { useCallIn } from '../appointments/queries.ts'
+import { ErrorMessage } from '../../shared/ui/error-message.tsx'
+import { useBookingAction } from '../appointments/queries.ts'
 import { PractitionerTag } from '../practitioners/practitioner-tag.tsx'
 import type { WaitingPatient } from './waiting.ts'
 import './waiting-room.css'
@@ -9,7 +10,7 @@ import './waiting-room.css'
 const longWaitMinutes = 25
 
 export function WaitingRoom({ waiting }: { waiting: WaitingPatient[] }) {
-  const callIn = useCallIn()
+  const bookingAction = useBookingAction()
 
   return (
     <Card className="waiting-room" aria-labelledby="waiting-room-title">
@@ -17,7 +18,7 @@ export function WaitingRoom({ waiting }: { waiting: WaitingPatient[] }) {
         <h2 id="waiting-room-title">Waiting room</h2>
         {waiting.length > 0 && <p>Longest wait first</p>}
       </header>
-      {callIn.error && <p role="alert">{callIn.error.message}</p>}
+      <ErrorMessage error={bookingAction.error} />
       {waiting.length === 0 ? (
         <p className="waiting-room-empty">Nobody is waiting.</p>
       ) : (
@@ -48,8 +49,10 @@ export function WaitingRoom({ waiting }: { waiting: WaitingPatient[] }) {
                   <td>
                     <Button
                       aria-label={`Call in ${appointment.patient.name}`}
-                      disabled={callIn.isPending}
-                      onClick={() => callIn.mutate(appointment.id)}
+                      disabled={bookingAction.isPending}
+                      onClick={() =>
+                        bookingAction.mutate({ id: appointment.id, action: 'call-in' })
+                      }
                     >
                       Call in
                     </Button>

@@ -1,0 +1,32 @@
+.message-form {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.message-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+}
+
+.message-form label span {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.message-form textarea {
+  width: 100%;
+  padding: 10px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  color: var(--text);
+  resize: vertical;
+}
+
+.message-form p {
+  color: var(--text-quiet);
+  font-size: 13px;
+}

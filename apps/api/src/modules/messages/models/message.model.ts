@@ -1,3 +1,4 @@
+import type { MessageKind } from '@dermacare/shared'
 import {
   DataTypes,
   Model,
@@ -8,8 +9,6 @@ import {
 } from 'sequelize'
 import { sequelize } from '../../../database/sequelize.ts'
 import { Patient } from '../../patients/index.ts'
-
-export type MessageKind = 'booked' | 'moved' | 'cancelled' | 'correction'
 
 export class Message extends Model<InferAttributes<Message>, InferCreationAttributes<Message>> {
   declare id: CreationOptional<number>

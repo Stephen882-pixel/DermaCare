@@ -4,6 +4,7 @@ import type { FormEvent } from 'react'
 import { Navigate } from 'react-router'
 import { api, ApiError } from '../../shared/api.ts'
 import { Button } from '../../shared/ui/button.tsx'
+import { ErrorMessage } from '../../shared/ui/error-message.tsx'
 import { TextField } from '../../shared/ui/text-field.tsx'
 import { setSession, useSession } from '../../shared/session.ts'
 import './login-page.css'
@@ -38,11 +39,7 @@ export function LoginPage() {
           <h1>Log in</h1>
         </div>
 
-        {login.error && (
-          <p role="alert" className="login-error">
-            {login.error.message}
-          </p>
-        )}
+        <ErrorMessage error={login.error} />
         <TextField
           label="Email"
           name="email"
