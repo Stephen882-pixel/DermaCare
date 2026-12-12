@@ -12,7 +12,7 @@ import { ErrorMessage } from '../../shared/ui/error-message.tsx'
 import { Pill } from '../../shared/ui/pill.tsx'
 import { SelectField } from '../../shared/ui/select-field.tsx'
 import { PatientPicker } from '../patients/patient-picker.tsx'
-import { usePractitioners } from '../practitioners/queries.ts'
+import { usePractitioners, useServices } from '../practitioners/queries.ts'
 import { useAddWalkIn, useBook } from './queries.ts'
 import { SlotPicker } from './slot-picker.tsx'
 import './new-booking-dialog.css'
@@ -29,10 +29,7 @@ export function NewBookingDialog(props: NewBookingDialogProps) {
   const [patient, setPatient] = useState(props.patient ?? null)
   const [serviceId, setServiceId] = useState<number>()
   const [isWalkIn, setIsWalkIn] = useState(false)
-  const practitioners = usePractitioners()
-
-  const offered = practitioners.data?.flatMap(({ services }) => services) ?? []
-  const services = [...new Map(offered.map((service) => [service.id, service])).values()]
+  const services = useServices()
   const today = clinicToday()
 
   return (
@@ -46,13 +43,13 @@ export function NewBookingDialog(props: NewBookingDialogProps) {
         <option value="" disabled>
           Choose a service
         </option>
-        {services.map(({ id, name, durationMinutes }) => (
+        {services.data.map(({ id, name, durationMinutes }) => (
           <option key={id} value={id}>
             {name}, {durationMinutes} min
           </option>
         ))}
       </SelectField>
-      <ErrorMessage error={practitioners.error} />
+      <ErrorMessage error={services.error} />
 
       {patient && serviceId && (
         <>

@@ -7,7 +7,7 @@
   font-weight: 600;
 }
 
-.pill:hover:enabled {
+.pill:hover:enabled:not([aria-pressed='true']) {
   background: var(--ground);
 }
 
