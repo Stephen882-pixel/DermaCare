@@ -4,8 +4,10 @@ import {
   type CreationOptional,
   type InferAttributes,
   type InferCreationAttributes,
+  type NonAttribute,
 } from 'sequelize'
 import { sequelize } from '../../../database/sequelize.ts'
+import type { FamilyLink } from './family-link.model.ts'
 
 export const payers = ['self', 'sha', 'private'] as const
 export type Payer = (typeof payers)[number]
@@ -17,6 +19,7 @@ export class Patient extends Model<InferAttributes<Patient>, InferCreationAttrib
   declare dateOfBirth: string
   declare payer: Payer
   declare notes: CreationOptional<string>
+  declare familyLinks: NonAttribute<FamilyLink[]>
 }
 
 Patient.init(
