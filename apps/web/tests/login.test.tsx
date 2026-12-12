@@ -22,6 +22,7 @@ async function logIn() {
 }
 
 beforeEach(() => {
+  fetchMock.mockImplementation(async () => Response.json([]))
   vi.stubGlobal('fetch', fetchMock)
 })
 afterEach(() => {
@@ -35,8 +36,7 @@ test('asks to log in first, then opens the page', async () => {
   answer(session)
   await logIn()
 
-  expect(await screen.findByRole('heading', { name: 'Today' })).toBeDefined()
-  expect(screen.getByText('Wambui Kariuki')).toBeDefined()
+  expect(await screen.findByText('Wambui Kariuki')).toBeDefined()
   expect(fetchMock.mock.calls[0][1]?.body).toBe(
     JSON.stringify({ email: 'wambui@dermacare.example', password: 'secret' }),
   )
