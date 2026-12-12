@@ -4,15 +4,16 @@ import { ErrorMessage } from '../../shared/ui/error-message.tsx'
 import { usePractitioners } from '../practitioners/queries.ts'
 import { absenceLabels } from './absence-reasons.ts'
 import { ChangePlan } from './change-plan.tsx'
+import { PlanActions } from './plan-actions.tsx'
 import { usePlan } from './queries.ts'
 import './plan-page.css'
 
 const statusTexts: Record<PlanStatus, string> = {
   open: 'Nothing has changed yet. This plan is waiting for approval.',
-  done: 'This plan was carried out.',
+  done: 'Carried out. Everyone is moved, and the messages are sent.',
   cancelled: 'This plan was cancelled. Nobody was moved.',
   outdated: 'Something changed after this plan was made, so it can no longer be used.',
-  undone: 'This plan was carried out and then undone.',
+  undone: 'This plan was undone. Everyone is back, and corrections are sent.',
 }
 
 function describeDays({ from, to }: PlanDto['absence']) {
@@ -42,8 +43,13 @@ export function PlanPage() {
           {person?.name} is {absenceLabels[absence.reason]} {describeDays(absence)}.
         </p>
       </header>
-      <p className="plan-status">{statusTexts[status]}</p>
+      <p className="plan-status">
+        {status === 'done' && changes.length === 0
+          ? `Carried out. ${person?.name} is marked as away.`
+          : statusTexts[status]}
+      </p>
       <ChangePlan plan={plan.data} />
+      <PlanActions key={plan.data.id} plan={plan.data} />
     </>
   )
 }
