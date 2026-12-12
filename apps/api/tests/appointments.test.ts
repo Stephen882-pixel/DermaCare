@@ -4,7 +4,7 @@ import { app } from '../src/app.ts'
 import { sequelize } from '../src/database/sequelize.ts'
 import { Appointment } from '../src/modules/appointments/models/appointment.model.ts'
 import { Patient } from '../src/modules/patients/index.ts'
-import { clinicDay } from '../src/shared/clinic-time.ts'
+import { at, next } from './clinic-dates.ts'
 import { logIn } from './log-in.ts'
 
 const otieno = 2
@@ -17,19 +17,10 @@ const api = request.agent(app)
 let wanjiru: Patient
 let daniel: Patient
 
-function next(isoWeekday: number) {
-  const day = new Date()
-  do day.setUTCDate(day.getUTCDate() + 1)
-  while (clinicDay(day).isoWeekday !== isoWeekday)
-  return clinicDay(day).date
-}
-
 const monday = next(1)
 const tuesday = next(2)
 const wednesday = next(3)
 const sunday = next(7)
-
-const at = (date: string, time: string) => `${date}T${time}:00+03:00`
 
 const book = (changes: object = {}) =>
   api.post('/api/appointments').send({
