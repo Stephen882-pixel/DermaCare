@@ -1,4 +1,4 @@
-import { addDays, addMinutes, clinicDay } from '@dermacare/shared'
+import { addDays, addMinutes, clinicDay, type SlotDto } from '@dermacare/shared'
 import createError, { isHttpError } from 'http-errors'
 import { sequelize } from '../../../database/sequelize.ts'
 import { recordActivity } from '../../activity/index.ts'
@@ -7,7 +7,6 @@ import {
   explainOverlap,
   findSlots,
   listAppointments,
-  type SlotDto,
 } from '../../appointments/index.ts'
 import { getPatient } from '../../patients/index.ts'
 import { getPractitioner } from '../../practitioners/index.ts'

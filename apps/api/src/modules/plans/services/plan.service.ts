@@ -1,9 +1,15 @@
-import { addDays, addMinutes, type AppointmentDto, clinicDay } from '@dermacare/shared'
+import {
+  addDays,
+  addMinutes,
+  type AppointmentDto,
+  clinicDay,
+  type SlotDto,
+} from '@dermacare/shared'
 import createError from 'http-errors'
 import type { CreationAttributes, Transaction } from 'sequelize'
 import { sequelize } from '../../../database/sequelize.ts'
 import { recordActivity } from '../../activity/index.ts'
-import { getAppointment, listAppointments, type SlotDto } from '../../appointments/index.ts'
+import { getAppointment, listAppointments } from '../../appointments/index.ts'
 import { createAbsence, getPractitioner } from '../../practitioners/index.ts'
 import type { EditChangeDto } from '../dtos/edit-change.dto.ts'
 import type { PlanAbsenceDto } from '../dtos/plan-absence.dto.ts'

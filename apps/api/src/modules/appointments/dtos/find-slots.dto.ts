@@ -9,6 +9,7 @@ export const findSlotsDto = z
     serviceId: idFromText,
     practitionerId: idFromText.optional(),
     patientId: idFromText.optional(),
+    ignoredAppointmentId: idFromText.optional(),
     from: z.iso.date(),
     to: z.iso.date(),
     isoWeekday: z.coerce.number().pipe(z.int().min(1).max(7)).optional(),

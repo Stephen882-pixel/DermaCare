@@ -9,7 +9,8 @@
   font-weight: 600;
 }
 
-.text-field input {
+.text-field input,
+.text-field select {
   height: 46px;
   padding: 0 14px;
   border: 1px solid var(--line-strong);

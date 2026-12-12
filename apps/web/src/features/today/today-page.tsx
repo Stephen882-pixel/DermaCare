@@ -1,4 +1,10 @@
-import { clinicDay, findShift, formatLongDate, formatTime } from '@dermacare/shared'
+import {
+  clinicDay,
+  findShift,
+  formatLongDate,
+  formatTime,
+  type AppointmentDto,
+} from '@dermacare/shared'
 import { useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { useNow } from '../../shared/use-now.ts'
@@ -29,8 +35,8 @@ export function TodayPage() {
   const practitioners = usePractitioners()
   const appointments = useAppointmentsOn(date)
   const waiting = date === today && appointments.data ? listWaiting(appointments.data, now) : null
-  const [selectedId, setSelectedId] = useState<number>()
-  const selected = appointments.data?.find(({ id }) => id === selectedId)
+  const [opened, setOpened] = useState<AppointmentDto>()
+  const selected = appointments.data?.find(({ id }) => id === opened?.id) ?? opened
   const error = practitioners.error ?? appointments.error
 
   const shifts = practitioners.data?.flatMap((person) => findShift(person, date) ?? []) ?? []
@@ -67,7 +73,7 @@ export function TodayPage() {
             date={date}
             practitioners={practitioners.data}
             appointments={appointments.data}
-            onSelect={({ id }) => setSelectedId(id)}
+            onSelect={setOpened}
           />
         )}
       </Card>
@@ -77,7 +83,8 @@ export function TodayPage() {
         <BookingPanel
           key={selected.id}
           appointment={selected}
-          onClose={() => setSelectedId(undefined)}
+          onChange={setOpened}
+          onClose={() => setOpened(undefined)}
         />
       )}
     </>

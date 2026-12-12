@@ -1,7 +1,13 @@
-import { addDays, addMinutes, clinicDay, clinicInstant, findShift } from '@dermacare/shared'
+import {
+  addDays,
+  addMinutes,
+  clinicDay,
+  clinicInstant,
+  findShift,
+  type SlotDto,
+} from '@dermacare/shared'
 import { listPractitioners } from '../../practitioners/index.ts'
 import type { FindSlotsDto } from '../dtos/find-slots.dto.ts'
-import type { SlotDto } from '../dtos/slot.dto.ts'
 import { findBusyTimes } from '../repositories/appointment.repository.ts'
 
 const stepMinutes = 15
@@ -31,9 +37,7 @@ function overlaps(a: Period, b: Period) {
   return a.startsAt < b.endsAt && b.startsAt < a.endsAt
 }
 
-type SlotQuery = FindSlotsDto & { ignoredAppointmentId?: number }
-
-export async function findSlots(query: SlotQuery): Promise<SlotDto[]> {
+export async function findSlots(query: FindSlotsDto): Promise<SlotDto[]> {
   const {
     serviceId,
     practitionerId,

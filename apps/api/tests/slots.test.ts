@@ -1,9 +1,8 @@
-import { addDays } from '@dermacare/shared'
+import { addDays, type SlotDto } from '@dermacare/shared'
 import request from 'supertest'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest'
 import { app } from '../src/app.ts'
 import { sequelize } from '../src/database/sequelize.ts'
-import type { SlotDto } from '../src/modules/appointments/dtos/slot.dto.ts'
 import { Appointment } from '../src/modules/appointments/models/appointment.model.ts'
 import { Patient } from '../src/modules/patients/index.ts'
 import { at, next } from './clinic-dates.ts'
@@ -79,6 +78,7 @@ describe('GET /api/slots', () => {
     const around = { after: '09:30', before: '11:00' }
 
     expect(times(await findSlots(around))).toEqual(['09:30', '10:30'])
+    expect(times(await findSlots({ ...around, ignoredAppointmentId: booking.id }))).toHaveLength(5)
     expect(
       times(await findSlots({ ...around, practitionerId: hassan, patientId: patient.id })),
     ).toEqual(['09:30', '10:30'])
