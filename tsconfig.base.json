@@ -1,8 +1,9 @@
 {
   "compilerOptions": {
-    "target": "es2024",
-    "module": "nodenext",
+    "target": "ESNext",
+    "module": "NodeNext",
     "strict": true,
+    "forceConsistentCasingInFileNames": true,
     "noEmit": true,
     "skipLibCheck": true,
     "allowImportingTsExtensions": true,
