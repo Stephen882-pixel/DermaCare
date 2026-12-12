@@ -36,7 +36,7 @@ export function findAppointmentById(id: number) {
 
 export function findBusyTimes(startsFrom: Date, startsBefore: Date) {
   return Appointment.findAll({
-    attributes: ['practitionerId', 'patientId', 'startsAt', 'endsAt'],
+    attributes: ['id', 'practitionerId', 'patientId', 'startsAt', 'endsAt'],
     where: {
       startsAt: { [Op.gte]: startsFrom, [Op.lt]: startsBefore },
       status: { [Op.notIn]: freeingStatuses },

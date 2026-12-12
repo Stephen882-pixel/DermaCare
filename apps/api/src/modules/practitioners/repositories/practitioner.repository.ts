@@ -1,13 +1,19 @@
 import type { Transaction } from 'sequelize'
 import { Practitioner } from '../models/practitioner.model.ts'
 
+const details = [
+  'services',
+  'workingHours',
+  { association: 'absences', where: { isConfirmed: true }, required: false },
+]
+
 export function findAllPractitioners() {
   return Practitioner.findAll({
-    include: ['services', 'workingHours'],
+    include: details,
     order: ['id', ['services', 'id', 'ASC'], ['workingHours', 'isoWeekday', 'ASC']],
   })
 }
 
 export function findPractitionerById(id: number, transaction?: Transaction) {
-  return Practitioner.findByPk(id, { include: ['services', 'workingHours'], transaction })
+  return Practitioner.findByPk(id, { include: details, transaction })
 }
