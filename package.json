@@ -15,7 +15,8 @@
     "typecheck": "npm run typecheck --workspaces",
     "test": "npm run test --workspaces",
     "db:migrate": "npm run db:migrate --workspace apps/api",
-    "db:rollback": "npm run db:rollback --workspace apps/api"
+    "db:rollback": "npm run db:rollback --workspace apps/api",
+    "db:seed": "npm run db:seed --workspace apps/api"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

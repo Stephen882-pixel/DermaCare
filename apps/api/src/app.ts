@@ -1,4 +1,7 @@
 import express from 'express'
+import createError from 'http-errors'
+import { authRoutes, requireLogin } from './modules/auth/index.ts'
+import { errorHandler } from './shared/error-handler.ts'
 
 export const app = express()
 
@@ -7,3 +10,11 @@ app.use(express.json())
 app.get('/health', (_req, res) => {
   res.json({ status: 'ok' })
 })
+
+app.use('/api/auth', authRoutes)
+app.use('/api', requireLogin)
+
+app.use(() => {
+  throw createError(404, 'Not found')
+})
+app.use(errorHandler)
