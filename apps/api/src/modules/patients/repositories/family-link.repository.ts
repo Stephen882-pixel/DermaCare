@@ -1,4 +1,4 @@
-import { Op } from 'sequelize'
+import { Op, type Transaction } from 'sequelize'
 import { FamilyLink } from '../models/family-link.model.ts'
 
 export async function findPatientIdsByRelativeName(pattern: string) {
@@ -10,6 +10,7 @@ export async function findPatientIdsByRelativeName(pattern: string) {
 
 export function saveFamilyLinks(
   links: Pick<FamilyLink, 'patientId' | 'relativeId' | 'relationship'>[],
+  transaction: Transaction,
 ) {
-  return FamilyLink.bulkCreate(links, { updateOnDuplicate: ['relationship'] })
+  return FamilyLink.bulkCreate(links, { updateOnDuplicate: ['relationship'], transaction })
 }
