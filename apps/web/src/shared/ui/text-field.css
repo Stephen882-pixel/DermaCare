@@ -10,16 +10,26 @@
 }
 
 .text-field input,
-.text-field select {
-  height: 46px;
-  padding: 0 14px;
+.text-field select,
+.text-field textarea {
   border: 1px solid var(--line-strong);
   border-radius: 10px;
   background: var(--surface);
   color: var(--text);
 }
 
-.text-field input[aria-invalid='true'] {
+.text-field input,
+.text-field select {
+  height: 46px;
+  padding: 0 14px;
+}
+
+.text-field textarea {
+  padding: 10px 14px;
+  resize: vertical;
+}
+
+.text-field [aria-invalid='true'] {
   border-color: var(--danger);
 }
 

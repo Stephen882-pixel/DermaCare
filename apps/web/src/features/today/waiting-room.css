@@ -20,37 +20,8 @@
   padding: 4px 12px 12px;
 }
 
-.waiting-room-scroll {
-  position: relative;
-  overflow-x: auto;
-}
-
-.waiting-room table {
-  width: 100%;
+.waiting-room .table {
   min-width: 600px;
-  border-collapse: collapse;
-}
-
-.waiting-room th,
-.waiting-room td {
-  padding: 10px 12px;
-  border-bottom: 1px solid var(--line-soft);
-  text-align: left;
-}
-
-.waiting-room thead th {
-  border-color: var(--line);
-  color: var(--text-quiet);
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.waiting-room tbody th {
-  font-weight: 600;
-}
-
-.waiting-room tbody tr:last-child > * {
-  border-bottom: 0;
 }
 
 .waiting-room td:last-child {
@@ -70,12 +41,11 @@
 }
 
 @media (max-width: 640px) {
-  .waiting-room table {
+  .waiting-room .table {
     min-width: 0;
   }
 
-  .waiting-room th,
-  .waiting-room td {
+  .waiting-room .table :is(th, td) {
     padding-inline: 6px;
   }
 

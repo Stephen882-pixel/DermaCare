@@ -22,8 +22,8 @@ export function WaitingRoom({ waiting }: { waiting: WaitingPatient[] }) {
       {waiting.length === 0 ? (
         <p className="waiting-room-empty">Nobody is waiting.</p>
       ) : (
-        <div className="waiting-room-scroll">
-          <table>
+        <div className="table-scroll">
+          <table className="table">
             <thead>
               <tr>
                 <th scope="col">Patient</th>
