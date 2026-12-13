@@ -19,6 +19,7 @@ const message = (role: ChatMessageDto['role'], text: string): ChatMessageDto => 
   role,
   text,
   a2ui: [],
+  isOpen: false,
   createdAt: '2026-12-14T07:00:00.000Z',
 })
 

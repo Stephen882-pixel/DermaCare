@@ -25,12 +25,12 @@ export async function listMessages(userId: number, conversationId: number) {
   return toChatMessageDtos(await conversationRepository.findChatEvents(conversationId))
 }
 
-export type Question = { shown: string; written: string }
+export type Question = { shown: string; written: string; closesCards?: boolean }
 
 export async function addQuestion(
   userId: number,
   conversationId: number,
-  { shown, written }: Question,
+  { shown, written, closesCards }: Question,
 ) {
   const conversation = await findConversation(userId, conversationId)
   const earlierEvents = await conversationRepository.findChatEvents(conversationId)
@@ -42,6 +42,7 @@ export async function addQuestion(
     role: 'user',
     modelMessage: { role: 'user', content: written },
     shownText: shown,
+    closesCards,
   })
   return [...earlierEvents, question].map(({ modelMessage }) => modelMessage)
 }
@@ -64,9 +65,10 @@ export async function addToolRound(
   conversationId: number,
   request: object,
   results: ToolMessage[],
+  closesCards: boolean,
 ) {
   await conversationRepository.createChatEvents([
-    { conversationId, role: 'assistant', modelMessage: request, shownText: null },
+    { conversationId, role: 'assistant', modelMessage: request, shownText: null, closesCards },
     ...results.map((result) => ({
       conversationId,
       role: 'tool' as const,

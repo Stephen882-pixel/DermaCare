@@ -6,10 +6,24 @@ export function toConversationDto({ id, title, createdAt }: Conversation): Conve
   return { id, title, createdAt: createdAt.toISOString() }
 }
 
+// Only the newest card can be used, and only until it was used.
+function findOpenEvent(events: ChatEvent[]) {
+  const newest = events.findLast(({ a2ui, closesCards }) => closesCards || a2ui.length > 0)
+  return newest?.closesCards ? undefined : newest
+}
+
 export function toChatMessageDtos(events: ChatEvent[]): ChatMessageDto[] {
+  const openId = findOpenEvent(events)?.id
   return events.flatMap(({ id, role, shownText, a2ui, createdAt }) =>
     role === 'tool' || shownText === null
       ? []
-      : { id, role, text: shownText, a2ui, createdAt: createdAt.toISOString() },
+      : {
+          id,
+          role,
+          text: shownText,
+          a2ui,
+          isOpen: id === openId,
+          createdAt: createdAt.toISOString(),
+        },
   )
 }

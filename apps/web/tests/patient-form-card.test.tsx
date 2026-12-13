@@ -22,11 +22,19 @@ const message = (
   role: ChatMessageDto['role'],
   text: string,
   a2ui: AgentToRendererMessage[] = [],
-): ChatMessageDto => ({ id, role, text, a2ui, createdAt: '2026-12-14T07:00:00.000Z' })
+): ChatMessageDto => ({
+  id,
+  role,
+  text,
+  a2ui,
+  isOpen: a2ui.length > 0,
+  createdAt: '2026-12-14T07:00:00.000Z',
+})
 
 let saved: ChatMessageDto[]
 let sent: { path: string; body: object }[]
 let register: () => Response
+let answer: () => Promise<Response>
 
 const chat = () => within(screen.getByRole('log'))
 const field = (label: string) => chat().getByLabelText<HTMLInputElement>(label)
@@ -49,9 +57,10 @@ beforeEach(() => {
     if (path === '/api/conversations') return Response.json([{ id: 1 }])
     if (path === '/api/conversations/1/messages') return Response.json(saved)
     if (path === '/api/patients' && method === 'POST') return register()
+    if (path === '/api/chat/1/messages') return answer()
     if (path === '/api/chat/1/actions') {
       saved = [
-        ...saved,
+        ...saved.map((message) => ({ ...message, isOpen: false })),
         message(3, 'user', 'Registered Grace Wambui'),
         message(4, 'assistant', 'Done.'),
       ]
@@ -103,4 +112,29 @@ test('leaves a field empty when the assistant wrote something unusable', async (
   for (const label of ['Name', 'Phone', 'Date of birth', 'Pays with']) {
     expect(field(label).value).toBe('')
   }
+})
+
+test('stays open with what was typed, while the user asks something else', async () => {
+  let finish = () => {}
+  answer = async () => {
+    await new Promise<void>((resolve) => (finish = resolve))
+    saved = [
+      ...saved,
+      message(3, 'user', 'What does it cost?'),
+      message(4, 'assistant', 'KES 3,500.'),
+    ]
+    return new Response('data: {"type":"done"}\n\n')
+  }
+  await openForm({ name: 'Grace Wambui' })
+  await userEvent.type(field('Phone'), '0700 000 077')
+  await userEvent.type(
+    screen.getByPlaceholderText('Ask or tell DermaCare'),
+    'What does it cost?{Enter}',
+  )
+
+  expect(field('Phone').closest('[inert]')).not.toBeNull()
+  finish()
+  expect(await chat().findByText('KES 3,500.')).toBeDefined()
+  await vi.waitFor(() => expect(field('Phone').closest('[inert]')).toBeNull())
+  expect(field('Phone').value).toBe('0700 000 077')
 })

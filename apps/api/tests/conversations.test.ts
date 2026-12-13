@@ -71,6 +71,7 @@ test('gives back only what the user saw, in order', async () => {
       role: 'user',
       text: question,
       a2ui: [],
+      isOpen: false,
       createdAt: expect.any(String),
     },
     {
@@ -78,6 +79,7 @@ test('gives back only what the user saw, in order', async () => {
       role: 'assistant',
       text: answer,
       a2ui: [],
+      isOpen: false,
       createdAt: expect.any(String),
     },
   ])

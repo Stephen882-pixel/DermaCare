@@ -19,6 +19,7 @@ async function describeChosenTime(chosen: ChosenTime): Promise<Question> {
     ? `It is for patientId ${search.patientId}.`
     : 'When it is not clear which patient it is for, ask me first.'
   return {
+    closesCards: true,
     shown: describeSlot(slot),
     written: `I choose this free time: ${describeTime(slot.startsAt)} with ${practitioner.name} (practitionerId ${practitioner.id}, serviceId ${search.serviceId}). ${patient}`,
   }
@@ -27,6 +28,7 @@ async function describeChosenTime(chosen: ChosenTime): Promise<Question> {
 async function describeRegistered({ patientId }: RegisteredPatient): Promise<Question> {
   const { name } = await getPatient(patientId)
   return {
+    closesCards: true,
     shown: `Registered ${name}`,
     written: `I registered ${name} (patientId ${patientId}) with the form. If I asked for something else for them, go on with it now. If not, only say in one short sentence that they are registered.`,
   }

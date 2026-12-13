@@ -138,12 +138,15 @@ export async function* answerMessage(
       tool_calls: toolCalls,
     }
     const results = []
+    let closesCards = false
     for (const call of toolCalls) {
-      yield { type: 'working', text: findTool(call.function.name)?.working ?? 'Working' }
+      const tool = findTool(call.function.name)
+      yield { type: 'working', text: tool?.working ?? 'Working' }
       const result = await runTool(call, toolContext)
       results.push(result)
+      if (tool?.closesCards && !('error' in JSON.parse(result.content))) closesCards = true
     }
-    await addToolRound(conversationId, request, results)
+    await addToolRound(conversationId, request, results, closesCards)
     messages.push(request, ...results)
     returnedIds.push(...findIdsInResults(results))
   }

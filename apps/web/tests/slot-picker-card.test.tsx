@@ -27,7 +27,14 @@ const message = (
   role: ChatMessageDto['role'],
   text: string,
   a2ui: AgentToRendererMessage[] = [],
-): ChatMessageDto => ({ id, role, text, a2ui, createdAt: '2026-12-14T07:00:00.000Z' })
+): ChatMessageDto => ({
+  id,
+  role,
+  text,
+  a2ui,
+  isOpen: a2ui.length > 0,
+  createdAt: '2026-12-14T07:00:00.000Z',
+})
 
 const chat = () => within(screen.getByRole('log'))
 
@@ -51,7 +58,7 @@ beforeEach(() => {
   sent = []
   answer = () => {
     saved = [
-      ...saved,
+      ...saved.map((message) => ({ ...message, isOpen: false })),
       message(3, 'user', 'Fri 18 Dec, 14:30 with Dr. Njeri Kamau'),
       message(4, 'assistant', 'Booked.'),
     ]

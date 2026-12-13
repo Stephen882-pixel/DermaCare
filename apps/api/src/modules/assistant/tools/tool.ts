@@ -9,6 +9,7 @@ export type Tool = {
   parameters: object
   readInput: (rawInput: unknown) => unknown
   run: (input: unknown, context: ToolContext) => Promise<object>
+  closesCards?: boolean
   describeFirst?: (input: unknown) => Promise<object>
   onceFor?: (input: unknown) => string
 }
@@ -19,6 +20,7 @@ type ToolDefinition<Input extends z.ZodType> = {
   working: string
   input: Input
   run: (input: z.infer<Input>, context: ToolContext) => Promise<object>
+  closesCards?: boolean
   describeFirst?: (input: z.infer<Input>) => Promise<object>
   onceFor?: (input: z.infer<Input>) => string
 }

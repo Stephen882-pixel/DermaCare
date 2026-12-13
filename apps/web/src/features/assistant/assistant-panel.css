@@ -60,6 +60,10 @@
   max-width: 94%;
 }
 
+.chat [inert] {
+  opacity: 0.6;
+}
+
 .chat-link {
   display: inline-flex;
   align-items: center;

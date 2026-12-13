@@ -7,7 +7,7 @@ import {
   type AgentToRendererMessage,
 } from '@dermacare/catalog'
 import { describeSlot } from '@dermacare/shared'
-import { createContext, useContext, useEffect, useMemo } from 'react'
+import { createContext, useContext, useEffect, useMemo, type ReactNode } from 'react'
 import { Card } from '../../shared/ui/card.tsx'
 import { FreeTimes } from '../appointments/free-times.tsx'
 import { CoursePlanDetails } from '../courses/course-plan-details.tsx'
@@ -15,7 +15,15 @@ import { PatientForm } from '../patients/patient-form.tsx'
 import { readKnownPatient } from '../patients/read-known-patient.ts'
 import { PlanDetails } from '../plans/index.ts'
 
-const CanActContext = createContext(false)
+export type CardState = 'open' | 'waiting' | 'closed'
+
+const CardStateContext = createContext<CardState>('closed')
+
+function UsableCard({ children, closedText }: { children: ReactNode; closedText: string }) {
+  const state = useContext(CardStateContext)
+  if (state === 'closed') return <p>{closedText}</p>
+  return <div inert={state === 'waiting'}>{children}</div>
+}
 
 const views: Record<keyof typeof clinicComponents, ReactCatalogComponent> = {
   ChangePlan: createComponentImplementation(clinicComponents.ChangePlan, ({ props }) => (
@@ -26,31 +34,30 @@ const views: Record<keyof typeof clinicComponents, ReactCatalogComponent> = {
   )),
   SlotPicker: createComponentImplementation(clinicComponents.SlotPicker, ({ props, context }) => {
     const { searchId } = props
-    if (!useContext(CanActContext)) return <p>Ask again to see the times that are free now.</p>
 
     return (
-      <FreeTimes
-        searchId={searchId}
-        onChoose={(slot) =>
-          context.dispatchAction({
-            event: {
-              name: 'choose_time',
-              userMessage: describeSlot(slot),
-              context: {
-                searchId,
-                practitionerId: slot.practitioner.id,
-                startsAt: slot.startsAt,
+      <UsableCard closedText="Ask again to see the times that are free now.">
+        <FreeTimes
+          searchId={searchId}
+          onChoose={(slot) =>
+            context.dispatchAction({
+              event: {
+                name: 'choose_time',
+                userMessage: describeSlot(slot),
+                context: {
+                  searchId,
+                  practitionerId: slot.practitioner.id,
+                  startsAt: slot.startsAt,
+                },
               },
-            },
-          })
-        }
-      />
+            })
+          }
+        />
+      </UsableCard>
     )
   }),
-  PatientForm: createComponentImplementation(clinicComponents.PatientForm, ({ props, context }) => {
-    if (!useContext(CanActContext)) return <p>This form is closed. Ask again for a new one.</p>
-
-    return (
+  PatientForm: createComponentImplementation(clinicComponents.PatientForm, ({ props, context }) => (
+    <UsableCard closedText="This form is closed. Ask again for a new one.">
       <Card aria-label="New patient">
         <PatientForm
           known={readKnownPatient(props.patient)}
@@ -65,8 +72,8 @@ const views: Record<keyof typeof clinicComponents, ReactCatalogComponent> = {
           }
         />
       </Card>
-    )
-  }),
+    </UsableCard>
+  )),
 }
 
 const catalog = new Catalog(clinicCatalog.id, '1.0', Object.values(views))
@@ -83,23 +90,23 @@ function createSurfaces(messages: AgentToRendererMessage[]) {
 
 export type SurfacesProps = {
   messages: AgentToRendererMessage[]
-  onAction?: (action: ActionPayload) => void
+  state: CardState
+  onAction: (action: ActionPayload) => void
 }
 
-export default function A2uiSurfaces({ messages, onAction }: SurfacesProps) {
+export default function A2uiSurfaces({ messages, state, onAction }: SurfacesProps) {
   const surfaces = useMemo(() => createSurfaces(messages), [messages])
 
   useEffect(() => {
-    if (!onAction) return
     const subscriptions = surfaces.map((surface) => surface.onAction.subscribe(onAction))
     return () => subscriptions.forEach((subscription) => subscription.unsubscribe())
   }, [surfaces, onAction])
 
   return (
-    <CanActContext value={Boolean(onAction)}>
+    <CardStateContext value={state}>
       {surfaces.map((surface) => (
         <A2uiSurface key={surface.id} surface={surface} />
       ))}
-    </CanActContext>
+    </CardStateContext>
   )
 }

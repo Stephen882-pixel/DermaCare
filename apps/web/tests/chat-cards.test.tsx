@@ -38,6 +38,7 @@ const message = (id: number, a2ui: AgentToRendererMessage[] = []): ChatMessageDt
   role: 'assistant',
   text: `Answer ${id}`,
   a2ui,
+  isOpen: false,
   createdAt: '2026-12-14T07:00:00.000Z',
 })
 const chat = () => within(screen.getByRole('log'))

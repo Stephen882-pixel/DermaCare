@@ -1,15 +1,17 @@
 import type { ActionPayload, AgentToRendererMessage } from '@dermacare/catalog'
-import type { ChatStreamDto, ConversationDto } from '@dermacare/shared'
+import type { ChatMessageDto, ChatStreamDto, ConversationDto } from '@dermacare/shared'
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
 import { api, ApiError, request } from '../../shared/api.ts'
 import { readEvents } from '../../shared/read-events.ts'
+import type { CardState } from './a2ui-surfaces.tsx'
 import { messagesKey, useChatMessages, useConversations } from './queries.ts'
 
 type Exchange = {
   question: string
   answer: string
   a2ui: AgentToRendererMessage[]
+  isAction: boolean
   working: string | null
   earlierCount: number
 }
@@ -19,6 +21,12 @@ function applyEvent(exchange: Exchange, event: ChatStreamDto): Exchange {
   if (event.type === 'a2ui') return { ...exchange, a2ui: [...exchange.a2ui, ...event.messages] }
   if (event.type !== 'text') return exchange
   return { ...exchange, answer: exchange.answer + event.text, working: null }
+}
+
+export function findCardState(message: ChatMessageDto, exchange: Exchange | null): CardState {
+  if (!message.isOpen) return 'closed'
+  if (!exchange) return 'open'
+  return exchange.isAction || exchange.a2ui.length > 0 ? 'closed' : 'waiting'
 }
 
 export function useChat() {
@@ -61,6 +69,7 @@ export function useChat() {
       question,
       answer: '',
       a2ui: [],
+      isAction: path === 'actions',
       working: 'Thinking',
       earlierCount: shownMessages.length,
     })
