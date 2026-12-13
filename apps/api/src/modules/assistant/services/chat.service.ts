@@ -8,6 +8,12 @@ import { findTool, runTool } from './run-tool.ts'
 
 const maxRounds = 8
 
+const linkTo: Record<string, string> = { planId: '/plans/', coursePlanId: '/course-plans/' }
+
+function findPlanPaths(result: object) {
+  return Object.entries(result).flatMap(([key, id]) => (key in linkTo ? linkTo[key] + id : []))
+}
+
 type Events<Result> = AsyncGenerator<ChatStreamDto, Result>
 
 async function* readTurn(
@@ -63,7 +69,7 @@ export async function* answerMessage(
     ...history,
   ]
 
-  const planIds = new Set<number>()
+  const planPaths = new Set<string>()
 
   for (let round = 0; round < maxRounds; round++) {
     const { text, toolCalls } = yield* readTurn(conversationId, messages, signal)
@@ -73,7 +79,7 @@ export async function* answerMessage(
         if (signal.aborted) return
         break
       }
-      const links = [...planIds].map((planId) => `\n\n/plans/${planId}`).join('')
+      const links = [...planPaths].map((path) => `\n\n${path}`).join('')
       if (links) yield { type: 'text', text: links }
       await addAnswer(conversationId, text, text + links)
       return
@@ -85,8 +91,7 @@ export async function* answerMessage(
       yield { type: 'working', text: findTool(call.function.name)?.working ?? 'Working' }
       const result = await runTool(call, toolContext)
       results.push(result)
-      const { planId } = JSON.parse(result.content)
-      if (planId) planIds.add(planId)
+      findPlanPaths(JSON.parse(result.content)).forEach((path) => planPaths.add(path))
     }
     await addToolRound(conversationId, request, results)
     messages.push(request, ...results)

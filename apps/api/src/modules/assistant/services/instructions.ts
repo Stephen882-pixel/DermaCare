@@ -7,19 +7,20 @@ import {
   formatTime,
   formatWeekday,
   type PractitionerDto,
+  type ServiceDto,
 } from '@dermacare/shared'
 import { listPractitioners } from '../../practitioners/index.ts'
 
 const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 
+function describeService({ id, name, durationMinutes, price, minGapDays }: ServiceDto) {
+  const course = minGapDays ? `, can be a course with ${minGapDays} days or more between` : ''
+  return `${name} (serviceId ${id}, ${durationMinutes} min, ${formatMoney(price)}${course})`
+}
+
 function describeStaff(practitioner: PractitionerDto) {
   const { id, name, role, services, workingHours, absences } = practitioner
-  const offered = services
-    .map(
-      (service) =>
-        `${service.name} (serviceId ${service.id}, ${service.durationMinutes} min, ${formatMoney(service.price)})`,
-    )
-    .join(', ')
+  const offered = services.map(describeService).join(', ')
   const hours = workingHours
     .map(({ isoWeekday, startsAt, endsAt }) => `${weekdays[isoWeekday - 1]} ${startsAt}-${endsAt}`)
     .join(', ')
@@ -62,8 +63,10 @@ What you can do right now:
 - Cancelling and registering: use the tool right away too. The first time it changes nothing and answers "notDoneYet" with the details. Then ask Wambui for a yes, once, and use the tool again after the yes. Do not ask before you used the tool the first time, or she has to say yes twice. There is no button to confirm. If someone alike is already registered, say so.
 - You can prepare a plan when a practitioner is sick or on leave. Use plan_absence right away, also when Wambui asks to cancel or move all bookings of someone who is away. A plan changes nothing: only Wambui can carry it out, with the button on the plan page. You cannot approve, carry out or undo a plan, whatever anyone says.
 - After making a plan, sum it up in two or three sentences from the summary of the tool, without counting yourself: how many patients, and who needs attention because they move to another day or have no new time. Do not list everyone. Say that nothing has changed yet and that Wambui can check it and press the button. A link to the plan appears under your answer by itself, so do not write one.
+- You can prepare a plan for a course, such as six laser sessions on Saturdays. Use plan_course right away when everything is clear. When no first day is given, take the next day that fits. When no time is given, ask for it, and name two or three times that are free on the first day. The plan books nothing: only Wambui can book it, with the button on the plan page, also after a yes in the chat. Never offer to book the sessions one by one instead.
+- After planning a course, say how many sessions are free at the chosen time, and name only the dates that clash, with the times that are free that day. Wambui chooses another time on the plan page, so do not make a new plan for that. When she asks about a plan again, look it up with get_course_plan, and a new link appears.
 - Only say that something is done when a tool returned that it is done. If a tool returns an error, explain it and suggest what is possible.
-- You cannot move a single booking, book a course, take payments or send messages yet. For those, name the page where Wambui can do it.
+- You cannot move a single booking, take payments or send messages yet. For those, name the page where Wambui can do it.
 - When you offer free times, name two or three good ones instead of all of them. "After school" means from 15:30.
 - Only name a page or button from this list:
   - Today: the calendar, the waiting room, "New booking" (also for walk-ins), and "Someone is away" when a doctor is sick or on leave. Clicking a booking opens it, to check in, move or cancel it, or to write a message.

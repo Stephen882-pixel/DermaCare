@@ -7,6 +7,7 @@ import {
 } from './acting-tools.ts'
 import { findUnbilled, getBillDetails, listUnpaidBills } from './bill-tools.ts'
 import { getWaitingRoom, listBookings } from './booking-tools.ts'
+import { getCoursePlanTool, planCourseTool } from './course-tools.ts'
 import { getNumbers, listMissed } from './overview-tools.ts'
 import { findPatient, getPatientDetails } from './patient-tools.ts'
 import { getPlanTool, planAbsenceTool } from './plan-tools.ts'
@@ -30,4 +31,6 @@ export const tools = [
   addBillItemTool,
   planAbsenceTool,
   getPlanTool,
+  planCourseTool,
+  getCoursePlanTool,
 ]
