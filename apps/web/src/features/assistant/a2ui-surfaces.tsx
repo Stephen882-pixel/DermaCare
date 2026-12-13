@@ -23,6 +23,7 @@ import { PatientForm } from '../patients/patient-form.tsx'
 import { PatientOverview } from '../patients/patient-overview.tsx'
 import { readKnownPatient } from '../patients/read-known-patient.ts'
 import { PlanDetails } from '../plans/index.ts'
+import { WaitingRoomNow } from '../today/waiting-room-now.tsx'
 
 export type CardState = 'open' | 'waiting' | 'closed'
 
@@ -46,6 +47,9 @@ const views: Record<keyof typeof clinicComponents, ReactCatalogComponent> = {
   )),
   PatientCard: createComponentImplementation(clinicComponents.PatientCard, ({ props }) => (
     <PatientOverview id={String(props.patientId)} />
+  )),
+  WaitingRoom: createComponentImplementation(clinicComponents.WaitingRoom, () => (
+    <WaitingRoomNow />
   )),
   SlotPicker: createComponentImplementation(clinicComponents.SlotPicker, ({ props, context }) => {
     const { searchId } = props
