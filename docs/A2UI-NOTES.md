@@ -106,6 +106,18 @@ Choices we made here:
 - **A bad card never breaks the chat.** The processor reports the mistake instead of throwing it, and an error boundary catches the rest.
 - **The A2UI code loads with the first card.** It is 125 kB, as much as the whole rest of the website, and most visits do not need it.
 
+## How to add a component
+
+The second component, `CoursePlan`, took these steps:
+
+1. Define it in `packages/catalog`, with one property and a description for the model.
+2. Add it to `clinicComponents`, and say in the instructions of the catalog when to use it.
+3. Run the type check. It reports that the website has no view for the component.
+4. Connect it to a React component in `a2ui-surfaces.tsx`. We already had one, on the plan page.
+5. Change the instructions of the assistant for this kind of question.
+
+Reading, checking, correcting, saving and drawing needed no new code.
+
 ## What we found out
 
 Tried with the real DeepSeek before any of this was built.
@@ -117,6 +129,7 @@ Tried with the real DeepSeek before any of this was built.
 - **The browser side is lenient by default.** It accepts a component that is not in the catalog. `STRICT_VALIDATION` refuses it.
 - **Unknown properties need a strict schema.** With `z.object` the browser side accepts properties we never defined. With `z.strictObject` it refuses them.
 - **Removing components from the basic catalog is not enough.** Its instructions still tell the model about `Image`.
+- **`allowedMessages` changes the prompt, not the check.** With only `createSurface`, the model no longer learns to update or delete a card, which makes no sense in our chat. If it writes `deleteSurface` anyway, the package still lets it through.
 - **A card can be sent before its mistake is found.** When a later line is wrong, the first part has already gone out, and the app has to take it away again.
 
 ## Careful with Zod
