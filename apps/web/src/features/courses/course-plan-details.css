@@ -1,4 +1,10 @@
-.course-plan-header p {
+.course-plan-details {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.course-plan-details header p {
   margin-top: 4px;
   color: var(--text-quiet);
 }

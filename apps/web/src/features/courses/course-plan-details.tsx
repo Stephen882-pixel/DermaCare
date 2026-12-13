@@ -1,17 +1,19 @@
-import { Link, useParams } from 'react-router'
+import { Link } from 'react-router'
 import { Card } from '../../shared/ui/card.tsx'
 import { ErrorMessage } from '../../shared/ui/error-message.tsx'
 import { CourseCard } from './course-card.tsx'
 import { CourseDates } from './course-dates.tsx'
 import { useCoursePlan } from './queries.ts'
-import './course-plan-page.css'
+import './course-plan-details.css'
 
-export function CoursePlanPage() {
-  const coursePlan = useCoursePlan(useParams().id!)
+type CoursePlanDetailsProps = { id: string; heading: 'h1' | 'h3'; hasPageTitle?: boolean }
+
+export function CoursePlanDetails({ id, heading: Heading, hasPageTitle }: CoursePlanDetailsProps) {
+  const coursePlan = useCoursePlan(id)
   if (coursePlan.error) return <ErrorMessage error={coursePlan.error} />
   if (!coursePlan.data) return <p>Loading the plan…</p>
 
-  const { id, patient, practitioner, service, course, ...series } = coursePlan.data
+  const { patient, practitioner, service, course, ...series } = coursePlan.data
   const title = `${series.sessions} sessions for ${patient.name}`
   const plan = {
     patientId: patient.id,
@@ -21,10 +23,10 @@ export function CoursePlanPage() {
   }
 
   return (
-    <>
-      <title>{`${title} · DermaCare`}</title>
-      <header className="course-plan-header">
-        <h1>{title}</h1>
+    <div className="course-plan-details">
+      {hasPageTitle && <title>{`${title} · DermaCare`}</title>}
+      <header>
+        <Heading>{title}</Heading>
         <p>
           {service.name} with {practitioner.name}, {series.gapWeeks} weeks apart.{' '}
           <Link to={`/patients/${patient.id}`}>Open the patient</Link>
@@ -38,10 +40,10 @@ export function CoursePlanPage() {
       ) : (
         <Card aria-label="Dates in this plan">
           <div className="course-plan-dates">
-            <CourseDates key={id} plan={plan} price={service.price} planId={id} />
+            <CourseDates key={id} plan={plan} price={service.price} planId={Number(id)} />
           </div>
         </Card>
       )}
-    </>
+    </div>
   )
 }

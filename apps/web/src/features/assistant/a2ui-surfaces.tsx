@@ -2,11 +2,15 @@ import { A2uiSurface, createComponentImplementation, type ReactCatalogComponent 
 import { Catalog, MessageProcessor, STRICT_VALIDATION } from '@a2ui/web_core'
 import { clinicCatalog, clinicComponents, type AgentToRendererMessage } from '@dermacare/catalog'
 import { useMemo } from 'react'
+import { CoursePlanDetails } from '../courses/course-plan-details.tsx'
 import { PlanDetails } from '../plans/index.ts'
 
 const views: Record<keyof typeof clinicComponents, ReactCatalogComponent> = {
   ChangePlan: createComponentImplementation(clinicComponents.ChangePlan, ({ props }) => (
     <PlanDetails id={String(props.planId)} heading="h3" />
+  )),
+  CoursePlan: createComponentImplementation(clinicComponents.CoursePlan, ({ props }) => (
+    <CoursePlanDetails id={String(props.coursePlanId)} heading="h3" />
   )),
 }
 
