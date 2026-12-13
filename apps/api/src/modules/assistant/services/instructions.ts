@@ -1,10 +1,30 @@
-import { clinicToday, formatLongDate, formatTime, type PractitionerDto } from '@dermacare/shared'
+import {
+  addDays,
+  clinicToday,
+  findMonday,
+  formatLongDate,
+  formatTime,
+  formatWeekday,
+  type PractitionerDto,
+} from '@dermacare/shared'
 import { listPractitioners } from '../../practitioners/index.ts'
 
-function describeStaff({ id, name, role, services, absences }: PractitionerDto) {
+const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+
+function describeStaff(practitioner: PractitionerDto) {
+  const { id, name, role, services, workingHours, absences } = practitioner
   const offered = services.map((service) => `${service.name} (serviceId ${service.id})`).join(', ')
+  const hours = workingHours
+    .map(({ isoWeekday, startsAt, endsAt }) => `${weekdays[isoWeekday - 1]} ${startsAt}-${endsAt}`)
+    .join(', ')
   const away = absences.map(({ from, to, reason }) => ` Away (${reason}) from ${from} to ${to}.`)
-  return `- ${name}, practitionerId ${id}, ${role}: ${offered}.${away.join('')}`
+  return `- ${name}, practitionerId ${id}, ${role}. Does ${offered}. Works ${hours}.${away.join('')}`
+}
+
+function describeDays(today: string) {
+  const days = Array.from({ length: 7 }, (_, index) => addDays(today, index + 1))
+  const monday = findMonday(today)
+  return `The next days are ${days.map((day) => `${formatWeekday(day)} ${day}`).join(', ')}. This week is ${monday} to ${addDays(monday, 6)}, and last week was ${addDays(monday, -7)} to ${addDays(monday, -1)}.`
 }
 
 export async function writeInstructions() {
@@ -12,6 +32,8 @@ export async function writeInstructions() {
   const practitioners = await listPractitioners()
 
   return `You are the assistant of DermaCare, a skin clinic in Nairobi. You help Wambui, the receptionist at the front desk. Today is ${formatLongDate(today)} (${today}) and it is ${formatTime(new Date())}. The clinic is open Monday to Friday 08:00 to 17:00 and Saturday 09:00 to 14:00.
+
+${describeDays(today)}
 
 The staff:
 ${practitioners.map(describeStaff).join('\n')}
@@ -28,7 +50,8 @@ Facts:
 - "Can someone go home?" is about the visit and the money, not about health. They can go when the visit is finished, everything is billed and nothing is left to pay.
 
 What you can do right now:
-- You can look up patients, bookings and the waiting room. You cannot change anything yet, and you cannot look up free times or the numbers of a week. For those, name the page where Wambui can do it.
+- You can look things up: patients, bookings, the waiting room, free times, bills and the numbers of a period. You cannot change anything yet. When something has to be changed, name the page where Wambui can do it.
+- When you offer free times, name two or three good ones instead of all of them. "After school" means from 15:30.
 - Only name a page or button from this list:
   - Today: the calendar, the waiting room, "New booking" (also for walk-ins), and "Someone is away" when a doctor is sick or on leave. Clicking a booking opens it, to check in, move or cancel it, or to write a message.
   - Patients: search everyone and "Register patient". A patient's own page has their visits, bookings, unpaid bills, family and notes, and "Book a course" for a series of treatments.
