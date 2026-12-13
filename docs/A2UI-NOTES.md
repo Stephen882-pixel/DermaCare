@@ -135,11 +135,15 @@ On the website we do use the `userMessage`: it is the text in the chat until the
 
 ## A card that only shows something
 
-`BillCard` has a `billId` and shows the items, the payments and what is left. It needs no action and no data model, so it is the simplest kind of card. It still taught us two things.
+`BillCard` has a `billId` and shows the items, the payments and what is left. It needs no action and no data model, so it is the simplest kind of card. `PatientCard` is the second one. They still taught us a few things.
 
 **The text is from then, the card is from now.** The assistant writes "KES 4,500 is left" above the card. After the payment the card shows KES 0, because it loads the bill from our API and follows every change. The sentence stays as it was. So the model writes one short sentence, and the details belong on the card.
 
 **An id can be deep inside a result.** A plan is the result of its own tool, but a bill is often one line in the details of a patient. Our check only looked at the top of each result, and refused a correct card. `findIds` in `card-ids.ts` now looks everywhere.
+
+**Not every answer needs a card.** `PatientCard` is for a patient as a whole: "Tell me about Daniel". For one fact, such as the phone number, the model answers in text. A card would make the user search for what they asked. We wrote this in the instructions, because it is better when it happens, but nothing breaks when it does not.
+
+**A card is not a page.** `PatientCard` shows the first three bookings and says how many more there are. It has a link to the page of the patient, where everything is. The notes of the front desk are not on the card, because the model only reads them when the user asks for them.
 
 When there are several bills, the model writes a list and no card. A card for each bill would fill the whole chat.
 
