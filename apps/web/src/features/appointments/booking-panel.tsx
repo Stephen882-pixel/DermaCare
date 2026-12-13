@@ -1,7 +1,12 @@
-import { clinicDay, formatClinicTime, formatTime, type AppointmentDto } from '@dermacare/shared'
+import {
+  formatPhone,
+  clinicDay,
+  formatClinicTime,
+  formatTime,
+  type AppointmentDto,
+} from '@dermacare/shared'
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { formatPhone } from '../../shared/format-phone.ts'
 import { useNow } from '../../shared/use-now.ts'
 import { Button } from '../../shared/ui/button.tsx'
 import { Dialog } from '../../shared/ui/dialog.tsx'

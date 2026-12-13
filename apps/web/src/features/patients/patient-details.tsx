@@ -1,6 +1,5 @@
-import { clinicToday, type PatientDto } from '@dermacare/shared'
+import { formatPhone, clinicToday, type PatientDto } from '@dermacare/shared'
 import { Link } from 'react-router'
-import { formatPhone } from '../../shared/format-phone.ts'
 import { Card } from '../../shared/ui/card.tsx'
 import { findAge } from './age.ts'
 import { relationshipLabels } from './format-family.ts'

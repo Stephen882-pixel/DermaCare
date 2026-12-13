@@ -1,7 +1,12 @@
-import { formatMoney, paymentMethods, type BillDto, type PaymentMethod } from '@dermacare/shared'
+import {
+  formatPhone,
+  formatMoney,
+  paymentMethods,
+  type BillDto,
+  type PaymentMethod,
+} from '@dermacare/shared'
 import { useState, type FormEvent } from 'react'
 import { ApiError } from '../../shared/api.ts'
-import { formatPhone } from '../../shared/format-phone.ts'
 import { Button } from '../../shared/ui/button.tsx'
 import { Card } from '../../shared/ui/card.tsx'
 import { ErrorMessage } from '../../shared/ui/error-message.tsx'

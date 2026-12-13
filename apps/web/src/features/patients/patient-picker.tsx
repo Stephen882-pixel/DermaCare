@@ -1,6 +1,5 @@
-import type { PatientSummaryDto } from '@dermacare/shared'
+import { formatPhone, type PatientSummaryDto } from '@dermacare/shared'
 import { useState } from 'react'
-import { formatPhone } from '../../shared/format-phone.ts'
 import { useDebounced } from '../../shared/use-debounced.ts'
 import { Button } from '../../shared/ui/button.tsx'
 import { ErrorMessage } from '../../shared/ui/error-message.tsx'
