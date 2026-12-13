@@ -1,10 +1,9 @@
-import type { StreamPart } from '@a2ui/agent'
 import type { AgentToRendererMessage } from '@dermacare/catalog'
 import type { ChatStreamDto } from '@dermacare/shared'
 import createError from 'http-errors'
 import type { ChatCompletionMessageParam } from 'openai/resources/chat/completions'
 import { addAnswer, addQuestion, addToolRound } from '../../conversations/index.ts'
-import { cardInstructions, openCardStream } from './cards.ts'
+import { cardInstructions, createCardReader } from './cards.ts'
 import { readReply, type ToolCall } from './deepseek.ts'
 import { writeInstructions } from './instructions.ts'
 import { findPathsInCards, findPathsInResults } from './plan-paths.ts'
@@ -13,29 +12,11 @@ import { findTool, runTool } from './run-tool.ts'
 const maxRounds = 8
 
 type Events<Result> = AsyncGenerator<ChatStreamDto, Result>
-type Answer = { written: string; text: string; a2ui: AgentToRendererMessage[] }
-
-function* show(
-  parts: StreamPart[],
-  answer: Answer,
-  knownPaths: string[],
-): Generator<ChatStreamDto> {
-  for (const part of parts) {
-    if (part.type === 'text') {
-      answer.text += part.text
-      yield { type: 'text', text: part.text }
-    }
-    if (part.type === 'a2ui') {
-      const unknownPath = findPathsInCards(part.a2ui).find((path) => !knownPaths.includes(path))
-      if (unknownPath) {
-        console.error(`A card was left out: no tool returned ${unknownPath}`)
-        continue
-      }
-      answer.a2ui.push(...part.a2ui)
-      yield { type: 'a2ui', messages: part.a2ui }
-    }
-    if (part.type === 'error') console.error(`A card was left out: ${part.error.message}`)
-  }
+type Answer = {
+  written: string
+  text: string
+  a2ui: AgentToRendererMessage[]
+  problem?: string
 }
 
 async function* readTurn(
@@ -44,25 +25,62 @@ async function* readTurn(
   signal: AbortSignal,
 ): Events<{ answer: Answer; toolCalls: ToolCall[] }> {
   const reply = readReply(messages, signal)
-  const cards = openCardStream()
-  const knownPaths = findPathsInResults(messages)
+  const reader = createCardReader(findPathsInResults(messages))
   const answer: Answer = { written: '', text: '', a2ui: [] }
   let isComplete = false
 
   try {
     for (;;) {
       const { done, value } = await reply.next()
+      if (!done) answer.written += value
+      const { text, a2ui, problem } = done ? reader.end() : reader.read(value)
+
+      answer.text += text
+      answer.a2ui.push(...a2ui)
+      answer.problem ??= problem
+      if (text) yield { type: 'text', text }
+      if (a2ui.length > 0) yield { type: 'a2ui', messages: a2ui }
       if (done) {
-        yield* show(cards.close(), answer, knownPaths)
         isComplete = true
         return { answer, toolCalls: value }
       }
-      answer.written += value
-      yield* show(cards.feed(value), answer, knownPaths)
     }
   } finally {
     if (!isComplete && answer.written) await addAnswer(conversationId, answer)
   }
+}
+
+async function* correctCard(
+  messages: ChatCompletionMessageParam[],
+  answer: Answer,
+  signal: AbortSignal,
+): Events<void> {
+  console.warn(`A card was wrong: ${answer.problem}`)
+  const correction = `The app could not show your card. ${answer.problem} Nothing of it is on the screen, so write the whole card again as a new one, without update=true. Start with <a2ui> and end with </a2ui>, and write no other text. If no tool returned the id for it, write nothing.`
+  const reply = readReply(
+    [
+      ...messages,
+      { role: 'assistant', content: answer.written },
+      { role: 'user', content: correction },
+    ],
+    signal,
+  )
+  const reader = createCardReader(findPathsInResults(messages))
+  let written = ''
+  answer.written = answer.text
+
+  try {
+    for await (const piece of reply) {
+      written += piece
+      answer.a2ui.push(...reader.read(piece).a2ui)
+    }
+    answer.a2ui.push(...reader.end().a2ui)
+  } catch {
+    return
+  }
+  if (answer.a2ui.length === 0) return
+  answer.written += written
+  yield { type: 'a2ui', messages: answer.a2ui }
 }
 
 function writeLinks(planPaths: string[], a2ui: AgentToRendererMessage[]) {
@@ -109,11 +127,16 @@ export async function* answerMessage(
 
     if (toolCalls.length === 0) {
       if (signal.aborted && !answer.written) return
+      if (answer.problem && answer.a2ui.length === 0) yield* correctCard(messages, answer, signal)
       const links = writeLinks(planPaths, answer.a2ui)
       if (!answer.text.trim() && answer.a2ui.length === 0 && !links) break
 
       if (links) yield { type: 'text', text: links }
-      await addAnswer(conversationId, { ...answer, text: answer.text + links })
+      await addAnswer(conversationId, {
+        written: answer.written || links,
+        text: answer.text + links,
+        a2ui: answer.a2ui,
+      })
       return
     }
 
