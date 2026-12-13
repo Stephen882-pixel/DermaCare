@@ -92,6 +92,36 @@ Holding a card back has a price. A2UI can draw a large card piece by piece while
 
 We tested this by damaging every card of the real DeepSeek on purpose, in five ways. With our first error message the model corrected the mistake, but sometimes forgot the `<a2ui>` tags, or wrote `update=true` for a card that was not there. After we said both things in the message, 1 of 42 corrections still had one of these mistakes.
 
+## How a click reaches the model
+
+The buttons of a plan call our API directly, because nothing is left to decide. Choosing a free time is different: what happens next depends on the conversation. So that click goes to the assistant. In A2UI this is an **action**:
+
+```json
+{
+  "version": "1.0",
+  "action": {
+    "name": "choose_time",
+    "surfaceId": "times",
+    "sourceComponentId": "root",
+    "timestamp": "2026-12-13T10:30:00Z",
+    "context": {
+      "searchId": 7,
+      "practitionerId": 1,
+      "startsAt": "2026-12-17T07:00:00.000Z"
+    }
+  }
+}
+```
+
+The website sends it to `POST /api/chat/:id/actions`. The code is in `describe-action.ts`.
+
+1. **Check the form.** Only actions that we know are accepted. This is Zod 4, because the message comes from a browser.
+2. **Check that it is true.** The API repeats the search. A time that was taken in the meantime, or was never offered, is refused, and the model is not asked.
+3. **Write the message.** The API writes one sentence for the user and one for the model, from its own data. A2UI also allows the browser to send a `userMessage`. We ignore it, because then a browser could write anything to the model.
+4. **Go on as with any question.** The model knows the conversation. When the patient is known, it books. When not, it asks.
+
+A search is saved in `slot_searches`, because a card carries ids and not copies.
+
 ## How the website draws a card
 
 The code is in `apps/web/src/features/assistant/a2ui-surfaces.tsx`. There are three steps:
