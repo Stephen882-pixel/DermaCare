@@ -7,6 +7,7 @@ import {
   type CourseSessionDto,
 } from '@dermacare/shared'
 import createError, { isHttpError } from 'http-errors'
+import type { Transaction } from 'sequelize'
 import { sequelize } from '../../../database/sequelize.ts'
 import { recordActivity } from '../../activity/index.ts'
 import {
@@ -39,8 +40,16 @@ function sortByDistance(slots: SlotDto[], wanted: Date) {
   return slots.sort((a, b) => distance(a) - distance(b))
 }
 
+type Series = { firstSessionAt: Date; sessions: number; gapWeeks: number }
+
+export function listWantedTimes({ firstSessionAt, sessions, gapWeeks }: Series) {
+  return Array.from({ length: sessions }, (_, index) =>
+    addMinutes(firstSessionAt, index * gapWeeks * minutesPerWeek),
+  )
+}
+
 export async function previewCourse(data: PreviewCourseDto): Promise<CoursePreviewDto> {
-  const { patientId, practitionerId, serviceId, firstSessionAt } = data
+  const { patientId, practitionerId, serviceId } = data
   await getPatient(patientId)
 
   const minGapDays = await getSmallestGap(practitionerId, serviceId)
@@ -50,8 +59,7 @@ export async function previewCourse(data: PreviewCourseDto): Promise<CoursePrevi
   }
 
   const sessions: CourseSessionDto[] = []
-  for (let index = 0; index < data.sessions; index++) {
-    const wanted = addMinutes(firstSessionAt, index * gapWeeks * minutesPerWeek)
+  for (const wanted of listWantedTimes({ ...data, gapWeeks })) {
     const { date } = clinicDay(wanted)
     const slots = await findSlots({ serviceId, practitionerId, patientId, from: date, to: date })
 
@@ -59,7 +67,7 @@ export async function previewCourse(data: PreviewCourseDto): Promise<CoursePrevi
     const isFree = slots.some((slot) => slot.startsAt === startsAt)
     sessions.push({ startsAt, isFree, otherTimes: isFree ? [] : sortByDistance(slots, wanted) })
   }
-  return { sessions }
+  return { gapWeeks, sessions }
 }
 
 function checkGaps(startTimes: Date[], minGapDays: number) {
@@ -68,27 +76,34 @@ function checkGaps(startTimes: Date[], minGapDays: number) {
   if (isTooSoon) throw createError(400, `Sessions must be at least ${minGapDays} days apart`)
 }
 
-export async function bookCourse(userId: number, { startTimes, ...booking }: BookCourseDto) {
+export async function createCourse(
+  userId: number,
+  { startTimes, ...booking }: BookCourseDto,
+  transaction: Transaction,
+) {
   const { patientId, practitionerId, serviceId } = booking
   await getPatient(patientId)
   checkGaps(startTimes, await getSmallestGap(practitionerId, serviceId))
 
-  const courseId = await sequelize.transaction(async (transaction) => {
-    const course = await courseRepository.createCourse({ patientId, serviceId }, transaction)
-
-    for (const [index, startsAt] of startTimes.entries()) {
-      try {
-        await createBooking(userId, { ...booking, startsAt, courseId: course.id }, transaction)
-      } catch (error) {
-        const reason = explainOverlap(error)
-        if (!isHttpError(reason)) throw reason
-        throw createError(reason.status, `Session ${index + 1}: ${reason.message}`)
-      }
+  const course = await courseRepository.createCourse({ patientId, serviceId }, transaction)
+  for (const [index, startsAt] of startTimes.entries()) {
+    try {
+      await createBooking(userId, { ...booking, startsAt, courseId: course.id }, transaction)
+    } catch (error) {
+      const reason = explainOverlap(error)
+      if (!isHttpError(reason)) throw reason
+      throw createError(reason.status, `Session ${index + 1}: ${reason.message}`)
     }
+  }
 
-    await recordActivity(userId, 'course.booked', { courseId: course.id }, transaction)
-    return course.id
-  })
+  await recordActivity(userId, 'course.booked', { courseId: course.id }, transaction)
+  return course.id
+}
+
+export async function bookCourse(userId: number, data: BookCourseDto) {
+  const courseId = await sequelize.transaction((transaction) =>
+    createCourse(userId, data, transaction),
+  )
   return getCourse(courseId)
 }
 
