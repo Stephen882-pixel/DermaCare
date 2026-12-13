@@ -47,7 +47,10 @@
 }
 
 .calendar-column header p {
+  overflow: hidden;
   padding-left: 18px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   color: var(--text-quiet);
   font-size: 12px;
 }

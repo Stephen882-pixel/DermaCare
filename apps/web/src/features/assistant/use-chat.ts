@@ -1,0 +1,82 @@
+import type { ChatStreamDto, ConversationDto } from '@dermacare/shared'
+import { useQueryClient } from '@tanstack/react-query'
+import { useEffect, useRef, useState } from 'react'
+import { api, ApiError, request } from '../../shared/api.ts'
+import { readEvents } from '../../shared/read-events.ts'
+import { messagesKey, useChatMessages, useConversations } from './queries.ts'
+
+type Exchange = { question: string; answer: string; earlierCount: number }
+
+export function useChat() {
+  const queryClient = useQueryClient()
+  const conversations = useConversations()
+  const [chosenId, setChosenId] = useState<number | null>()
+  const [exchange, setExchange] = useState<Exchange | null>(null)
+  const [error, setError] = useState<Error | null>(null)
+  const connection = useRef<AbortController>(null)
+
+  const latestId = conversations.data?.[0]?.id ?? null
+  const conversationId = chosenId === undefined ? latestId : chosenId
+  const messages = useChatMessages(conversationId)
+  const savedMessages = conversationId === null ? [] : (messages.data ?? [])
+  const shownMessages = savedMessages.slice(0, exchange?.earlierCount)
+
+  useEffect(() => () => connection.current?.abort(), [])
+
+  async function findConversation() {
+    if (conversationId !== null) return conversationId
+    const { id } = await api<ConversationDto>('/conversations', { method: 'POST' })
+    setChosenId(id)
+    return id
+  }
+
+  async function readAnswer(id: number, text: string, signal: AbortSignal) {
+    const response = await request(`/chat/${id}/messages`, {
+      method: 'POST',
+      body: { text },
+      signal,
+    })
+    for await (const event of readEvents<ChatStreamDto>(response.body!)) {
+      if (event.type === 'error') throw new ApiError({ error: event.error })
+      if (event.type === 'text') {
+        setExchange((current) => current && { ...current, answer: current.answer + event.text })
+      }
+    }
+  }
+
+  async function send(question: string) {
+    const current = new AbortController()
+    connection.current = current
+    setError(null)
+    setExchange({ question, answer: '', earlierCount: shownMessages.length })
+
+    let id = conversationId
+    try {
+      id = await findConversation()
+      await readAnswer(id, question, current.signal)
+    } catch (problem) {
+      if (!current.signal.aborted) setError(problem as Error)
+    }
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: messagesKey(id) }),
+      queryClient.invalidateQueries({ queryKey: ['conversations'] }),
+    ])
+    setExchange(null)
+  }
+
+  function startAgain() {
+    connection.current?.abort()
+    setError(null)
+    setChosenId(null)
+  }
+
+  return {
+    messages: shownMessages,
+    isLoading: conversations.isPending || (conversationId !== null && messages.isPending),
+    exchange,
+    error: error ?? conversations.error ?? messages.error,
+    send,
+    stop: () => connection.current?.abort(),
+    startAgain,
+  }
+}

@@ -6,6 +6,9 @@ const paths = {
   receipt: 'M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2zM9 8h6M9 12h6',
   chart: 'M4 20V10M10 20V4M16 20v-7M22 20H2',
   plus: 'M12 5v14M5 12h14',
+  sparkle: 'M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z',
+  arrow: 'M5 12h14M13 6l6 6-6 6',
+  stop: 'M7 7h10v10H7z',
 }
 
 export type IconName = keyof typeof paths

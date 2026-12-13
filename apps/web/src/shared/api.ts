@@ -12,12 +12,13 @@ export class ApiError extends Error {
   }
 }
 
-type Options = { method?: 'GET' | 'POST' | 'PATCH' | 'DELETE'; body?: object }
+type Options = {
+  method?: 'GET' | 'POST' | 'PATCH' | 'DELETE'
+  body?: object
+  signal?: AbortSignal
+}
 
-export async function api<Result>(
-  path: string,
-  { method = 'GET', body }: Options = {},
-): Promise<Result> {
+export async function request(path: string, { method = 'GET', body, signal }: Options = {}) {
   const token = getSession()?.token
   const response = await fetch(`/api${path}`, {
     method,
@@ -26,9 +27,10 @@ export async function api<Result>(
       ...(body && { 'Content-Type': 'application/json' }),
     },
     body: body && JSON.stringify(body),
+    signal,
   }).catch(() => null)
 
-  if (response?.ok) return response.json()
+  if (response?.ok) return response
 
   if (token && response?.status === 401) setSession(null)
   const problem: ErrorDto | null = await response?.json().catch(() => null)
@@ -36,4 +38,9 @@ export async function api<Result>(
     problem ?? { error: 'The server cannot be reached. Try again in a moment.' },
     response?.status,
   )
+}
+
+export async function api<Result>(path: string, options?: Options): Promise<Result> {
+  const response = await request(path, options)
+  return response.json()
 }
