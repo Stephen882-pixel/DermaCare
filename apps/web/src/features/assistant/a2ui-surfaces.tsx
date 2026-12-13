@@ -20,6 +20,7 @@ import { FreeTimes } from '../appointments/free-times.tsx'
 import { BillDetails } from '../bills/bill-details.tsx'
 import { CoursePlanDetails } from '../courses/course-plan-details.tsx'
 import { PatientForm } from '../patients/patient-form.tsx'
+import { PatientOverview } from '../patients/patient-overview.tsx'
 import { readKnownPatient } from '../patients/read-known-patient.ts'
 import { PlanDetails } from '../plans/index.ts'
 
@@ -42,6 +43,9 @@ const views: Record<keyof typeof clinicComponents, ReactCatalogComponent> = {
   )),
   BillCard: createComponentImplementation(clinicComponents.BillCard, ({ props }) => (
     <BillDetails id={String(props.billId)} />
+  )),
+  PatientCard: createComponentImplementation(clinicComponents.PatientCard, ({ props }) => (
+    <PatientOverview id={String(props.patientId)} />
   )),
   SlotPicker: createComponentImplementation(clinicComponents.SlotPicker, ({ props, context }) => {
     const { searchId } = props

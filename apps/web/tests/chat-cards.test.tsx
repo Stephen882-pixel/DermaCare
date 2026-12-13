@@ -1,5 +1,11 @@
 import { clinicCatalog, type AgentToRendererMessage } from '@dermacare/catalog'
-import type { BillDto, ChatMessageDto, ChatStreamDto, PlanDto } from '@dermacare/shared'
+import type {
+  AppointmentDto,
+  BillDto,
+  ChatMessageDto,
+  ChatStreamDto,
+  PlanDto,
+} from '@dermacare/shared'
 import { cleanup, screen, within } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
@@ -51,6 +57,20 @@ const bill: BillDto = {
   left: 5400,
 }
 
+const booking = (id: number, status: AppointmentDto['status']): AppointmentDto => ({
+  id,
+  courseId: null,
+  startsAt: `2099-01-0${id}T07:00:00.000Z`,
+  endsAt: `2099-01-0${id}T07:30:00.000Z`,
+  status,
+  onlyWithPractitioner: false,
+  checkedInAt: null,
+  calledInAt: null,
+  patient: bill.patient,
+  practitioner: otieno,
+  service: { id: 7, name: `Session ${id}` },
+})
+
 let plans: Record<string, PlanDto>
 let saved: ChatMessageDto[]
 let streamed: ChatStreamDto[]
@@ -83,6 +103,20 @@ beforeEach(() => {
       return new Response(streamed.map((event) => `data: ${JSON.stringify(event)}\n\n`).join(''))
     }
     if (path === '/api/bills/9') return Response.json(bill)
+    if (path === '/api/bills?unpaid=true&patientId=2') return Response.json([bill])
+    if (path === '/api/patients/2') {
+      const details = {
+        dateOfBirth: '1981-05-01',
+        payer: 'sha',
+        notes: 'Is often late',
+        family: [],
+      }
+      return Response.json({ ...bill.patient, ...details })
+    }
+    if (path === '/api/appointments?patientId=2') {
+      const upcoming = [2, 3, 4, 5, 6].map((id) => booking(id, 'booked'))
+      return Response.json([booking(1, 'done'), ...upcoming])
+    }
     if (area === 'plans') {
       if (method === 'POST') {
         approved.push(`${id} ${action}`)
@@ -138,6 +172,25 @@ test('shows a bill with its items and what is left, and leads to the payment', a
   expect(chat().getByRole('link', { name: 'Take a payment' }).getAttribute('href')).toBe(
     '/billing/9',
   )
+})
+
+test('shows a patient with the first bookings, but not the notes', async () => {
+  saved = [message(1, [card({ component: 'PatientCard', patientId: 2 })])]
+  openApp('/')
+
+  expect(await chat().findByRole('heading', { name: 'Daniel Maina' })).toBeDefined()
+  expect(chat().getByText('KES 5,400 left')).toBeDefined()
+  const upcoming = within(chat().getByRole('region', { name: 'Upcoming bookings' }))
+  expect(upcoming.getAllByText(/^Session/).map((item) => item.textContent)).toEqual([
+    'Session 2',
+    'Session 3',
+    'Session 4',
+  ])
+  expect(upcoming.getByText('And 2 more')).toBeDefined()
+  expect(
+    within(chat().getByRole('region', { name: 'Latest visits' })).getByText('Session 1'),
+  ).toBeDefined()
+  expect(chat().queryByText('Is often late')).toBeNull()
 })
 
 test('leaves out a card that is not in our catalog, and keeps the chat', async () => {

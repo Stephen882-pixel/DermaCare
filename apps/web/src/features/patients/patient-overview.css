@@ -1,0 +1,10 @@
+.patient-overview {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.patient-overview header p {
+  margin-top: 4px;
+  color: var(--text-quiet);
+}
