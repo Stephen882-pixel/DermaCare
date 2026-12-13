@@ -1,4 +1,4 @@
-import type { AppointmentDto, SlotDto } from '@dermacare/shared'
+import type { AppointmentDto, SlotDto, SlotSearchDto } from '@dermacare/shared'
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { api } from '../../shared/api.ts'
 
@@ -34,6 +34,13 @@ export function useSlots(search: SlotSearch, path = '/slots') {
   return useQuery({
     queryKey: ['slots', path, params.toString()],
     queryFn: () => api<SlotDto[]>(`${path}?${params}`),
+  })
+}
+
+export function useSlotSearch(id: number) {
+  return useQuery({
+    queryKey: ['slots', 'search', id],
+    queryFn: () => api<SlotSearchDto>(`/slots/searches/${id}`),
   })
 }
 

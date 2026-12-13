@@ -1,4 +1,4 @@
-import type { AgentToRendererMessage } from '@dermacare/catalog'
+import type { ActionPayload, AgentToRendererMessage } from '@dermacare/catalog'
 import type { ChatStreamDto, ConversationDto } from '@dermacare/shared'
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
@@ -44,19 +44,16 @@ export function useChat() {
     return id
   }
 
-  async function readAnswer(id: number, text: string, signal: AbortSignal) {
-    const response = await request(`/chat/${id}/messages`, {
-      method: 'POST',
-      body: { text },
-      signal,
-    })
+  async function readAnswer(path: string, body: object, signal: AbortSignal) {
+    const response = await request(path, { method: 'POST', body, signal })
     for await (const event of readEvents<ChatStreamDto>(response.body!)) {
       if (event.type === 'error') throw new ApiError({ error: event.error })
       setExchange((current) => current && applyEvent(current, event))
     }
   }
 
-  async function send(question: string) {
+  async function exchangeWith(question: string, path: string, body: object) {
+    if (exchange) return
     const current = new AbortController()
     connection.current = current
     setError(null)
@@ -71,16 +68,21 @@ export function useChat() {
     let id = conversationId
     try {
       id = await findConversation()
-      await readAnswer(id, question, current.signal)
+      await readAnswer(`/chat/${id}/${path}`, body, current.signal)
     } catch (problem) {
       if (!current.signal.aborted) setError(problem as Error)
     }
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: messagesKey(id) }),
       queryClient.invalidateQueries({ queryKey: ['conversations'] }),
+      queryClient.invalidateQueries({ queryKey: ['slots'] }),
     ])
     setExchange(null)
   }
+
+  const send = (text: string) => exchangeWith(text, 'messages', { text })
+  const act = (action: ActionPayload) =>
+    exchangeWith(action.userMessage ?? '', 'actions', { version: '1.0', action })
 
   function startAgain() {
     connection.current?.abort()
@@ -94,6 +96,7 @@ export function useChat() {
     exchange,
     error: error ?? conversations.error ?? messages.error,
     send,
+    act,
     stop: () => connection.current?.abort(),
     startAgain,
   }

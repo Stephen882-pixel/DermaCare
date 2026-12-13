@@ -22,7 +22,7 @@ function groupIntoTurns(messages: ChatMessageDto[]) {
 }
 
 export function AssistantPanel() {
-  const { messages, isLoading, exchange, error, send, stop, startAgain } = useChat()
+  const { messages, isLoading, exchange, error, send, act, stop, startAgain } = useChat()
   const chat = useRef<HTMLDivElement>(null)
   const isEmpty = messages.length === 0 && !exchange
   const turns = groupIntoTurns(messages)
@@ -42,7 +42,11 @@ export function AssistantPanel() {
         {turns.map((turn, index) => (
           <div key={turn[0].id} className="chat-turn">
             {turn.map((message) => (
-              <ChatMessage key={message.id} {...message} />
+              <ChatMessage
+                key={message.id}
+                {...message}
+                onAction={!exchange && index === turns.length - 1 ? act : undefined}
+              />
             ))}
             {!exchange && index === turns.length - 1 && <ErrorMessage error={error} />}
           </div>
@@ -50,7 +54,12 @@ export function AssistantPanel() {
         {exchange && (
           <div className="chat-turn">
             <ChatMessage role="user" text={exchange.question} a2ui={noCards} />
-            <ChatMessage role="assistant" text={exchange.answer} a2ui={exchange.a2ui} />
+            <ChatMessage
+              role="assistant"
+              text={exchange.answer}
+              a2ui={exchange.a2ui}
+              onAction={act}
+            />
             {exchange.working && <p className="chat-working">{exchange.working}…</p>}
           </div>
         )}
