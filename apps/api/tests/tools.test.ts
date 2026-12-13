@@ -1,4 +1,10 @@
-import { addMinutes, clinicToday, type ChatMessageDto, type ChatStreamDto } from '@dermacare/shared'
+import {
+  addDays,
+  addMinutes,
+  clinicToday,
+  type ChatMessageDto,
+  type ChatStreamDto,
+} from '@dermacare/shared'
 import request from 'supertest'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { app } from '../src/app.ts'
@@ -6,6 +12,7 @@ import { sequelize } from '../src/database/sequelize.ts'
 import { Appointment } from '../src/modules/appointments/models/appointment.model.ts'
 import { tools } from '../src/modules/assistant/tools/index.ts'
 import { Patient } from '../src/modules/patients/index.ts'
+import { at, next } from './clinic-dates.ts'
 import { emptyTables } from './empty-tables.ts'
 import { answerWith, fakeDeepSeek, seenRequests } from './fake-deepseek.ts'
 import { logIn } from './log-in.ts'
@@ -154,8 +161,16 @@ describe('the agent loop', () => {
       'get_patient',
       'list_bookings',
       'get_waiting_room',
+      'find_free_slots',
+      'get_bill',
+      'list_unpaid_bills',
+      'find_unbilled',
+      'get_overview',
+      'list_missed',
     ])
-    expect(seenRequests[0].messages[0].content).toContain('Dr. Samuel Otieno, practitionerId 2')
+    const [{ content: instructions }] = seenRequests[0].messages
+    expect(instructions).toContain('Dr. Samuel Otieno, practitionerId 2')
+    expect(instructions).toContain('Wed 08:00-12:30')
   })
 })
 
@@ -238,5 +253,91 @@ describe('the look-up tools', () => {
     expect(await run('get_waiting_room', {})).toMatchObject({
       waiting: [{ with: 'Dr. Farida Hassan', waitedMinutes: 26 }],
     })
+  })
+
+  test('find free times, grouped by day and person', async () => {
+    const monday = next(1)
+    const search = { serviceId: 2, from: monday, to: monday, after: '15:30', before: '16:15' }
+
+    expect(await run('find_free_slots', search)).toEqual({
+      free: [
+        {
+          dayAndPerson: `Mon ${monday} with Dr. Njeri Kamau`,
+          practitionerId: 1,
+          startTimes: ['15:30', '15:45', '16:00'],
+        },
+        {
+          dayAndPerson: `Mon ${monday} with Dr. Samuel Otieno`,
+          practitionerId: 2,
+          startTimes: ['15:30', '15:45', '16:00'],
+        },
+      ],
+    })
+    await Appointment.create({
+      patientId: daniel.id,
+      practitionerId: 1,
+      serviceId: 2,
+      startsAt: new Date(at(monday, '15:45')),
+      endsAt: new Date(at(monday, '16:00')),
+    })
+    expect(
+      await run('find_free_slots', { ...search, practitionerId: 2, patientId: daniel.id }),
+    ).toMatchObject({ free: [{ startTimes: ['15:30', '16:00'] }] })
+  })
+
+  test('say when there are more free times than shown', async () => {
+    const monday = next(1)
+    const result = await run('find_free_slots', {
+      serviceId: 2,
+      from: monday,
+      to: addDays(monday, 13),
+    })
+
+    expect(result).toMatchObject({ note: expect.stringContaining('more') })
+    expect((result as { free: object[] }).free).toHaveLength(12)
+  })
+
+  test('show bills, unpaid bills and visits without a bill', async () => {
+    const visit = await finishVisit()
+    expect(await run('find_unbilled', {})).toMatchObject({ visits: [{ bookingId: visit.id }] })
+
+    const bill = (await api.post('/api/bills').send({ appointmentId: visit.id })).body
+    await api.post(`/api/bills/${bill.id}/payments`).send({ method: 'cash', amount: 900 })
+
+    expect(await run('find_unbilled', {})).toEqual({ visits: [] })
+    expect(await run('get_bill', { billId: bill.id })).toMatchObject({
+      items: ['Mole removal, KES 12000'],
+      payments: [expect.stringContaining('KES 900 by cash')],
+      leftToPayKes: 3900,
+    })
+    expect(await run('list_unpaid_bills', {})).toMatchObject({
+      found: 1,
+      leftToPayTogetherKes: 3900,
+      bills: [{ billId: bill.id }],
+    })
+  })
+
+  test('give the numbers of a period, and who did not arrive', async () => {
+    const visit = await finishVisit()
+    await visit.update({ status: 'missed' })
+    const day = { from: clinicToday(), to: clinicToday() }
+
+    expect(await run('get_overview', day)).toMatchObject({
+      total: { patientsSeen: 0, didNotArrive: 1, collectedKes: 0 },
+      days: [{ didNotArrive: 1 }],
+    })
+    expect(await run('list_missed', day)).toMatchObject({
+      didNotArrive: 1,
+      haveNewBooking: 0,
+      withoutNewBooking: [{ phone: '+254700000002' }],
+    })
+  })
+
+  test('refuse a period that is too long', async () => {
+    const period = { from: clinicToday(), to: addDays(clinicToday(), 31) }
+
+    for (const name of ['list_bookings', 'get_overview', 'list_missed']) {
+      await expect(run(name, period)).rejects.toThrow('30 days')
+    }
   })
 })
