@@ -1,13 +1,21 @@
 import createError from 'http-errors'
 import OpenAI, { APIError } from 'openai'
 import type {
+  ChatCompletionChunk,
   ChatCompletionCreateParamsStreaming,
   ChatCompletionMessageParam,
 } from 'openai/resources/chat/completions'
 import { config } from '../../../config.ts'
+import { tools } from '../tools/index.ts'
 
 const maxAnswerTokens = 2000
 const timeoutMs = 60_000
+
+export type ToolCall = {
+  id: string
+  type: 'function'
+  function: { name: string; arguments: string }
+}
 
 const problems: Record<number, string> = {
   401: 'The assistant is not set up correctly: its DeepSeek key is not accepted.',
@@ -23,7 +31,15 @@ function explain(error: unknown) {
   return createError(503, message, { expose: true })
 }
 
-export async function* readAnswer(messages: ChatCompletionMessageParam[], signal: AbortSignal) {
+function collectToolCall(calls: ToolCall[], piece: ChatCompletionChunk.Choice.Delta.ToolCall) {
+  calls[piece.index] ??= { id: '', type: 'function', function: { name: '', arguments: '' } }
+  const call = calls[piece.index]
+  call.id ||= piece.id ?? ''
+  call.function.name ||= piece.function?.name ?? ''
+  call.function.arguments += piece.function?.arguments ?? ''
+}
+
+export async function* readReply(messages: ChatCompletionMessageParam[], signal: AbortSignal) {
   if (!config.DEEPSEEK_API_KEY) {
     const message = 'The assistant is not set up yet: DEEPSEEK_API_KEY is missing.'
     throw createError(503, message, { expose: true })
@@ -38,19 +54,25 @@ export async function* readAnswer(messages: ChatCompletionMessageParam[], signal
   const request = {
     model: config.DEEPSEEK_MODEL,
     messages,
+    tools: tools.map(({ name, description, parameters }) => ({
+      type: 'function',
+      function: { name, description, parameters },
+    })),
     max_tokens: maxAnswerTokens,
     stream: true,
     thinking: { type: 'disabled' },
   } as ChatCompletionCreateParamsStreaming
+  const toolCalls: ToolCall[] = []
 
   try {
     const chunks = await client.chat.completions.create(request, { signal })
     for await (const chunk of chunks) {
-      const text = chunk.choices[0]?.delta.content
-      if (text) yield text
+      const delta = chunk.choices[0]?.delta
+      delta?.tool_calls?.forEach((piece) => collectToolCall(toolCalls, piece))
+      if (delta?.content) yield delta.content
     }
   } catch (error) {
-    if (signal.aborted) return
-    throw explain(error)
+    if (!signal.aborted) throw explain(error)
   }
+  return signal.aborted ? [] : toolCalls
 }

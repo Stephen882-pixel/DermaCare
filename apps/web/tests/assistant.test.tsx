@@ -40,7 +40,7 @@ function openAnswer(signal: AbortSignal) {
 
 const panel = () => within(screen.getByRole('complementary', { name: 'Assistant' }))
 const chat = () =>
-  [...screen.getByRole('log').querySelectorAll('.chat-user, .chat-assistant')].map(
+  [...screen.getByRole('log').querySelectorAll('.chat-user, .chat-assistant, .chat-working')].map(
     (item) => item.textContent,
   )
 const ask = (text: string) =>
@@ -82,9 +82,9 @@ afterEach(() => {
 test('greets by name, and asks a suggested question', async () => {
   openApp('/')
   expect(await panel().findByText('Good morning, Wambui.')).toBeDefined()
-  await userEvent.click(panel().getByRole('button', { name: 'What can you help me with?' }))
+  await userEvent.click(panel().getByRole('button', { name: 'Who is waiting?' }))
 
-  await vi.waitFor(() => expect(sent).toEqual(['1: What can you help me with?']))
+  await vi.waitFor(() => expect(sent).toEqual(['1: Who is waiting?']))
   expect(panel().queryByText('Good morning, Wambui.')).toBeNull()
 })
 
@@ -95,6 +95,10 @@ test('shows the answer while it is being written, and keeps it on other pages', 
   await vi.waitFor(() => expect(sent).toEqual(['1: Hello']))
   expect(chat()).toEqual(['Hello', 'Thinking…'])
 
+  answer.send({ type: 'text', text: 'Let me look that up.' })
+  await vi.waitFor(() => expect(chat()).toEqual(['Hello', 'Let me look that up.']))
+  answer.send({ type: 'working', text: 'Looking for the patient' })
+  await vi.waitFor(() => expect(chat()).toEqual(['Hello', 'Looking for the patient…']))
   answer.send({ type: 'text', text: 'Good ' })
   await vi.waitFor(() => expect(chat()).toEqual(['Hello', 'Good ']))
   answer.send({ type: 'text', text: 'morning.' })

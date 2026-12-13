@@ -5,7 +5,18 @@ import { api, ApiError, request } from '../../shared/api.ts'
 import { readEvents } from '../../shared/read-events.ts'
 import { messagesKey, useChatMessages, useConversations } from './queries.ts'
 
-type Exchange = { question: string; answer: string; earlierCount: number }
+type Exchange = {
+  question: string
+  answer: string
+  working: string | null
+  earlierCount: number
+}
+
+function applyEvent(exchange: Exchange, event: ChatStreamDto): Exchange {
+  if (event.type === 'working') return { ...exchange, answer: '', working: event.text }
+  if (event.type !== 'text') return exchange
+  return { ...exchange, answer: exchange.answer + event.text, working: null }
+}
 
 export function useChat() {
   const queryClient = useQueryClient()
@@ -38,9 +49,7 @@ export function useChat() {
     })
     for await (const event of readEvents<ChatStreamDto>(response.body!)) {
       if (event.type === 'error') throw new ApiError({ error: event.error })
-      if (event.type === 'text') {
-        setExchange((current) => current && { ...current, answer: current.answer + event.text })
-      }
+      setExchange((current) => current && applyEvent(current, event))
     }
   }
 
@@ -48,7 +57,7 @@ export function useChat() {
     const current = new AbortController()
     connection.current = current
     setError(null)
-    setExchange({ question, answer: '', earlierCount: shownMessages.length })
+    setExchange({ question, answer: '', working: 'Thinking', earlierCount: shownMessages.length })
 
     let id = conversationId
     try {

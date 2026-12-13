@@ -35,7 +35,8 @@ export function AssistantPanel() {
         {exchange && (
           <>
             <p className="chat-user">{exchange.question}</p>
-            <p className="chat-assistant">{exchange.answer || 'Thinking…'}</p>
+            {exchange.answer && <p className="chat-assistant">{exchange.answer}</p>}
+            {exchange.working && <p className="chat-working">{exchange.working}…</p>}
           </>
         )}
         <ErrorMessage error={error} />
