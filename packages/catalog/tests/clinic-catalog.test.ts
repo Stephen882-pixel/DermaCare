@@ -26,6 +26,11 @@ test('accepts a plan card that carries only the id', () => {
   expect(root?.properties).toEqual({ planId: 43 })
 })
 
+test('keeps the two kinds of plans apart', () => {
+  expect(showCard({ component: 'CoursePlan', coursePlanId: 9 })?.type).toBe('CoursePlan')
+  expect(() => showCard({ component: 'CoursePlan', planId: 9 })).toThrow(/coursePlanId/)
+})
+
 describe('refuses', () => {
   test.each([
     ['an id that is text', { component: 'ChangePlan', planId: '43' }, /planId/],
