@@ -25,17 +25,23 @@ export async function listMessages(userId: number, conversationId: number) {
   return toChatMessageDtos(await conversationRepository.findChatEvents(conversationId))
 }
 
-export async function addQuestion(userId: number, conversationId: number, text: string) {
+export type Question = { shown: string; written: string }
+
+export async function addQuestion(
+  userId: number,
+  conversationId: number,
+  { shown, written }: Question,
+) {
   const conversation = await findConversation(userId, conversationId)
   const earlierEvents = await conversationRepository.findChatEvents(conversationId)
   if (earlierEvents.length === 0)
-    await conversation.update({ title: text.slice(0, maxTitleLength) })
+    await conversation.update({ title: shown.slice(0, maxTitleLength) })
 
   const question = await conversationRepository.createChatEvent({
     conversationId,
     role: 'user',
-    modelMessage: { role: 'user', content: text },
-    shownText: text,
+    modelMessage: { role: 'user', content: written },
+    shownText: shown,
   })
   return [...earlierEvents, question].map(({ modelMessage }) => modelMessage)
 }

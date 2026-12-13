@@ -1,6 +1,6 @@
 import { clinicDay, formatTime, formatWeekday, type SlotDto } from '@dermacare/shared'
 import { z } from 'zod'
-import { findSlots } from '../../appointments/index.ts'
+import { findSlots, saveSlotSearch } from '../../appointments/index.ts'
 import { isShortRange, period, shortRangeError } from './period.ts'
 import { defineTool } from './tool.ts'
 
@@ -43,6 +43,7 @@ export const findFreeSlots = defineTool({
   run: async (search) => {
     const groups = groupByDayAndPerson(await findSlots(search))
     return {
+      searchId: await saveSlotSearch(search),
       free: groups.slice(0, maxGroups),
       ...(groups.length > maxGroups && {
         note: 'There is more. Search a shorter period to see it.',
