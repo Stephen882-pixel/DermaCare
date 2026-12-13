@@ -1,0 +1,154 @@
+import type { ChatMessageDto, ChatStreamDto } from '@dermacare/shared'
+import { clinicCatalog } from '@dermacare/catalog'
+import request from 'supertest'
+import { afterAll, afterEach, beforeAll, beforeEach, expect, test, vi } from 'vitest'
+import { app } from '../src/app.ts'
+import { sequelize } from '../src/database/sequelize.ts'
+import { Plan } from '../src/modules/plans/models/plan.model.ts'
+import { next } from './clinic-dates.ts'
+import { emptyTables } from './empty-tables.ts'
+import { answerWith, fakeDeepSeek, seenRequests } from './fake-deepseek.ts'
+import { logIn } from './log-in.ts'
+
+const monday = next(1)
+const api = request.agent(app)
+let conversationId: number
+let report: ReturnType<typeof vi.spyOn>
+
+const cardOf = (planId: number) => ({
+  version: '1.0',
+  createSurface: {
+    surfaceId: 'plan',
+    catalogId: clinicCatalog.id,
+    components: [{ id: 'root', component: 'ChangePlan', planId }],
+  },
+})
+
+async function ask(): Promise<ChatStreamDto[]> {
+  const response = await api
+    .post(`/api/chat/${conversationId}/messages`)
+    .send({ text: 'Dr. Otieno is sick' })
+  return response.text
+    .split('\n')
+    .filter((line) => line.startsWith('data: '))
+    .map((line) => JSON.parse(line.slice('data: '.length)))
+}
+
+async function getAnswer() {
+  const messages: ChatMessageDto[] = (
+    await api.get(`/api/conversations/${conversationId}/messages`)
+  ).body
+  return messages.at(-1)!
+}
+
+async function createPlan() {
+  const absence = { from: monday, to: monday, reason: 'sick' }
+  const { body } = await api.post('/api/practitioners/2/absences').send(absence)
+  return body.id as number
+}
+
+beforeAll(async () => {
+  await new Promise<void>((resolve) => fakeDeepSeek.listen(5998, resolve))
+  api.auth(await logIn(), { type: 'bearer' })
+})
+beforeEach(async () => {
+  await emptyTables()
+  seenRequests.length = 0
+  conversationId = (await api.post('/api/conversations')).body.id
+  report = vi.spyOn(console, 'error').mockImplementation(() => {})
+})
+afterEach(() => {
+  vi.restoreAllMocks()
+})
+afterAll(async () => {
+  fakeDeepSeek.close()
+  await sequelize.close()
+})
+
+test('teaches the model our components', async () => {
+  answerWith({ pieces: ['Hello'] })
+  await ask()
+
+  const [{ content }] = seenRequests[0].messages
+  expect(content).toContain('ChangePlan(planId')
+  expect(content).toContain('A number without quotes')
+  expect(content).not.toContain('• Image(')
+})
+
+test('turns a card that arrives in pieces into A2UI, and saves it', async () => {
+  const planId = await createPlan()
+  const pieces = [
+    'Here it is.\n<a2',
+    'ui>\nsurface("plan")\nroot = Chan',
+    `gePlan(${planId})\n</a2ui>`,
+  ]
+  answerWith({ calls: [{ name: 'get_plan', input: { planId } }] }, { pieces })
+  const events = await ask()
+
+  expect(events.filter(({ type }) => type === 'a2ui')).toEqual([
+    { type: 'a2ui', messages: [cardOf(planId)] },
+  ])
+  expect(JSON.stringify(events)).not.toContain('<a2ui>')
+  expect(await getAnswer()).toMatchObject({ text: 'Here it is.', a2ui: [cardOf(planId)] })
+
+  await ask()
+  expect(seenRequests.at(-1)!.messages.at(-2)!.content).toBe(pieces.join(''))
+})
+
+test('links to a plan only when its card is not shown', async () => {
+  const planId = await createPlan()
+  const call = { name: 'get_plan', input: { planId } }
+
+  answerWith({ calls: [call] }, { pieces: [`<a2ui>\nroot = ChangePlan(${planId})\n</a2ui>`] })
+  await ask()
+  expect(await getAnswer()).toMatchObject({ text: '', a2ui: [{ version: '1.0' }] })
+
+  answerWith({ calls: [call] }, { pieces: ['Here is the plan.'] })
+  await ask()
+  expect(await getAnswer()).toMatchObject({
+    text: `Here is the plan.\n\n/plans/${planId}`,
+    a2ui: [],
+  })
+})
+
+test('leaves a wrong card out, and the link is still there', async () => {
+  const planId = await createPlan()
+  answerWith(
+    { calls: [{ name: 'get_plan', input: { planId } }] },
+    { pieces: [`Ready.\n<a2ui>\nroot = ChangePlan("${planId}")\n</a2ui>`] },
+  )
+  await ask()
+
+  expect(await getAnswer()).toMatchObject({ text: `Ready.\n\n/plans/${planId}`, a2ui: [] })
+  expect(report).toHaveBeenCalledWith(expect.stringContaining('Expected number, received string'))
+  expect(await Plan.count({ where: { status: 'open' } })).toBe(1)
+})
+
+test('never shows a plan that no tool returned, even when it exists', async () => {
+  const planId = await createPlan()
+  answerWith({ pieces: [`Look.\n<a2ui>\nroot = ChangePlan(${planId})\n</a2ui>`] })
+  await ask()
+
+  expect(await getAnswer()).toMatchObject({ text: 'Look.', a2ui: [] })
+  expect(report).toHaveBeenCalledWith(`A card was left out: no tool returned /plans/${planId}`)
+})
+
+test('can show a plan again later in the same conversation', async () => {
+  const planId = await createPlan()
+  answerWith({ calls: [{ name: 'get_plan', input: { planId } }] }, { pieces: ['Here it is.'] })
+  await ask()
+  answerWith({ pieces: [`<a2ui>\nsurface("plan")\nroot = ChangePlan(${planId})\n</a2ui>`] })
+  await ask()
+
+  expect((await getAnswer()).a2ui).toEqual([cardOf(planId)])
+})
+
+test('says so when the answer was only a wrong card', async () => {
+  answerWith({ pieces: ['<a2ui>\nroot = Image("https://x.example/a.png")\n</a2ui>'] })
+
+  const path = `/api/chat/${conversationId}/messages`
+  const response = await api.post(path).send({ text: 'Show me a picture' })
+
+  expect(response.status).toBe(503)
+  expect(response.body.error).toContain('did not find an answer')
+})

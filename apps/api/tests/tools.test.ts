@@ -85,8 +85,8 @@ describe('the agent loop', () => {
       { type: 'text', text: 'Let me check.' },
       { type: 'working', text: 'Looking for the patient' },
       { type: 'working', text: 'Opening the patient' },
-      { type: 'text', text: 'Yes, ' },
-      { type: 'text', text: 'he can.' },
+      { type: 'text', text: 'Yes,' },
+      { type: 'text', text: ' he can.' },
       { type: 'done' },
     ])
     const shown = (await api.get(`/api/conversations/${conversationId}/messages`)).body
