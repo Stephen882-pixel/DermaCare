@@ -12,12 +12,12 @@ import './patient-form.css'
 
 type PatientFormProps = {
   patient?: PatientDto
-  name?: string
+  known?: Partial<PatientDto>
   onSaved: (patient: PatientDto) => void
-  onCancel: () => void
+  onCancel?: () => void
 }
 
-export function PatientForm({ patient, name, onSaved, onCancel }: PatientFormProps) {
+export function PatientForm({ patient, known = patient, onSaved, onCancel }: PatientFormProps) {
   const save = useSavePatient(patient?.id)
   const fields = save.error instanceof ApiError ? save.error.fields : {}
 
@@ -36,9 +36,9 @@ export function PatientForm({ patient, name, onSaved, onCancel }: PatientFormPro
       <TextField
         label="Name"
         name="name"
-        defaultValue={patient?.name ?? name}
+        defaultValue={known?.name}
         autoComplete="off"
-        autoFocus
+        autoFocus={Boolean(onCancel)}
         data-autofocus
         errors={fields.name}
       />
@@ -47,7 +47,7 @@ export function PatientForm({ patient, name, onSaved, onCancel }: PatientFormPro
         name="phone"
         type="tel"
         placeholder="0700 000 001"
-        defaultValue={patient?.phone}
+        defaultValue={known?.phone}
         autoComplete="off"
         errors={fields.phone}
       />
@@ -56,13 +56,13 @@ export function PatientForm({ patient, name, onSaved, onCancel }: PatientFormPro
         name="dateOfBirth"
         type="date"
         max={clinicToday()}
-        defaultValue={patient?.dateOfBirth}
+        defaultValue={known?.dateOfBirth}
         errors={fields.dateOfBirth}
       />
       <SelectField
         label="Pays with"
         name="payer"
-        defaultValue={patient?.payer ?? ''}
+        defaultValue={known?.payer ?? ''}
         errors={fields.payer}
       >
         <option value="" disabled>
@@ -78,13 +78,13 @@ export function PatientForm({ patient, name, onSaved, onCancel }: PatientFormPro
         label="Notes for the front desk (optional)"
         name="notes"
         rows={2}
-        defaultValue={patient?.notes}
+        defaultValue={known?.notes}
       />
       <div className="patient-form-actions">
         <Button type="submit" variant="main" disabled={save.isPending}>
           {patient ? 'Save details' : 'Register patient'}
         </Button>
-        <Button onClick={onCancel}>Back</Button>
+        {onCancel && <Button onClick={onCancel}>Back</Button>}
       </div>
     </form>
   )
