@@ -2,7 +2,7 @@
 
 What A2UI is, how we use it, and what we found out by trying it. It grows with every pull request.
 
-Version: A2UI protocol 1.0, `@a2ui/web_core` 0.18.0.
+Version: A2UI protocol 1.0, `@a2ui/web_core` 0.18.0, `@a2ui/react` 0.17.1.
 
 ## The idea
 
@@ -65,6 +65,20 @@ The same package writes the part of the prompt that explains Express and our com
 **One catalog, defined once.** The API teaches it to the model and checks cards against it. The website draws it.
 
 **Our own catalog, not the basic one.** A2UI comes with a basic catalog of 18 components such as `Text`, `Row` and `Image`. We add one of those when a card needs it, and never the ones that load something from outside, such as `Image`.
+
+## How the website draws a card
+
+The code is in `apps/web/src/features/assistant/a2ui-surfaces.tsx`. There are three steps:
+
+1. **Connect each component to a view.** `createComponentImplementation` takes the definition from our catalog and a React component. `ChangePlan` is drawn by `PlanDetails`, the same code as the plan page. When the catalog gets a component without a view, TypeScript reports an error.
+2. **Give the messages to a `MessageProcessor`.** It checks them and keeps the surfaces.
+3. **Draw each surface with `A2uiSurface`.** It finds the component with the id `root` and draws the view for it.
+
+Choices we made here:
+
+- **Each answer has its own processor.** The model likes to call every surface `main`. Two surfaces with the same id in one processor are an error. The price is that a later answer cannot change an earlier card.
+- **A bad card never breaks the chat.** The processor reports the mistake instead of throwing it, and an error boundary catches the rest.
+- **The A2UI code loads with the first card.** It is 125 kB, as much as the whole rest of the website, and most visits do not need it.
 
 ## What we found out
 
