@@ -38,6 +38,7 @@ export class Activity extends Model<InferAttributes<Activity>, InferCreationAttr
   declare userId: number
   declare action: ActivityAction
   declare details: object
+  declare byAssistant: CreationOptional<boolean>
 }
 
 Activity.init(
@@ -46,6 +47,7 @@ Activity.init(
     userId: { type: DataTypes.INTEGER, allowNull: false },
     action: { type: DataTypes.TEXT, allowNull: false },
     details: { type: DataTypes.JSONB, allowNull: false },
+    byAssistant: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
   },
   { sequelize, tableName: 'activity_log', updatedAt: false },
 )
