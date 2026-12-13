@@ -34,17 +34,34 @@ async function* readTurn(
   }
 }
 
+function findCallsBeforeReply(history: ChatCompletionMessageParam[]): ToolCall[] {
+  const earlier = history.slice(0, -1)
+  const start = earlier.findLastIndex(({ role }) => role === 'user')
+  return earlier
+    .slice(start)
+    .flatMap((message) => ('tool_calls' in message ? (message.tool_calls as ToolCall[]) : []))
+}
+
 export async function* answerMessage(
   userId: number,
   conversationId: number,
   question: string,
   signal: AbortSignal,
 ): Events<void> {
-  const history = await addQuestion(userId, conversationId, question)
-  const messages = [
+  const history = (await addQuestion(
+    userId,
+    conversationId,
+    question,
+  )) as ChatCompletionMessageParam[]
+  const toolContext = {
+    userId,
+    callsBeforeReply: findCallsBeforeReply(history),
+    usedInThisAnswer: new Set<string>(),
+  }
+  const messages: ChatCompletionMessageParam[] = [
     { role: 'system', content: await writeInstructions() },
     ...history,
-  ] as ChatCompletionMessageParam[]
+  ]
 
   for (let round = 0; round < maxRounds; round++) {
     const { text, toolCalls } = yield* readTurn(conversationId, messages, signal)
@@ -59,7 +76,7 @@ export async function* answerMessage(
     const results = []
     for (const call of toolCalls) {
       yield { type: 'working', text: findTool(call.function.name)?.working ?? 'Working' }
-      results.push(await runTool(call, { userId }))
+      results.push(await runTool(call, toolContext))
     }
     await addToolRound(conversationId, request, results)
     messages.push(request, ...results)

@@ -1,3 +1,10 @@
+import {
+  addBillItemTool,
+  bookAppointmentTool,
+  cancelAppointmentTool,
+  checkInTool,
+  registerPatientTool,
+} from './acting-tools.ts'
 import { findUnbilled, getBillDetails, listUnpaidBills } from './bill-tools.ts'
 import { getWaitingRoom, listBookings } from './booking-tools.ts'
 import { getNumbers, listMissed } from './overview-tools.ts'
@@ -15,4 +22,9 @@ export const tools = [
   findUnbilled,
   getNumbers,
   listMissed,
+  bookAppointmentTool,
+  cancelAppointmentTool,
+  checkInTool,
+  registerPatientTool,
+  addBillItemTool,
 ]
