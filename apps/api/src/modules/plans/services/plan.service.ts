@@ -23,6 +23,17 @@ import { findNewTimes, pickNearest, type TakenTime } from './new-times.ts'
 
 const searchDaysAfterAbsence = 14
 
+export async function savePlan(
+  userId: number,
+  data: CreationAttributes<Plan>,
+  changes: CreationAttributes<PlanChange>[],
+  transaction: Transaction,
+) {
+  const { id } = await planRepository.createPlan(data, changes, transaction)
+  await recordActivity(userId, 'plan.created', { planId: id }, transaction)
+  return id
+}
+
 function explainChoice(booking: AppointmentDto, slot?: SlotDto) {
   if (!slot) return 'No free time found'
   if (booking.onlyWithPractitioner) return `Only wants to see ${booking.practitioner.name}`
@@ -72,13 +83,7 @@ export async function planAbsence(
       { practitionerId, fromDate: from, toDate: to, reason },
       transaction,
     )
-    const { id } = await planRepository.createPlan(
-      { kind: 'absence', absenceId: absence.id },
-      changes,
-      transaction,
-    )
-    await recordActivity(userId, 'plan.created', { planId: id }, transaction)
-    return id
+    return savePlan(userId, { kind: 'absence', absenceId: absence.id }, changes, transaction)
   })
   return getPlan(planId)
 }
@@ -120,7 +125,11 @@ async function findTimesForChange({ absence, changes }: Plan, changeId: number, 
   const slots = await findNewTimes({
     ...search,
     booking: await getAppointment(change.appointmentId),
-    away: { practitionerId: absence.practitionerId, from: absence.fromDate, to: absence.toDate },
+    away: absence && {
+      practitionerId: absence.practitionerId,
+      from: absence.fromDate,
+      to: absence.toDate,
+    },
     taken: listTakenTimes(changes.filter((other) => other !== change)),
   })
   return { change, slots }

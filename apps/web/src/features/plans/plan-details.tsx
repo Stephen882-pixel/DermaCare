@@ -15,7 +15,7 @@ const statusTexts: Record<PlanStatus, string> = {
   undone: 'This plan was undone. Everyone is back, and corrections are sent.',
 }
 
-function describeDays({ from, to }: PlanDto['absence']) {
+function describeDays({ from, to }: NonNullable<PlanDto['absence']>) {
   return from === to
     ? `on ${formatLongDate(from)}`
     : `from ${formatShortDate(from)} to ${formatShortDate(to)}`
@@ -32,7 +32,7 @@ export function PlanDetails({ id, heading: Heading, hasPageTitle }: PlanDetailsP
   if (!plan.data || !practitioners.data) return <p>Loading the plan…</p>
 
   const { absence, changes, status } = plan.data
-  const person = practitioners.data.find((other) => other.id === absence.practitionerId)
+  const person = practitioners.data.find((other) => other.id === absence?.practitionerId)
   const title = `Plan for ${changes.length === 1 ? '1 patient' : `${changes.length} patients`}`
 
   return (
@@ -41,7 +41,9 @@ export function PlanDetails({ id, heading: Heading, hasPageTitle }: PlanDetailsP
       <header>
         <Heading>{title}</Heading>
         <p>
-          {person?.name} is {absenceLabels[absence.reason]} {describeDays(absence)}.
+          {absence
+            ? `${person?.name} is ${absenceLabels[absence.reason]} ${describeDays(absence)}.`
+            : 'New times that were asked for at the front desk.'}
         </p>
       </header>
       <p className="plan-status">

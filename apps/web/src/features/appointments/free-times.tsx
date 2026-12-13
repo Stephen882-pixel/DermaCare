@@ -15,9 +15,12 @@ import './free-times.css'
 
 const dateOf = ({ startsAt }: SlotDto) => clinicDay(new Date(startsAt)).date
 
-function explain({ slots, patient }: SlotSearchDto) {
+function explain({ slots, patient, isMove }: SlotSearchDto) {
   if (slots.length === 0) return 'Nothing is free any more. Ask for another day.'
-  return patient ? `Choose a time to book it for ${patient.name}.` : 'Choose a time.'
+  if (!patient) return 'Choose a time.'
+  return isMove
+    ? `Choose a new time for ${patient.name}.`
+    : `Choose a time to book it for ${patient.name}.`
 }
 
 type FreeTimesProps = { searchId: number; onChoose: (slot: SlotDto) => void }

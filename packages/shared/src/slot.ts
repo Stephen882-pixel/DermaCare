@@ -9,6 +9,7 @@ export type SlotDto = {
 export type SlotSearchDto = {
   service: { id: number; name: string }
   patient: { id: number; name: string } | null
+  isMove: boolean
   slots: SlotDto[]
 }
 
