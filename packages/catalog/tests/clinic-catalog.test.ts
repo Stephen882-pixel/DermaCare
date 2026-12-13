@@ -1,6 +1,6 @@
 import { MessageProcessor, STRICT_VALIDATION } from '@a2ui/web_core'
 import { describe, expect, test } from 'vitest'
-import { clinicCatalog } from '../src/index.ts'
+import { cardsToUseOnce, clinicCatalog, clinicComponents } from '../src/index.ts'
 
 function showCard(card: object) {
   const processor = new MessageProcessor([clinicCatalog], undefined, {
@@ -29,6 +29,10 @@ test('accepts a plan card that carries only the id', () => {
 test('keeps the two kinds of plans apart', () => {
   expect(showCard({ component: 'CoursePlan', coursePlanId: 9 })?.type).toBe('CoursePlan')
   expect(() => showCard({ component: 'CoursePlan', planId: 9 })).toThrow(/coursePlanId/)
+})
+
+test('knows every card that can be used once', () => {
+  expect(Object.keys(clinicComponents)).toEqual(expect.arrayContaining(cardsToUseOnce))
 })
 
 describe('refuses', () => {

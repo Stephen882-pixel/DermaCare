@@ -26,7 +26,7 @@ function applyEvent(exchange: Exchange, event: ChatStreamDto): Exchange {
 export function findCardState(message: ChatMessageDto, exchange: Exchange | null): CardState {
   if (!message.isOpen) return 'closed'
   if (!exchange) return 'open'
-  return exchange.isAction || exchange.a2ui.length > 0 ? 'closed' : 'waiting'
+  return exchange.isAction ? 'closed' : 'waiting'
 }
 
 export function useChat() {

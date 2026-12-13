@@ -13,6 +13,9 @@ export const clinicComponents = {
   BillCard: billCard,
 }
 
+// These cards continue the conversation, so only the newest one is open.
+export const cardsToUseOnce: string[] = [slotPicker.name, patientForm.name]
+
 const instructions = `Most cards load everything from an id. Do not repeat in text what a card shows.
 
 - ChangePlan shows a plan for someone who is away: the patients, their old and new times, and the button that carries the plan out. Show it when a tool returned a planId.

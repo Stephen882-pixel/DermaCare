@@ -356,7 +356,7 @@ describe('a card stays open', () => {
     return messages.flatMap(({ isOpen }, index) => (isOpen ? index : []))
   }
 
-  test('after another question, until there is a newer card', async () => {
+  test('after another question, until there is a newer one', async () => {
     answerWith(form, { pieces: ['KES 3,500.'] })
     await ask()
     await ask()
@@ -365,6 +365,19 @@ describe('a card stays open', () => {
     answerWith(form)
     await ask()
     expect(await listOpen()).toEqual([5])
+  })
+
+  test('next to a card that only shows something', async () => {
+    const planId = await createPlan()
+    answerWith(
+      form,
+      { calls: [{ name: 'get_plan', input: { planId } }] },
+      { pieces: [`<a2ui>\nsurface("plan")\nroot = ChangePlan(${planId})\n</a2ui>`] },
+    )
+    await ask()
+    await ask()
+    expect((await getAnswer()).a2ui).toHaveLength(1)
+    expect(await listOpen()).toEqual([1])
   })
 
   test('until the user used it', async () => {
