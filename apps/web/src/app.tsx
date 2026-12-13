@@ -1,10 +1,10 @@
 import { Navigate, Route, Routes } from 'react-router'
 import { LoginPage, RequireLogin } from './features/auth/index.ts'
 import { BillingPage, BillPage } from './features/bills/index.ts'
+import { OverviewPage } from './features/overview/index.ts'
 import { PatientPage, PatientsPage } from './features/patients/index.ts'
 import { PlanPage } from './features/plans/index.ts'
 import { TodayPage } from './features/today/index.ts'
-import { ComingPage } from './shared/layout/coming-page.tsx'
 import { PageLayout } from './shared/layout/page-layout.tsx'
 
 export function App() {
@@ -19,7 +19,7 @@ export function App() {
           <Route path="/billing" element={<BillingPage />} />
           <Route path="/billing/:id" element={<BillPage />} />
           <Route path="/plans/:id" element={<PlanPage />} />
-          <Route path="/overview" element={<ComingPage title="Overview" />} />
+          <Route path="/overview" element={<OverviewPage />} />
         </Route>
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />

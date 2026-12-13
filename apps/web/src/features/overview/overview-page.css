@@ -1,0 +1,18 @@
+.overview-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.overview-header p {
+  margin-top: 4px;
+  color: var(--text-quiet);
+}
+
+.overview-weeks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}

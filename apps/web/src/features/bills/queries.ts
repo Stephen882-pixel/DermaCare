@@ -34,6 +34,7 @@ function useBillMutation<Input>(send: (input: Input) => Promise<BillDto>) {
       Promise.all([
         queryClient.invalidateQueries({ queryKey: ['bills'] }),
         queryClient.invalidateQueries({ queryKey: ['appointments'] }),
+        queryClient.invalidateQueries({ queryKey: ['overview'] }),
       ]),
   })
 }

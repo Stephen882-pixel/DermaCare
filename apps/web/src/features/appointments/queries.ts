@@ -42,6 +42,7 @@ export async function refreshBookings(queryClient: QueryClient) {
     queryClient.invalidateQueries({ queryKey: ['appointments'] }),
     queryClient.invalidateQueries({ queryKey: ['slots'] }),
     queryClient.invalidateQueries({ queryKey: ['bills'] }),
+    queryClient.invalidateQueries({ queryKey: ['overview'] }),
   ])
 }
 
