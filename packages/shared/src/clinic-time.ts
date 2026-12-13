@@ -19,6 +19,10 @@ export function addDays(date: string, days: number) {
   return result.toISOString().slice(0, 10)
 }
 
+export function findMonday(date: string) {
+  return addDays(date, 1 - clinicDay(clinicInstant(date, '12:00')).isoWeekday)
+}
+
 export function addMinutes(instant: Date, minutes: number) {
   return new Date(instant.getTime() + minutes * 60 * 1000)
 }

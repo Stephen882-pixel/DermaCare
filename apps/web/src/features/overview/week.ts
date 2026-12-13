@@ -1,16 +1,6 @@
-import {
-  addDays,
-  clinicDay,
-  clinicInstant,
-  formatShortDate,
-  type OverviewDto,
-} from '@dermacare/shared'
+import { addDays, formatShortDate, type OverviewDto } from '@dermacare/shared'
 
 export type Day = OverviewDto['days'][number]
-
-export function findMonday(date: string) {
-  return addDays(date, 1 - clinicDay(clinicInstant(date, '12:00')).isoWeekday)
-}
 
 export function nameWeek(monday: string, thisMonday: string) {
   if (monday === thisMonday) return 'This week'

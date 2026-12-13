@@ -1,4 +1,4 @@
-import { addDays, clinicDay, formatLongDate, formatMoney } from '@dermacare/shared'
+import { addDays, clinicDay, findMonday, formatLongDate, formatMoney } from '@dermacare/shared'
 import { useSearchParams } from 'react-router'
 import { readDate } from '../../shared/read-date.ts'
 import { useNow } from '../../shared/use-now.ts'
@@ -10,7 +10,7 @@ import { MissedBookings } from './missed-bookings.tsx'
 import { formatWait, NumbersTable } from './numbers-table.tsx'
 import { useOverview } from './queries.ts'
 import { WeekChart } from './week-chart.tsx'
-import { findMonday, listOpenDays, nameWeek } from './week.ts'
+import { listOpenDays, nameWeek } from './week.ts'
 import './overview-page.css'
 
 export function OverviewPage() {

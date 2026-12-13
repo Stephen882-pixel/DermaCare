@@ -1,2 +1,2 @@
 export { billRoutes } from './routes/bill.routes.ts'
-export { listBills, listPayments, listUnbilledVisits } from './services/bill.service.ts'
+export { getBill, listBills, listPayments, listUnbilledVisits } from './services/bill.service.ts'

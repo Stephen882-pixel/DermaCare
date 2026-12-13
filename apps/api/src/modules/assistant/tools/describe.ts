@@ -37,7 +37,7 @@ export function describeBooking(appointment: AppointmentDto) {
   }
 }
 
-export function describeBill({ id, patient, items, ...bill }: BillDto) {
+export function describeBill({ id, patient, items, payments, ...bill }: BillDto) {
   return {
     billId: id,
     patient: `${patient.name} (patientId ${patient.id})`,
@@ -46,6 +46,9 @@ export function describeBill({ id, patient, items, ...bill }: BillDto) {
     totalKes: bill.total,
     insurancePaysKes: bill.insurancePays,
     paidKes: bill.paid,
+    payments: payments.map(
+      ({ method, amount, paidAt }) => `KES ${amount} by ${method} on ${describeTime(paidAt)}`,
+    ),
     leftToPayKes: bill.left,
   }
 }
