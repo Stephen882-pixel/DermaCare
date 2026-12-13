@@ -1,6 +1,7 @@
 import { clinicDay, findShift, formatLongDate, formatTime } from '@dermacare/shared'
 import { useState } from 'react'
 import { useSearchParams } from 'react-router'
+import { readDate } from '../../shared/read-date.ts'
 import { useNow } from '../../shared/use-now.ts'
 import { Button } from '../../shared/ui/button.tsx'
 import { Card } from '../../shared/ui/card.tsx'
@@ -17,17 +18,11 @@ import { WaitingRoom } from './waiting-room.tsx'
 import { listWaiting } from './waiting.ts'
 import './today-page.css'
 
-function readDate(params: URLSearchParams) {
-  const date = params.get('date') ?? ''
-  const isValid = /^\d{4}-\d{2}-\d{2}$/.test(date) && !Number.isNaN(Date.parse(date))
-  return isValid ? date : null
-}
-
 export function TodayPage() {
   const now = useNow()
   const today = clinicDay(now).date
   const [params, setParams] = useSearchParams()
-  const date = readDate(params) ?? today
+  const date = readDate(params, 'date') ?? today
 
   const [isPlanningAbsence, setIsPlanningAbsence] = useState(false)
   const practitioners = usePractitioners()
