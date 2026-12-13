@@ -4,6 +4,7 @@ import request from 'supertest'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest'
 import { app } from '../src/app.ts'
 import { sequelize } from '../src/database/sequelize.ts'
+import { Appointment } from '../src/modules/appointments/models/appointment.model.ts'
 import { CoursePlan } from '../src/modules/courses/models/course-plan.model.ts'
 import { Patient } from '../src/modules/patients/index.ts'
 import { Plan } from '../src/modules/plans/models/plan.model.ts'
@@ -246,6 +247,34 @@ test('shows free times only for a search that a tool made', async () => {
   expect(await getAnswer()).toMatchObject({ text: 'Look.', a2ui: [] })
 })
 
+test('shows a bill that was found inside the details of a patient', async () => {
+  const { id: patientId } = await createWanjiru()
+  const visit = await Appointment.create({
+    patientId,
+    practitionerId: 1,
+    serviceId: 1,
+    startsAt: new Date(),
+    endsAt: new Date(Date.now() + 1_800_000),
+    status: 'to_pay',
+  })
+  const { id: billId } = (await api.post('/api/bills').send({ appointmentId: visit.id })).body
+  const card = (id: number) => `<a2ui>\nsurface("bill")\nroot = BillCard(${id})\n</a2ui>`
+
+  answerWith(
+    { calls: [{ name: 'get_patient', input: { patientId } }] },
+    { pieces: [`KES 3,500 is left.\n${card(billId)}`] },
+  )
+  await ask()
+  expect(await getAnswer()).toMatchObject({
+    text: 'KES 3,500 is left.',
+    a2ui: [{ createSurface: { components: [{ component: 'BillCard', billId }] } }],
+  })
+
+  answerWith({ pieces: [`Look.${card(billId + 1)}`] })
+  await ask()
+  expect(await getAnswer()).toMatchObject({ text: 'Look.', a2ui: [] })
+})
+
 test('fills in a form with data, and keeps data and layout apart', async () => {
   const known = '$/patient = {name: "Grace Wambui", payer: "sha"}'
   answerWith({ pieces: [`<a2ui>\n${known}\nroot = PatientForm($/patient)\n</a2ui>`] })
@@ -327,7 +356,7 @@ describe('a card stays open', () => {
     return messages.flatMap(({ isOpen }, index) => (isOpen ? index : []))
   }
 
-  test('after another question, until there is a newer card', async () => {
+  test('after another question, until there is a newer one', async () => {
     answerWith(form, { pieces: ['KES 3,500.'] })
     await ask()
     await ask()
@@ -336,6 +365,19 @@ describe('a card stays open', () => {
     answerWith(form)
     await ask()
     expect(await listOpen()).toEqual([5])
+  })
+
+  test('next to a card that only shows something', async () => {
+    const planId = await createPlan()
+    answerWith(
+      form,
+      { calls: [{ name: 'get_plan', input: { planId } }] },
+      { pieces: [`<a2ui>\nsurface("plan")\nroot = ChangePlan(${planId})\n</a2ui>`] },
+    )
+    await ask()
+    await ask()
+    expect((await getAnswer()).a2ui).toHaveLength(1)
+    expect(await listOpen()).toEqual([1])
   })
 
   test('until the user used it', async () => {

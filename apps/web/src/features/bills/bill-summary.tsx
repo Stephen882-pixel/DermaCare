@@ -4,10 +4,19 @@ import { payerLabels } from '../patients/payer-labels.ts'
 import { paymentMethodLabels } from './payment-method-labels.ts'
 import './bill-summary.css'
 
-export function BillSummary({ bill }: { bill: BillDto }) {
+type BillSummaryProps = { bill: BillDto; hasItems?: boolean }
+
+export function BillSummary({ bill, hasItems }: BillSummaryProps) {
   return (
     <Card aria-label="What is left to pay">
       <dl className="bill-summary">
+        {hasItems &&
+          bill.items.map(({ id, service, price }) => (
+            <div key={id}>
+              <dt>{service.name}</dt>
+              <dd>{formatMoney(price)}</dd>
+            </div>
+          ))}
         <div>
           <dt>Total</dt>
           <dd>{formatMoney(bill.total)}</dd>

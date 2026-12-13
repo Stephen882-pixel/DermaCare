@@ -1,5 +1,5 @@
 import { clinicCatalog, type AgentToRendererMessage } from '@dermacare/catalog'
-import type { ChatMessageDto, ChatStreamDto, PlanDto } from '@dermacare/shared'
+import type { BillDto, ChatMessageDto, ChatStreamDto, PlanDto } from '@dermacare/shared'
 import { cleanup, screen, within } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
@@ -27,6 +27,29 @@ const createPlan = (id: number, reason: 'sick' | 'leave'): PlanDto => ({
   absence: { practitionerId: 2, from: '2026-12-15', to: '2026-12-15', reason },
   changes: [],
 })
+
+const bill: BillDto = {
+  id: 9,
+  appointmentId: 5,
+  createdAt: '2026-12-11T08:00:00.000Z',
+  patient: { id: 2, name: 'Daniel Maina', phone: '+254700000002' },
+  visit: {
+    startsAt: '2026-12-11T05:30:00.000Z',
+    practitioner: otieno,
+    service: { id: 4, name: 'Mole removal' },
+  },
+  payer: 'sha',
+  items: [
+    { id: 1, service: { id: 4, name: 'Mole removal' }, price: 12000, insurancePays: 7200 },
+    { id: 2, service: { id: 6, name: 'Wound check' }, price: 1500, insurancePays: 900 },
+  ],
+  payments: [],
+  total: 13500,
+  insurancePays: 8100,
+  patientPays: 5400,
+  paid: 0,
+  left: 5400,
+}
 
 let plans: Record<string, PlanDto>
 let saved: ChatMessageDto[]
@@ -59,6 +82,7 @@ beforeEach(() => {
     if (area === 'chat') {
       return new Response(streamed.map((event) => `data: ${JSON.stringify(event)}\n\n`).join(''))
     }
+    if (path === '/api/bills/9') return Response.json(bill)
     if (area === 'plans') {
       if (method === 'POST') {
         approved.push(`${id} ${action}`)
@@ -102,6 +126,18 @@ test('shows the cards of an earlier conversation, as the plans are now', async (
   expect(await chat().findByText(/is sick on Tuesday 15 December/)).toBeDefined()
   expect(await chat().findByText(/is on leave on Tuesday 15 December/)).toBeDefined()
   expect(chat().getByText('This plan was cancelled. Nobody was moved.')).toBeDefined()
+})
+
+test('shows a bill with its items and what is left, and leads to the payment', async () => {
+  saved = [message(1, [card({ component: 'BillCard', billId: 9 })])]
+  openApp('/')
+
+  expect(await chat().findByRole('heading', { name: 'Bill for Daniel Maina' })).toBeDefined()
+  expect(chat().getByText('Wound check').nextSibling?.textContent).toBe('KES 1,500')
+  expect(chat().getByText('Left to pay').nextSibling?.textContent).toBe('KES 5,400')
+  expect(chat().getByRole('link', { name: 'Take a payment' }).getAttribute('href')).toBe(
+    '/billing/9',
+  )
 })
 
 test('leaves out a card that is not in our catalog, and keeps the chat', async () => {

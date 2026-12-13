@@ -1,3 +1,4 @@
+import { cardsToUseOnce, type AgentToRendererMessage } from '@dermacare/catalog'
 import type { ChatMessageDto, ConversationDto } from '@dermacare/shared'
 import type { ChatEvent } from '../models/chat-event.model.ts'
 import type { Conversation } from '../models/conversation.model.ts'
@@ -6,9 +7,15 @@ export function toConversationDto({ id, title, createdAt }: Conversation): Conve
   return { id, title, createdAt: createdAt.toISOString() }
 }
 
-// Only the newest card can be used, and only until it was used.
+function canBeUsed(messages: AgentToRendererMessage[]) {
+  return messages
+    .flatMap((message) => ('createSurface' in message && message.createSurface.components) || [])
+    .some(({ component }) => cardsToUseOnce.includes(component))
+}
+
+// Only the newest of these cards can be used, and only until it was used.
 function findOpenEvent(events: ChatEvent[]) {
-  const newest = events.findLast(({ a2ui, closesCards }) => closesCards || a2ui.length > 0)
+  const newest = events.findLast(({ a2ui, closesCards }) => closesCards || canBeUsed(a2ui))
   return newest?.closesCards ? undefined : newest
 }
 

@@ -5,10 +5,14 @@ const pageOf: Record<string, string | null> = {
   planId: '/plans/',
   coursePlanId: '/course-plans/',
   searchId: null,
+  billId: null,
 }
 
-function findIds(values: object) {
-  return Object.entries(values).flatMap(([name, id]) => (name in pageOf ? `${name} ${id}` : []))
+function findIds(value: unknown): string[] {
+  if (typeof value !== 'object' || value === null) return []
+  return Object.entries(value).flatMap(([name, inner]) =>
+    name in pageOf ? `${name} ${inner}` : findIds(inner),
+  )
 }
 
 export function findIdsInResults(messages: ChatCompletionMessageParam[]) {
