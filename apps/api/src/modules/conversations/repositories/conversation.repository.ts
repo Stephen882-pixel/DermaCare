@@ -1,3 +1,4 @@
+import type { CreationAttributes } from 'sequelize'
 import { ChatEvent } from '../models/chat-event.model.ts'
 import { Conversation } from '../models/conversation.model.ts'
 
@@ -17,4 +18,8 @@ export function createConversation(userId: number) {
 
 export function findChatEvents(conversationId: number) {
   return ChatEvent.findAll({ where: { conversationId }, order: ['id'] })
+}
+
+export function createChatEvent(data: CreationAttributes<ChatEvent>) {
+  return ChatEvent.create(data)
 }
