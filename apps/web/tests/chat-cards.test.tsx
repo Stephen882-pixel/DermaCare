@@ -33,7 +33,7 @@ let saved: ChatMessageDto[]
 let streamed: ChatStreamDto[]
 let approved: string[]
 
-const message = (id: number, a2ui?: AgentToRendererMessage[]): ChatMessageDto => ({
+const message = (id: number, a2ui: AgentToRendererMessage[] = []): ChatMessageDto => ({
   id,
   role: 'assistant',
   text: `Answer ${id}`,

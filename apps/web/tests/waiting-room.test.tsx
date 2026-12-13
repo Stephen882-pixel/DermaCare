@@ -41,6 +41,7 @@ beforeEach(() => {
     visit(3, 'Mercy Rotich', null),
   ]
   vi.stubGlobal('fetch', async (url: string, options: RequestInit) => {
+    if (url === '/api/conversations') return Response.json([])
     if (options.method === 'POST') return callIn()
     return Response.json(url === '/api/practitioners' ? [] : appointments)
   })
