@@ -1,8 +1,12 @@
-import { A2uiGenerator, CatalogConfig, type StreamPart } from '@a2ui/agent'
+import { A2uiGenerator, CatalogConfig, ExpressFormatFactory, type StreamPart } from '@a2ui/agent'
 import { clinicCatalog, type AgentToRendererMessage } from '@dermacare/catalog'
 import { findPathsInCards } from './plan-paths.ts'
 
-const generator = new A2uiGenerator([new CatalogConfig(clinicCatalog)])
+const generator = new A2uiGenerator(
+  [new CatalogConfig(clinicCatalog)],
+  undefined,
+  new ExpressFormatFactory({ allowedMessages: ['createSurface'] }),
+)
 const processor = generator.createProcessor({ '1.0': { supportedCatalogIds: [clinicCatalog.id] } })
 
 export const cardInstructions = processor.promptSnippet
