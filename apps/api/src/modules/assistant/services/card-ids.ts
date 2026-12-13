@@ -1,0 +1,41 @@
+import type { AgentToRendererMessage } from '@dermacare/catalog'
+import type { ChatCompletionMessageParam } from 'openai/resources/chat/completions'
+
+const pageOf: Record<string, string | null> = {
+  planId: '/plans/',
+  coursePlanId: '/course-plans/',
+  searchId: null,
+}
+
+function findIds(values: object) {
+  return Object.entries(values).flatMap(([name, id]) => (name in pageOf ? `${name} ${id}` : []))
+}
+
+export function findIdsInResults(messages: ChatCompletionMessageParam[]) {
+  return messages.flatMap(({ role, content }) =>
+    role === 'tool' ? findIds(JSON.parse(String(content))) : [],
+  )
+}
+
+export function findIdsInCards(messages: AgentToRendererMessage[]) {
+  return messages.flatMap((message) => {
+    if ('createSurface' in message) {
+      return (message.createSurface.components ?? []).flatMap(findIds)
+    }
+    if ('updateComponents' in message) {
+      return message.updateComponents.components.flatMap(findIds)
+    }
+    return []
+  })
+}
+
+export function writeLinks(returnedIds: string[], a2ui: AgentToRendererMessage[]) {
+  const shownIds = findIdsInCards(a2ui)
+  return [...new Set(returnedIds)]
+    .filter((returned) => !shownIds.includes(returned))
+    .map((returned) => {
+      const [name, id] = returned.split(' ')
+      return pageOf[name] ? `\n\n${pageOf[name]}${id}` : ''
+    })
+    .join('')
+}

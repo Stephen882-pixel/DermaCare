@@ -74,6 +74,7 @@ test('teaches the model our components', async () => {
   const [{ content }] = seenRequests[0].messages
   expect(content).toContain('ChangePlan(planId')
   expect(content).toContain('CoursePlan(coursePlanId')
+  expect(content).toContain('SlotPicker(searchId')
   expect(content).toContain('A number without quotes')
   expect(content).not.toContain('• Image(')
   expect(content).not.toContain('deleteSurface')
@@ -192,7 +193,7 @@ test('never shows a plan that no tool returned, even when it exists', async () =
 
   expect(await getAnswer()).toMatchObject({ text: 'Look.', a2ui: [] })
   expect(report).toHaveBeenCalledWith(
-    `A card was wrong: No tool returned /plans/${planId} in this conversation.`,
+    `A card was wrong: No tool returned planId ${planId} in this conversation.`,
   )
 })
 
@@ -219,6 +220,27 @@ test('does not take the number of a course plan for another plan', async () => {
   expect(card).toMatchObject({
     createSurface: { components: [{ component: 'CoursePlan', coursePlanId: planId }] },
   })
+})
+
+test('shows free times only for a search that a tool made', async () => {
+  const input = { serviceId: 2, from: monday, to: monday }
+  const call = { name: 'find_free_slots', input }
+  answerWith({ calls: [call] }, { pieces: ['Thursday at 10:00 is free.'] })
+  await ask()
+  expect(await getAnswer()).toMatchObject({ text: 'Thursday at 10:00 is free.', a2ui: [] })
+
+  const { searchId } = JSON.parse(seenRequests.at(-1)!.messages.at(-1)!.content)
+  const cardFor = (id: number) => `<a2ui>\nsurface("times")\nroot = SlotPicker(${id})\n</a2ui>`
+  answerWith({ pieces: [cardFor(searchId)] })
+  await ask()
+  const [card] = (await getAnswer()).a2ui
+  expect(card).toMatchObject({
+    createSurface: { components: [{ component: 'SlotPicker', searchId }] },
+  })
+
+  answerWith({ pieces: [`Look.${cardFor(searchId + 1)}`] })
+  await ask()
+  expect(await getAnswer()).toMatchObject({ text: 'Look.', a2ui: [] })
 })
 
 test('can show a plan again later in the same conversation', async () => {
