@@ -147,6 +147,23 @@ On the website we do use the `userMessage`: it is the text in the chat until the
 
 When there are several bills, the model writes a list and no card. A card for each bill would fill the whole chat.
 
+## A card without an id
+
+There is only one waiting room, so `WaitingRoom()` has no properties at all. The model decides _that_ the card is shown, and nothing else. That makes it the safest card we have: there is no wrong id, so there is nothing to check.
+
+It also means that the card always shows **now**. In a chat from yesterday it shows who is waiting today. That is right for a waiting room. For a question such as "Who was waiting yesterday?" the model has to answer without the card.
+
+**The card is as good as our page, the text only as good as our tool.** The card was right from the start. The sentence above it was not:
+
+| What the model wrote                      | What was missing in the tool                         | Now         |
+| ----------------------------------------- | ---------------------------------------------------- | ----------- |
+| "32 minutes, since 22:00"                 | The time of arrival. 22:00 was the time of the visit | `arrivedAt` |
+| "Three are waiting", when there were four | The number. The model counted the list itself        | `found`     |
+
+A model fills a gap with the nearest value it has. So look at what people will ask, and give every one of those values in the result of the tool.
+
+**A chat is narrow.** On the Today page the waiting room is a wide table, in the chat it has about 350 pixels, on the same screen. A media query only knows the width of the window. `waiting-room.css` uses a container query, which looks at the width of the card itself. So one component works in both places.
+
 ## When a card closes
 
 An old card is a risk: a click on yesterday's free times could book a second appointment. A2UI has no rule for this, because it does not know our chat. Ours is: **only the newest of these cards can be used, and only until it was used.** After that it shows one line instead of buttons.

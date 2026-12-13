@@ -31,6 +31,11 @@ test('keeps the two kinds of plans apart', () => {
   expect(() => showCard({ component: 'CoursePlan', planId: 9 })).toThrow(/coursePlanId/)
 })
 
+test('accepts a card without properties, but not with one', () => {
+  expect(showCard({ component: 'WaitingRoom' })?.type).toBe('WaitingRoom')
+  expect(() => showCard({ component: 'WaitingRoom', date: '2026-12-13' })).toThrow(/date/)
+})
+
 test('knows every card that can be used once', () => {
   expect(Object.keys(clinicComponents)).toEqual(expect.arrayContaining(cardsToUseOnce))
 })
