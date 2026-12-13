@@ -2,7 +2,7 @@ import type { AgentToRendererMessage } from '@dermacare/catalog'
 import type { ChatStreamDto } from '@dermacare/shared'
 import createError from 'http-errors'
 import type { ChatCompletionMessageParam } from 'openai/resources/chat/completions'
-import { addAnswer, addQuestion, addToolRound } from '../../conversations/index.ts'
+import { addAnswer, addQuestion, addToolRound, type Question } from '../../conversations/index.ts'
 import { cardInstructions, createCardReader } from './cards.ts'
 import { readReply, type ToolCall } from './deepseek.ts'
 import { writeInstructions } from './instructions.ts'
@@ -102,7 +102,7 @@ function findCallsBeforeReply(history: ChatCompletionMessageParam[]): ToolCall[]
 export async function* answerMessage(
   userId: number,
   conversationId: number,
-  question: string,
+  question: Question,
   signal: AbortSignal,
 ): Events<void> {
   const history = (await addQuestion(

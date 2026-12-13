@@ -1,19 +1,19 @@
 import type { ChatStreamDto } from '@dermacare/shared'
-import type { RequestHandler } from 'express'
+import type { RequestHandler, Response } from 'express'
 import { isHttpError } from 'http-errors'
 import { idParamDto } from '../../../shared/dtos/id-param.dto.ts'
 import { openEventStream } from '../../../shared/event-stream.ts'
+import type { Question } from '../../conversations/index.ts'
+import { sendActionDto } from '../dtos/send-action.dto.ts'
 import { sendMessageDto } from '../dtos/send-message.dto.ts'
 import { answerMessage } from '../services/chat.service.ts'
+import { describeAction } from '../services/describe-action.ts'
 
-export const sendMessage: RequestHandler = async (req, res) => {
-  const { id } = idParamDto.parse(req.params)
-  const { text } = sendMessageDto.parse(req.body)
-
+async function streamAnswer(res: Response, conversationId: number, question: Question) {
   const connection = new AbortController()
   res.on('close', () => connection.abort())
 
-  const events = answerMessage(res.locals.userId, id, text, connection.signal)
+  const events = answerMessage(res.locals.userId, conversationId, question, connection.signal)
   const first = await events.next()
   const send = openEventStream<ChatStreamDto>(res)
 
@@ -27,4 +27,16 @@ export const sendMessage: RequestHandler = async (req, res) => {
     send({ type: 'error', error: message })
   }
   res.end()
+}
+
+export const sendMessage: RequestHandler = async (req, res) => {
+  const { id } = idParamDto.parse(req.params)
+  const { text } = sendMessageDto.parse(req.body)
+  await streamAnswer(res, id, { shown: text, written: text })
+}
+
+export const sendAction: RequestHandler = async (req, res) => {
+  const { id } = idParamDto.parse(req.params)
+  const message = sendActionDto.parse(req.body)
+  await streamAnswer(res, id, await describeAction(message))
 }
