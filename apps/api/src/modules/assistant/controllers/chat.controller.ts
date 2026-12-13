@@ -13,13 +13,13 @@ export const sendMessage: RequestHandler = async (req, res) => {
   const connection = new AbortController()
   res.on('close', () => connection.abort())
 
-  const pieces = answerMessage(res.locals.userId, id, text, connection.signal)
-  const first = await pieces.next()
+  const events = answerMessage(res.locals.userId, id, text, connection.signal)
+  const first = await events.next()
   const send = openEventStream<ChatStreamDto>(res)
 
   try {
-    if (!first.done) send({ type: 'text', text: first.value })
-    for await (const piece of pieces) send({ type: 'text', text: piece })
+    if (!first.done) send(first.value)
+    for await (const event of events) send(event)
     send({ type: 'done' })
   } catch (error) {
     if (!isHttpError(error)) console.error(error)
