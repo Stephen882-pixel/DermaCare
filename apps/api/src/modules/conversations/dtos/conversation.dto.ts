@@ -7,9 +7,9 @@ export function toConversationDto({ id, title, createdAt }: Conversation): Conve
 }
 
 export function toChatMessageDtos(events: ChatEvent[]): ChatMessageDto[] {
-  return events.flatMap(({ id, role, shownText, createdAt }) =>
+  return events.flatMap(({ id, role, shownText, a2ui, createdAt }) =>
     role === 'tool' || shownText === null
       ? []
-      : { id, role, text: shownText, createdAt: createdAt.toISOString() },
+      : { id, role, text: shownText, a2ui, createdAt: createdAt.toISOString() },
   )
 }

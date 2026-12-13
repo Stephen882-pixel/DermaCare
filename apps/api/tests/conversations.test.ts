@@ -66,8 +66,20 @@ test('gives back only what the user saw, in order', async () => {
   ])
 
   expect((await getMessages(conversationId)).body).toEqual([
-    { id: expect.any(Number), role: 'user', text: question, createdAt: expect.any(String) },
-    { id: expect.any(Number), role: 'assistant', text: answer, createdAt: expect.any(String) },
+    {
+      id: expect.any(Number),
+      role: 'user',
+      text: question,
+      a2ui: [],
+      createdAt: expect.any(String),
+    },
+    {
+      id: expect.any(Number),
+      role: 'assistant',
+      text: answer,
+      a2ui: [],
+      createdAt: expect.any(String),
+    },
   ])
 })
 
