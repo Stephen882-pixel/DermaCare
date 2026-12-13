@@ -249,6 +249,14 @@ Choices we made here:
 
 **Think about privacy before you copy this.** What someone types in a form now goes to the company that runs the model, with the next question, also when they never pressed the button. Here all patients are invented. With real ones, decide first which fields the model needs, and leave out the others in `send-message.dto.ts`.
 
+## One card for two kinds of plans
+
+"Move Peter to Thursday at 10:00" makes a plan, as when a doctor is sick: the old time, the new time, the message, and a button that carries it out. So it uses the same `ChangePlan` card. Only the sentence at the top is different. The catalog did not get a new component, and the model only had to learn when to use the one it knew.
+
+**A safe step needs fewer questions.** At first the assistant asked "Which booking?" whenever a patient had more than one. But a plan changes nothing. So now it takes the next booking and says which one. The user sees it on the card, and presses the button or not. A question is only worth it before something that cannot be taken back.
+
+**Two cards after each other.** When the new time is open, the assistant first shows `SlotPicker`, and after the click `ChangePlan`. The click says which booking is moved (`movedBookingId` in the search), so the model does not have to remember it.
+
 ## How the website draws a card
 
 The code is in `apps/web/src/features/assistant/a2ui-surfaces.tsx`. There are three steps:
