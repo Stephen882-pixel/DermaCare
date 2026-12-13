@@ -2,11 +2,12 @@ import { describeSlot } from '@dermacare/shared'
 import createError from 'http-errors'
 import { repeatSlotSearch } from '../../appointments/index.ts'
 import type { Question } from '../../conversations/index.ts'
-import type { SendActionDto } from '../dtos/send-action.dto.ts'
+import { getPatient } from '../../patients/index.ts'
+import type { ChosenTime, RegisteredPatient, SendActionDto } from '../dtos/send-action.dto.ts'
 import { describeTime } from '../tools/describe.ts'
 
-export async function describeAction({ action }: SendActionDto): Promise<Question> {
-  const { searchId, practitionerId, startsAt } = action.context
+async function describeChosenTime(chosen: ChosenTime): Promise<Question> {
+  const { searchId, practitionerId, startsAt } = chosen
   const { search, slots } = await repeatSlotSearch(searchId)
   const slot = slots.find(
     (free) => free.practitioner.id === practitionerId && free.startsAt === startsAt.toISOString(),
@@ -21,4 +22,18 @@ export async function describeAction({ action }: SendActionDto): Promise<Questio
     shown: describeSlot(slot),
     written: `I choose this free time: ${describeTime(slot.startsAt)} with ${practitioner.name} (practitionerId ${practitioner.id}, serviceId ${search.serviceId}). ${patient}`,
   }
+}
+
+async function describeRegistered({ patientId }: RegisteredPatient): Promise<Question> {
+  const { name } = await getPatient(patientId)
+  return {
+    shown: `Registered ${name}`,
+    written: `I registered ${name} (patientId ${patientId}) with the form. If I asked for something else for them, go on with it now. If not, only say in one short sentence that they are registered.`,
+  }
+}
+
+export function describeAction({ action }: SendActionDto) {
+  return action.name === 'choose_time'
+    ? describeChosenTime(action.context)
+    : describeRegistered(action.context)
 }
