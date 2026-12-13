@@ -1,0 +1,20 @@
+import { ChatEvent } from '../models/chat-event.model.ts'
+import { Conversation } from '../models/conversation.model.ts'
+
+const maxResults = 50
+
+export function findConversations(userId: number) {
+  return Conversation.findAll({ where: { userId }, order: [['id', 'DESC']], limit: maxResults })
+}
+
+export function findConversation(userId: number, id: number) {
+  return Conversation.findOne({ where: { id, userId } })
+}
+
+export function createConversation(userId: number) {
+  return Conversation.create({ userId })
+}
+
+export function findChatEvents(conversationId: number) {
+  return ChatEvent.findAll({ where: { conversationId }, order: ['id'] })
+}

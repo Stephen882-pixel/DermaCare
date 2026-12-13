@@ -1,6 +1,8 @@
 import { sequelize } from '../src/database/sequelize.ts'
 
 const tables = [
+  'chat_events',
+  'conversations',
   'messages',
   'plan_changes',
   'plans',
