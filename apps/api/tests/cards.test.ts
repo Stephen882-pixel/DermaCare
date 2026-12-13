@@ -247,6 +247,22 @@ test('shows free times only for a search that a tool made', async () => {
   expect(await getAnswer()).toMatchObject({ text: 'Look.', a2ui: [] })
 })
 
+test('shows a patient only when a tool found them', async () => {
+  const { id: patientId } = await createWanjiru()
+  const card = (id: number) => `<a2ui>\nsurface("patient")\nroot = PatientCard(${id})\n</a2ui>`
+  const search = { calls: [{ name: 'find_patient', input: { search: 'Wanjiru' } }] }
+
+  answerWith(search, { pieces: [card(patientId)] })
+  await ask()
+  expect((await getAnswer()).a2ui).toMatchObject([
+    { createSurface: { components: [{ component: 'PatientCard', patientId }] } },
+  ])
+
+  answerWith({ pieces: [`Look.${card(patientId + 1)}`] })
+  await ask()
+  expect(await getAnswer()).toMatchObject({ text: 'Look.', a2ui: [] })
+})
+
 test('shows a bill that was found inside the details of a patient', async () => {
   const { id: patientId } = await createWanjiru()
   const visit = await Appointment.create({
