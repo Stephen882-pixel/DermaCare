@@ -131,9 +131,22 @@ A search is saved in `slot_searches`, because a card carries ids and not copies.
 
 On the website we do use the `userMessage`: it is the text in the chat until the answer is saved. So the same sentence can be useful on one side and not to be trusted on the other.
 
-**Only the newest card can be clicked.** When the conversation has moved on, an old card shows one line instead of buttons. Otherwise a click on yesterday's card could book a second appointment. A2UI has no rule for this, because it does not know our chat.
-
 **Who defines the action?** In the basic catalog, the model writes the action of a `Button`, with its name and context. In `SlotPicker` our own code does. The model cannot change what a click sends, and it has less to write.
+
+## When a card closes
+
+An old card is a risk: a click on yesterday's free times could book a second appointment. A2UI has no rule for this, because it does not know our chat. Ours is: **only the newest card can be used, and only until it was used.** After that it shows one line instead of buttons.
+
+A card was used when:
+
+- the user clicked on it, so an action came in, or
+- the assistant did the same thing itself, for example after "10:30 please". A tool says so with `closesCards`.
+
+Both are saved as `closes_cards` in `chat_events`. The API works out which card is open (`isOpen` on a message), so it is the same after reloading the page. While the assistant is answering, the card is visible but cannot be clicked (`inert`), because the answer may replace it.
+
+This rule is only for cards that continue the conversation, `SlotPicker` and `PatientForm`. The buttons of a plan call our API, which knows whether a plan was carried out already.
+
+We first closed a card as soon as the user wrote anything. That was too early: whoever asked "what does it cost?" lost the form. We told the model to show the card again, and it did so about half of the time. **When something must always happen, it belongs in the code and not in the prompt.**
 
 ## How a form gets its data
 
