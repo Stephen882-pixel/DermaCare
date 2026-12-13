@@ -1,0 +1,10 @@
+.bill-details {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.bill-details header p {
+  margin-top: 4px;
+  color: var(--text-quiet);
+}

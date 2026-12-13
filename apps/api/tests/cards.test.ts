@@ -4,6 +4,7 @@ import request from 'supertest'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest'
 import { app } from '../src/app.ts'
 import { sequelize } from '../src/database/sequelize.ts'
+import { Appointment } from '../src/modules/appointments/models/appointment.model.ts'
 import { CoursePlan } from '../src/modules/courses/models/course-plan.model.ts'
 import { Patient } from '../src/modules/patients/index.ts'
 import { Plan } from '../src/modules/plans/models/plan.model.ts'
@@ -242,6 +243,34 @@ test('shows free times only for a search that a tool made', async () => {
   })
 
   answerWith({ pieces: [`Look.${cardFor(searchId + 1)}`] })
+  await ask()
+  expect(await getAnswer()).toMatchObject({ text: 'Look.', a2ui: [] })
+})
+
+test('shows a bill that was found inside the details of a patient', async () => {
+  const { id: patientId } = await createWanjiru()
+  const visit = await Appointment.create({
+    patientId,
+    practitionerId: 1,
+    serviceId: 1,
+    startsAt: new Date(),
+    endsAt: new Date(Date.now() + 1_800_000),
+    status: 'to_pay',
+  })
+  const { id: billId } = (await api.post('/api/bills').send({ appointmentId: visit.id })).body
+  const card = (id: number) => `<a2ui>\nsurface("bill")\nroot = BillCard(${id})\n</a2ui>`
+
+  answerWith(
+    { calls: [{ name: 'get_patient', input: { patientId } }] },
+    { pieces: [`KES 3,500 is left.\n${card(billId)}`] },
+  )
+  await ask()
+  expect(await getAnswer()).toMatchObject({
+    text: 'KES 3,500 is left.',
+    a2ui: [{ createSurface: { components: [{ component: 'BillCard', billId }] } }],
+  })
+
+  answerWith({ pieces: [`Look.${card(billId + 1)}`] })
   await ask()
   expect(await getAnswer()).toMatchObject({ text: 'Look.', a2ui: [] })
 })
