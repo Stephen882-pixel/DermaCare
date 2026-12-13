@@ -83,7 +83,14 @@ So a card is only shown when a tool returned that id in this conversation. Check
 
 ### When a card is wrong
 
-It is left out, and the text stays. If the answer was about a plan, a link to the plan page appears instead of the card. So there is always a way to the plan.
+1. The user does not see it. We hold a card back until the whole block is read and checked.
+2. The model gets the error message and one chance to write the card again. The text of the answer stays on the screen.
+3. The wrong card is not saved, so the model does not see its own mistake again and copy it.
+4. If the second card is wrong too, a link to the plan page appears instead. So there is always a way to the plan.
+
+Holding a card back has a price. A2UI can draw a large card piece by piece while the model writes it, and we give that up. Our cards are one line, so there is nothing to wait for.
+
+We tested this by damaging every card of the real DeepSeek on purpose, in five ways. With our first error message the model corrected the mistake, but sometimes forgot the `<a2ui>` tags, or wrote `update=true` for a card that was not there. After we said both things in the message, 1 of 42 corrections still had one of these mistakes.
 
 ## How the website draws a card
 

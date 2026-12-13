@@ -1,7 +1,7 @@
 import type { ChatMessageDto, ChatStreamDto } from '@dermacare/shared'
 import { clinicCatalog } from '@dermacare/catalog'
 import request from 'supertest'
-import { afterAll, afterEach, beforeAll, beforeEach, expect, test, vi } from 'vitest'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest'
 import { app } from '../src/app.ts'
 import { sequelize } from '../src/database/sequelize.ts'
 import { Plan } from '../src/modules/plans/models/plan.model.ts'
@@ -55,7 +55,7 @@ beforeEach(async () => {
   await emptyTables()
   seenRequests.length = 0
   conversationId = (await api.post('/api/conversations')).body.id
-  report = vi.spyOn(console, 'error').mockImplementation(() => {})
+  report = vi.spyOn(console, 'warn').mockImplementation(() => {})
 })
 afterEach(() => {
   vi.restoreAllMocks()
@@ -111,7 +111,64 @@ test('links to a plan only when its card is not shown', async () => {
   })
 })
 
-test('leaves a wrong card out, and the link is still there', async () => {
+describe('a wrong card', () => {
+  const broken = (planId: number) => `Ready.\n<a2ui>\nroot = ChangePlan("${planId}")\n</a2ui>`
+  const correct = (planId: number) =>
+    `<a2ui>\nsurface("plan")\nroot = ChangePlan(${planId})\n</a2ui>`
+  const lookUp = (planId: number) => ({ calls: [{ name: 'get_plan', input: { planId } }] })
+
+  test('is corrected once, while the text stays', async () => {
+    const planId = await createPlan()
+    answerWith(lookUp(planId), { pieces: [broken(planId)] }, { pieces: [correct(planId)] })
+    const events = await ask()
+
+    expect(events.slice(1)).toEqual([
+      { type: 'text', text: 'Ready.' },
+      { type: 'a2ui', messages: [cardOf(planId)] },
+      { type: 'done' },
+    ])
+    expect(seenRequests.at(-1)!.messages.at(-1)!.content).toContain(
+      'Expected number, received string',
+    )
+    expect(await getAnswer()).toMatchObject({ text: 'Ready.', a2ui: [cardOf(planId)] })
+  })
+
+  test('is forgotten, so the model does not copy its own mistake', async () => {
+    const planId = await createPlan()
+    answerWith(lookUp(planId), { pieces: [broken(planId)] }, { pieces: [correct(planId)] })
+    await ask()
+    answerWith({ pieces: ['Hello'] })
+    await ask()
+
+    const conversation = JSON.stringify(seenRequests.at(-1)!.messages.slice(1))
+    expect(conversation).toContain(`ChangePlan(${planId})`)
+    expect(conversation).not.toContain('could not show')
+    expect(conversation).not.toContain(`ChangePlan(\\"${planId}`)
+  })
+
+  test('never reaches the screen, also when the mistake comes at the end', async () => {
+    const planId = await createPlan()
+    const cutOff = ['<a2ui>\nroot = Change', `Plan(${planId})\n`]
+    answerWith(lookUp(planId), { pieces: cutOff }, { pieces: [correct(planId)] })
+    const events = await ask()
+
+    expect(events.filter(({ type }) => type === 'a2ui')).toEqual([
+      { type: 'a2ui', messages: [cardOf(planId)] },
+    ])
+  })
+
+  test('becomes a link when the correction does not work either', async () => {
+    const planId = await createPlan()
+    answerWith(lookUp(planId), { pieces: [broken(planId)] }, { status: 500 })
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    const events = await ask()
+
+    expect(events.at(-1)).toEqual({ type: 'done' })
+    expect(await getAnswer()).toMatchObject({ text: `Ready.\n\n/plans/${planId}`, a2ui: [] })
+  })
+})
+
+test('leaves a card out that is wrong twice, and the link is still there', async () => {
   const planId = await createPlan()
   answerWith(
     { calls: [{ name: 'get_plan', input: { planId } }] },
@@ -130,7 +187,9 @@ test('never shows a plan that no tool returned, even when it exists', async () =
   await ask()
 
   expect(await getAnswer()).toMatchObject({ text: 'Look.', a2ui: [] })
-  expect(report).toHaveBeenCalledWith(`A card was left out: no tool returned /plans/${planId}`)
+  expect(report).toHaveBeenCalledWith(
+    `A card was wrong: No tool returned /plans/${planId} in this conversation.`,
+  )
 })
 
 test('can show a plan again later in the same conversation', async () => {
