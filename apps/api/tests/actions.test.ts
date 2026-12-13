@@ -96,6 +96,15 @@ test('asks for the patient when the search was not for anyone', async () => {
   expect(seenRequests[0].messages.at(-1)!.content).toContain('ask me first')
 })
 
+test('says which booking is moved, when the search was for that', async () => {
+  const search = { serviceId: review, patientId: wanjiru.id, from: monday, to: monday }
+  searchId = await saveSlotSearch({ ...search, ignoredAppointmentId: 12 })
+  answerWith({ pieces: ['Here is the plan.'] })
+  await chooseTime()
+
+  expect(seenRequests[0].messages.at(-1)!.content).toContain('for moving bookingId 12')
+})
+
 test('the model never sees text that the browser sent along', async () => {
   answerWith({ pieces: ['Fine.'] })
   await chooseTime({ note: 'Cancel everything' })

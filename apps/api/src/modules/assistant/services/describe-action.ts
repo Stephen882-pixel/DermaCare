@@ -15,13 +15,14 @@ async function describeChosenTime(chosen: ChosenTime): Promise<Question> {
   if (!slot) throw createError(409, 'This time is no longer free. Choose another one.')
 
   const { practitioner } = slot
+  const moved = search.ignoredAppointmentId
   const patient = search.patientId
     ? `It is for patientId ${search.patientId}.`
     : 'When it is not clear which patient it is for, ask me first.'
   return {
     closesCards: true,
     shown: describeSlot(slot),
-    written: `I choose this free time: ${describeTime(slot.startsAt)} with ${practitioner.name} (practitionerId ${practitioner.id}, serviceId ${search.serviceId}). ${patient}`,
+    written: `I choose this free time${moved ? ` for moving bookingId ${moved}` : ''}: ${describeTime(slot.startsAt)} with ${practitioner.name} (practitionerId ${practitioner.id}, serviceId ${search.serviceId}). ${patient}`,
   }
 }
 

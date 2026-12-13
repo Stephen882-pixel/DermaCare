@@ -30,6 +30,11 @@ export const findFreeSlots = defineTool({
       serviceId: z.int().positive(),
       practitionerId: z.int().positive().optional(),
       patientId: z.int().positive().optional(),
+      movedBookingId: z
+        .int()
+        .positive()
+        .optional()
+        .describe('When a booking is moved: its bookingId, so its own time counts as free'),
       isoWeekday: z
         .int()
         .min(1)
@@ -40,7 +45,8 @@ export const findFreeSlots = defineTool({
       before: time.describe('Finished before this time, as HH:MM'),
     })
     .refine(isShortRange, shortRangeError),
-  run: async (search) => {
+  run: async ({ movedBookingId, ...input }) => {
+    const search = { ...input, ignoredAppointmentId: movedBookingId }
     const groups = groupByDayAndPerson(await findSlots(search))
     return {
       searchId: await saveSlotSearch(search),
