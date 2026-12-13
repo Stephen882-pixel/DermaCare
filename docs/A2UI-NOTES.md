@@ -20,7 +20,7 @@ The model never writes HTML, CSS or JavaScript. It names a component from a list
 | Component  | One entry of the catalog, with a name and its properties           | `ChangePlan`           |
 | Surface    | One area on the screen that the agent fills                        | One card in the chat   |
 | Data model | The values of a surface. Components can read and change them       | Not used yet           |
-| Action     | What a button sends back to the agent                              | Not used yet           |
+| Action     | What a button sends back to the agent                              | A click on a free time |
 
 ## What travels
 
@@ -113,7 +113,14 @@ The buttons of a plan call our API directly, because nothing is left to decide. 
 }
 ```
 
-The website sends it to `POST /api/chat/:id/actions`. The code is in `describe-action.ts`.
+The website sends it to `POST /api/chat/:id/actions`. The whole way is a circle:
+
+1. The model writes `SlotPicker(7)`. It chose the search, but it does not list the times.
+2. The card loads search 7 from our API and draws the times that are free now.
+3. A click calls `dispatchAction` in `a2ui-surfaces.tsx`. The surface adds its own id and the time, and `use-chat.ts` sends the action.
+4. The API checks it and lets the model continue. The answer arrives like any other answer.
+
+On the API, the code is in `describe-action.ts`. It does this:
 
 1. **Check the form.** Only actions that we know are accepted. This is Zod 4, because the message comes from a browser.
 2. **Check that it is true.** The API repeats the search. A time that was taken in the meantime, or was never offered, is refused, and the model is not asked.
@@ -121,6 +128,12 @@ The website sends it to `POST /api/chat/:id/actions`. The code is in `describe-a
 4. **Go on as with any question.** The model knows the conversation. When the patient is known, it books. When not, it asks.
 
 A search is saved in `slot_searches`, because a card carries ids and not copies.
+
+On the website we do use the `userMessage`: it is the text in the chat until the answer is saved. So the same sentence can be useful on one side and not to be trusted on the other.
+
+**Only the newest card can be clicked.** When the conversation has moved on, an old card shows one line instead of buttons. Otherwise a click on yesterday's card could book a second appointment. A2UI has no rule for this, because it does not know our chat.
+
+**Who defines the action?** In the basic catalog, the model writes the action of a `Button`, with its name and context. In `SlotPicker` our own code does. The model cannot change what a click sends, and it has less to write.
 
 ## How the website draws a card
 
