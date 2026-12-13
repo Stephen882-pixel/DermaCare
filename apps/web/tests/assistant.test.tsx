@@ -18,6 +18,7 @@ const message = (role: ChatMessageDto['role'], text: string): ChatMessageDto => 
   id: Math.random(),
   role,
   text,
+  a2ui: [],
   createdAt: '2026-12-14T07:00:00.000Z',
 })
 

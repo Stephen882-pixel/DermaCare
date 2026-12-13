@@ -2,7 +2,7 @@
 
 What A2UI is, how we use it, and what we found out by trying it. It grows with every pull request.
 
-Version: A2UI protocol 1.0, `@a2ui/web_core` 0.18.0, `@a2ui/react` 0.17.1.
+Version: A2UI protocol 1.0, `@a2ui/web_core` 0.18.0, `@a2ui/agent` 0.4.0, `@a2ui/react` 0.17.1.
 
 ## The idea
 
@@ -65,6 +65,25 @@ The same package writes the part of the prompt that explains Express and our com
 **One catalog, defined once.** The API teaches it to the model and checks cards against it. The website draws it.
 
 **Our own catalog, not the basic one.** A2UI comes with a basic catalog of 18 components such as `Text`, `Row` and `Image`. We add one of those when a card needs it, and never the ones that load something from outside, such as `Image`.
+
+## How the API makes a card
+
+The code is in `apps/api/src/modules/assistant/services`, in `cards.ts` and `chat.service.ts`.
+
+1. **Teach.** `A2uiGenerator` reads the catalog and writes the part of the prompt about Express and our components (`promptSnippet`). We add it to our own instructions, which say _when_ to use a card.
+2. **Read.** The answer of the model arrives in small pieces. `openStream` separates them: normal text goes on to the chat, and a block between `<a2ui>` and `</a2ui>` becomes A2UI messages. The user never sees the block itself.
+3. **Check.** The package refuses components and properties that are not in the catalog. Then we check the id ourselves, see below.
+4. **Send and save.** The website gets the messages while the answer is written. They are saved with the answer, so the card is there when the chat is opened again. The model sees its own block again in the next question, so it knows what it showed.
+
+### An id has to come from a tool
+
+A2UI checks that `planId` is a number. It cannot know whether it is the _right_ number. When we asked for a laser course, the model had only the number of a course plan, 1. It showed `ChangePlan(1)`: a real plan, for other patients.
+
+So a card is only shown when a tool returned that id in this conversation. Checking that the plan exists would not have been enough.
+
+### When a card is wrong
+
+It is left out, and the text stays. If the answer was about a plan, a link to the plan page appears instead of the card. So there is always a way to the plan.
 
 ## How the website draws a card
 

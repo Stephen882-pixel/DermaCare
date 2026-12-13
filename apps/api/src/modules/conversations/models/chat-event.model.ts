@@ -1,3 +1,4 @@
+import type { AgentToRendererMessage } from '@dermacare/catalog'
 import {
   DataTypes,
   Model,
@@ -16,6 +17,7 @@ export class ChatEvent extends Model<
   declare role: 'user' | 'assistant' | 'tool'
   declare modelMessage: object
   declare shownText: string | null
+  declare a2ui: CreationOptional<AgentToRendererMessage[]>
   declare createdAt: CreationOptional<Date>
 }
 
@@ -26,6 +28,7 @@ ChatEvent.init(
     role: { type: DataTypes.TEXT, allowNull: false },
     modelMessage: { type: DataTypes.JSONB, allowNull: false },
     shownText: { type: DataTypes.TEXT },
+    a2ui: { type: DataTypes.JSONB, allowNull: false, defaultValue: [] },
     createdAt: { type: DataTypes.DATE },
   },
   { sequelize, tableName: 'chat_events', updatedAt: false },

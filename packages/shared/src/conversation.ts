@@ -10,6 +10,6 @@ export type ChatMessageDto = {
   id: number
   role: 'user' | 'assistant'
   text: string
-  a2ui?: AgentToRendererMessage[]
+  a2ui: AgentToRendererMessage[]
   createdAt: string
 }

@@ -72,6 +72,7 @@ beforeEach(() => {
     service: { id: 2, name: 'Review' },
   }
   vi.stubGlobal('fetch', async (path: string, { method, body }: RequestInit) => {
+    if (path === '/api/conversations') return Response.json([])
     const action = path.split('/').at(-1)!
     if (path === '/api/practitioners') return Response.json([kamau])
     if (action === 'message') {

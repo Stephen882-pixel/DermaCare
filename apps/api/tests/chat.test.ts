@@ -56,9 +56,9 @@ describe('POST /api/chat/:id/messages', () => {
 
     expect(response.headers.get('content-type')).toBe('text/event-stream')
     expect(await readEvents(response)).toEqual([
-      { type: 'text', text: 'Good ' },
-      { type: 'text', text: 'morning, ' },
-      { type: 'text', text: 'Wambui.' },
+      { type: 'text', text: 'Good' },
+      { type: 'text', text: ' morning,' },
+      { type: 'text', text: ' Wambui.' },
       { type: 'done' },
     ])
     expect(await getMessages()).toEqual([

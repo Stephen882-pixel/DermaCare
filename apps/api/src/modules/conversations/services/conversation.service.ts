@@ -1,3 +1,4 @@
+import type { AgentToRendererMessage } from '@dermacare/catalog'
 import createError from 'http-errors'
 import { toChatMessageDtos, toConversationDto } from '../dtos/conversation.dto.ts'
 import * as conversationRepository from '../repositories/conversation.repository.ts'
@@ -39,12 +40,15 @@ export async function addQuestion(userId: number, conversationId: number, text: 
   return [...earlierEvents, question].map(({ modelMessage }) => modelMessage)
 }
 
-export async function addAnswer(conversationId: number, text: string, shownText = text) {
+type Answer = { written: string; text: string; a2ui: AgentToRendererMessage[] }
+
+export async function addAnswer(conversationId: number, { written, text, a2ui }: Answer) {
   await conversationRepository.createChatEvent({
     conversationId,
     role: 'assistant',
-    modelMessage: { role: 'assistant', content: text },
-    shownText,
+    modelMessage: { role: 'assistant', content: written },
+    shownText: text.trim(),
+    a2ui,
   })
 }
 
