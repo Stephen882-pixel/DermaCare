@@ -4,6 +4,7 @@ export * from './bill.ts'
 export * from './clinic-time.ts'
 export type { CourseDto, CoursePreviewDto, CourseSessionDto } from './course.ts'
 export type { ErrorDto } from './error.ts'
+export type { ChangeArea, LiveChangeDto } from './live-change.ts'
 export type { MessageDraftDto, MessageDto, MessageKind } from './message.ts'
 export type {
   AbsenceDto,
