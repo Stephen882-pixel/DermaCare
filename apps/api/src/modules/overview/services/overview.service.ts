@@ -1,9 +1,14 @@
-import { addDays, type AppointmentDto, clinicDay } from '@dermacare/shared'
+import {
+  addDays,
+  type AppointmentDto,
+  clinicDay,
+  type NumbersDto,
+  type OverviewDto,
+} from '@dermacare/shared'
 import { listAppointments } from '../../appointments/index.ts'
 import { listPayments } from '../../bills/index.ts'
 import { listPractitioners } from '../../practitioners/index.ts'
 import type { GetOverviewDto } from '../dtos/get-overview.dto.ts'
-import type { MissedBookingDto, NumbersDto, OverviewDto } from '../dtos/overview.dto.ts'
 
 const dateOf = ({ startsAt }: AppointmentDto) => clinicDay(new Date(startsAt)).date
 
@@ -23,7 +28,7 @@ function summarize(visits: AppointmentDto[], payments: { amount: number }[]): Nu
   }
 }
 
-function findMissed(visits: AppointmentDto[], laterVisits: AppointmentDto[]): MissedBookingDto[] {
+function findMissed(visits: AppointmentDto[], laterVisits: AppointmentDto[]) {
   const hasNewBooking = (missed: AppointmentDto) =>
     laterVisits.some(
       ({ patient, startsAt, status }) =>
@@ -33,15 +38,7 @@ function findMissed(visits: AppointmentDto[], laterVisits: AppointmentDto[]): Mi
         status !== 'missed',
     )
 
-  return visits
-    .filter((visit) => visit.status === 'missed' && !hasNewBooking(visit))
-    .map(({ id, startsAt, patient, practitioner, service }) => ({
-      appointmentId: id,
-      startsAt,
-      patient,
-      practitioner,
-      service,
-    }))
+  return visits.filter((visit) => visit.status === 'missed' && !hasNewBooking(visit))
 }
 
 export async function getOverview({ from, to }: GetOverviewDto): Promise<OverviewDto> {
@@ -60,6 +57,7 @@ export async function getOverview({ from, to }: GetOverviewDto): Promise<Overvie
   }
 
   return {
+    total: summarize(visits, payments),
     days,
     practitioners: practitioners.map(({ id, name }) => ({
       id,

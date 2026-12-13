@@ -14,5 +14,6 @@ export type {
 } from './practitioner.ts'
 export { findShift } from './shift.ts'
 export type { SlotDto } from './slot.ts'
+export type { NumbersDto, OverviewDto } from './overview.ts'
 export * from './patient.ts'
 export * from './plan.ts'
