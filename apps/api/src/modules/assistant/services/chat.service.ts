@@ -63,12 +63,19 @@ export async function* answerMessage(
     ...history,
   ]
 
+  const planIds = new Set<number>()
+
   for (let round = 0; round < maxRounds; round++) {
     const { text, toolCalls } = yield* readTurn(conversationId, messages, signal)
 
     if (toolCalls.length === 0) {
-      if (text) await addAnswer(conversationId, text)
-      else if (!signal.aborted) break
+      if (!text) {
+        if (signal.aborted) return
+        break
+      }
+      const links = [...planIds].map((planId) => `\n\n/plans/${planId}`).join('')
+      if (links) yield { type: 'text', text: links }
+      await addAnswer(conversationId, text, text + links)
       return
     }
 
@@ -76,7 +83,10 @@ export async function* answerMessage(
     const results = []
     for (const call of toolCalls) {
       yield { type: 'working', text: findTool(call.function.name)?.working ?? 'Working' }
-      results.push(await runTool(call, toolContext))
+      const result = await runTool(call, toolContext)
+      results.push(result)
+      const { planId } = JSON.parse(result.content)
+      if (planId) planIds.add(planId)
     }
     await addToolRound(conversationId, request, results)
     messages.push(request, ...results)

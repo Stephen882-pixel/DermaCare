@@ -39,12 +39,12 @@ export async function addQuestion(userId: number, conversationId: number, text: 
   return [...earlierEvents, question].map(({ modelMessage }) => modelMessage)
 }
 
-export async function addAnswer(conversationId: number, text: string) {
+export async function addAnswer(conversationId: number, text: string, shownText = text) {
   await conversationRepository.createChatEvent({
     conversationId,
     role: 'assistant',
     modelMessage: { role: 'assistant', content: text },
-    shownText: text,
+    shownText,
   })
 }
 
