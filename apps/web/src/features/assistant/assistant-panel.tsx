@@ -3,6 +3,7 @@ import { Button } from '../../shared/ui/button.tsx'
 import { ErrorMessage } from '../../shared/ui/error-message.tsx'
 import { Icon } from '../../shared/ui/icon.tsx'
 import { ChatForm } from './chat-form.tsx'
+import { ChatText } from './chat-text.tsx'
 import { ChatWelcome } from './chat-welcome.tsx'
 import { useChat } from './use-chat.ts'
 import './assistant-panel.css'
@@ -29,13 +30,17 @@ export function AssistantPanel() {
         {isEmpty && !isLoading && <ChatWelcome onAsk={send} />}
         {messages.map(({ id, role, text }) => (
           <p key={id} className={`chat-${role}`}>
-            {text}
+            {role === 'assistant' ? <ChatText text={text} /> : text}
           </p>
         ))}
         {exchange && (
           <>
             <p className="chat-user">{exchange.question}</p>
-            {exchange.answer && <p className="chat-assistant">{exchange.answer}</p>}
+            {exchange.answer && (
+              <p className="chat-assistant">
+                <ChatText text={exchange.answer} />
+              </p>
+            )}
             {exchange.working && <p className="chat-working">{exchange.working}…</p>}
           </>
         )}
