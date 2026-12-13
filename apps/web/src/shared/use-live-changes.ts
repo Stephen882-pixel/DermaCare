@@ -8,7 +8,7 @@ const collectMs = 150
 const affectedQueries: Record<ChangeArea, string[]> = {
   appointment: ['appointments', 'slots', 'bills', 'overview'],
   bill: ['bills', 'appointments', 'overview'],
-  course: ['appointments', 'slots'],
+  course: ['appointments', 'slots', 'course-plans'],
   message: [],
   patient: ['patients', 'appointments', 'bills'],
   plan: ['plans', 'practitioners', 'slots'],

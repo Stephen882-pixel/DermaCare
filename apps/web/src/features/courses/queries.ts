@@ -1,4 +1,4 @@
-import type { CourseDto, CoursePreviewDto } from '@dermacare/shared'
+import type { CoursePlanDto, CoursePreviewDto } from '@dermacare/shared'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '../../shared/api.ts'
 import { refreshBookings } from '../appointments/queries.ts'
@@ -26,11 +26,23 @@ type NewCourse = {
   startTimes: string[]
 }
 
-export function useBookCourse() {
+export function useCoursePlan(id: string) {
+  return useQuery({
+    queryKey: ['course-plans', id],
+    queryFn: () => api<CoursePlanDto>(`/courses/plans/${id}`),
+  })
+}
+
+export function useBookCourse(planId?: number) {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: (body: NewCourse) => api<CourseDto>('/courses', { method: 'POST', body }),
-    onSettled: () => refreshBookings(queryClient),
+    mutationFn: (body: NewCourse) =>
+      api(planId ? `/courses/plans/${planId}/book` : '/courses', { method: 'POST', body }),
+    onSettled: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['course-plans'] }),
+        refreshBookings(queryClient),
+      ]),
   })
 }

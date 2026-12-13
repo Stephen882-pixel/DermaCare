@@ -82,6 +82,19 @@ describe('booking', () => {
     expect(await listActivities()).toEqual([['appointment.booked', true, 1]])
   })
 
+  test('books one time per patient in an answer, so a series needs a plan', async () => {
+    const calls = ['10:00', '11:00'].map((time) => ({
+      name: 'book_appointment',
+      input: { ...booking(), time },
+    }))
+    answerWith({ calls }, { pieces: ['Hm.'] })
+    await api.post(`/api/chat/${conversationId}/messages`).send({ text: 'Book two' })
+
+    const result = seenRequests.at(-1)!.messages.findLast(({ role }) => role === 'tool')!
+    expect(JSON.parse(result.content).error).toContain('Only one at a time')
+    expect(await Appointment.count()).toBe(1)
+  })
+
   test('follows the same rules as the website', async () => {
     await createBooking(monday, '10:00')
     const sunday = addDays(monday, 6)

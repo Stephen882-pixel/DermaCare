@@ -1,6 +1,6 @@
 import { Link } from 'react-router'
 
-const planPath = /(\/plans\/\d+)/
+const planPath = /(\/(?:course-)?plans\/\d+)/
 
 export function ChatText({ text }: { text: string }) {
   return text.split(planPath).map((part, index) =>

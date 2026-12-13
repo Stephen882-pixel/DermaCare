@@ -71,7 +71,8 @@ export const planAbsenceTool = defineTool({
 
 export const getPlanTool = defineTool({
   name: 'get_plan',
-  description: 'See how a plan that was made earlier looks now, and whether it was carried out.',
+  description:
+    'See how a plan for someone who is away looks now, and whether it was carried out. Not for courses.',
   working: 'Opening the plan',
   input: z.object({ planId: z.int().positive() }),
   run: async ({ planId }) => describePlan(await getPlan(planId)),

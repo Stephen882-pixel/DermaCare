@@ -31,18 +31,10 @@ function wasAskedBefore(tool: Tool, input: unknown, earlierCalls: ToolCall[]) {
   })
 }
 
-async function useTool(call: ToolCall, context: Context) {
-  const { userId, callsBeforeReply, usedInThisAnswer } = context
-  const tool = findTool(call.function.name)
-  if (!tool) return { error: `There is no tool called ${call.function.name}` }
+async function useOrAskFirst(tool: Tool, rawInput: unknown, context: Context) {
+  const { userId, callsBeforeReply } = context
 
-  const rawInput = readArguments(call)
   if (tool.describeFirst) {
-    if (usedInThisAnswer.has(tool.name)) {
-      return { error: 'Only one at a time. Finish the first one with the user before the next.' }
-    }
-    usedInThisAnswer.add(tool.name)
-
     const details = await tool.describeFirst(rawInput)
     if (!wasAskedBefore(tool, tool.readInput(rawInput), callsBeforeReply)) {
       return {
@@ -53,6 +45,21 @@ async function useTool(call: ToolCall, context: Context) {
     }
   }
   return runAsAssistant(() => tool.run(rawInput, { userId }))
+}
+
+async function useTool(call: ToolCall, context: Context) {
+  const tool = findTool(call.function.name)
+  if (!tool) return { error: `There is no tool called ${call.function.name}` }
+
+  const rawInput = readArguments(call)
+  const onceFor = tool.onceFor && `${tool.name} ${tool.onceFor(rawInput)}`
+  if (onceFor && context.usedInThisAnswer.has(onceFor)) {
+    return { error: 'Only one at a time. Finish the first one with the user before the next.' }
+  }
+
+  const result = await useOrAskFirst(tool, rawInput, context)
+  if (onceFor) context.usedInThisAnswer.add(onceFor)
+  return result
 }
 
 export async function runTool(call: ToolCall, context: Context) {

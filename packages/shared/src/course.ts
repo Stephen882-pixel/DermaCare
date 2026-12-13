@@ -7,11 +7,22 @@ export type CourseSessionDto = {
   otherTimes: SlotDto[]
 }
 
-export type CoursePreviewDto = { sessions: CourseSessionDto[] }
+export type CoursePreviewDto = { gapWeeks: number; sessions: CourseSessionDto[] }
 
 export type CourseDto = {
   id: number
   patient: { id: number; name: string }
   service: { id: number; name: string }
   sessions: AppointmentDto[]
+}
+
+export type CoursePlanDto = {
+  id: number
+  patient: { id: number; name: string }
+  practitioner: { id: number; name: string }
+  service: { id: number; name: string; price: number }
+  firstSessionAt: string
+  sessions: number
+  gapWeeks: number
+  course: CourseDto | null
 }

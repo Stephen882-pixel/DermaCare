@@ -4,8 +4,8 @@ import { useSession } from '../../shared/session.ts'
 
 const suggestions = [
   'Dr. Otieno is sick tomorrow, sort out his patients',
+  'Book six laser sessions for Wanjiru Njoroge, on Saturdays at 10',
   'Can Daniel Maina go home?',
-  'Book Wanjiru Njoroge for a review',
   'Who still has to pay?',
   'How was last week?',
 ]
@@ -26,8 +26,8 @@ export function ChatWelcome({ onAsk }: { onAsk: (question: string) => void }) {
         {findGreeting(now)}, {firstName}.
       </p>
       <p>
-        I can look things up, book and cancel, check patients in, and prepare a plan when someone is
-        away.
+        I can look things up, book and cancel, check patients in, and prepare a plan for a course or
+        when someone is away.
       </p>
       <h3>Try asking</h3>
       {suggestions.map((question) => (

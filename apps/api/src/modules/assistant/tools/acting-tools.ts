@@ -32,6 +32,7 @@ export const bookAppointmentTool = defineTool({
       .optional()
       .describe('True only when the patient wants nobody but this practitioner'),
   }),
+  onceFor: ({ patientId }) => `patient ${patientId}`,
   run: async ({ date, time, ...booking }, { userId }) => {
     const startsAt = clinicInstant(date, time).toISOString()
     const data = createAppointmentDto.parse({ ...booking, startsAt })
@@ -45,6 +46,7 @@ export const cancelAppointmentTool = defineTool({
     'Cancel one booking. Use it as soon as you know which booking: the first time it only gives you the details to ask about, and cancels nothing. Not for the bookings of several patients.',
   working: 'Opening the booking',
   input: z.object({ bookingId: z.int().positive() }),
+  onceFor: () => 'anyone',
   describeFirst: async ({ bookingId }) => {
     const booking = await getAppointment(bookingId)
     if (booking.status !== 'booked')
@@ -83,6 +85,7 @@ export const registerPatientTool = defineTool({
       notes: z.string().optional(),
     })
     .pipe(createPatientDto),
+  onceFor: () => 'anyone',
   describeFirst: async (patient) => {
     const alike = [
       ...(await searchPatients(patient.name)),

@@ -10,6 +10,7 @@ export type Tool = {
   readInput: (rawInput: unknown) => unknown
   run: (input: unknown, context: ToolContext) => Promise<object>
   describeFirst?: (input: unknown) => Promise<object>
+  onceFor?: (input: unknown) => string
 }
 
 type ToolDefinition<Input extends z.ZodType> = {
@@ -19,10 +20,11 @@ type ToolDefinition<Input extends z.ZodType> = {
   input: Input
   run: (input: z.infer<Input>, context: ToolContext) => Promise<object>
   describeFirst?: (input: z.infer<Input>) => Promise<object>
+  onceFor?: (input: z.infer<Input>) => string
 }
 
 export function defineTool<Input extends z.ZodType>(definition: ToolDefinition<Input>): Tool {
-  const { input, run, describeFirst, ...rest } = definition
+  const { input, run, describeFirst, onceFor, ...rest } = definition
 
   return {
     ...rest,
@@ -34,6 +36,7 @@ export function defineTool<Input extends z.ZodType>(definition: ToolDefinition<I
     }),
     readInput: (rawInput) => input.parse(rawInput),
     run: async (rawInput, context) => run(input.parse(rawInput), context),
+    ...(onceFor && { onceFor: (rawInput) => onceFor(input.parse(rawInput)) }),
     ...(describeFirst && {
       describeFirst: async (rawInput) => describeFirst(input.parse(rawInput)),
     }),
