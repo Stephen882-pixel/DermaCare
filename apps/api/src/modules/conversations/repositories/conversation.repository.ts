@@ -23,3 +23,7 @@ export function findChatEvents(conversationId: number) {
 export function createChatEvent(data: CreationAttributes<ChatEvent>) {
   return ChatEvent.create(data)
 }
+
+export function createChatEvents(events: CreationAttributes<ChatEvent>[]) {
+  return ChatEvent.bulkCreate(events)
+}

@@ -11,3 +11,4 @@ export {
 } from './services/appointment.service.ts'
 export { completeVisit, explainOverlap } from './services/save-booking.ts'
 export { findSlots } from './services/slot.service.ts'
+export { listWaitingPatients } from './services/waiting-room.service.ts'

@@ -47,3 +47,21 @@ export async function addAnswer(conversationId: number, text: string) {
     shownText: text,
   })
 }
+
+type ToolMessage = { role: 'tool'; tool_call_id: string; content: string }
+
+export async function addToolRound(
+  conversationId: number,
+  request: object,
+  results: ToolMessage[],
+) {
+  await conversationRepository.createChatEvents([
+    { conversationId, role: 'assistant', modelMessage: request, shownText: null },
+    ...results.map((result) => ({
+      conversationId,
+      role: 'tool' as const,
+      modelMessage: result,
+      shownText: null,
+    })),
+  ])
+}
