@@ -1,6 +1,7 @@
 import { A2uiGenerator, CatalogConfig, ExpressFormatFactory, type StreamPart } from '@a2ui/agent'
 import { clinicCatalog, type AgentToRendererMessage } from '@dermacare/catalog'
 import { findIdsInCards } from './card-ids.ts'
+import { findMissingData } from './find-missing-data.ts'
 
 const generator = new A2uiGenerator(
   [new CatalogConfig(clinicCatalog)],
@@ -30,8 +31,11 @@ export function createCardReader(knownIds: string[]) {
     if (stream.isInBlock) return piece
 
     const unknownId = findIdsInCards(held).find((id) => !knownIds.includes(id))
+    const missingData = findMissingData(held)
     if (unknownId) piece.problem = `No tool returned ${unknownId} in this conversation.`
-    else piece.a2ui = held
+    else if (missingData) {
+      piece.problem = `There is no data in $${missingData}. Write a line that starts with $${missingData} = before root.`
+    } else piece.a2ui = held
     held = []
     return piece
   }

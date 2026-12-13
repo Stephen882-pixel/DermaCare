@@ -1,19 +1,26 @@
 import { Catalog } from '@a2ui/web_core'
 import { changePlan } from './change-plan.ts'
 import { coursePlan } from './course-plan.ts'
+import { patientForm } from './patient-form.ts'
 import { slotPicker } from './slot-picker.ts'
 
 export const clinicComponents = {
   ChangePlan: changePlan,
   CoursePlan: coursePlan,
   SlotPicker: slotPicker,
+  PatientForm: patientForm,
 }
 
-const instructions = `Each card loads everything from its id, so do not repeat in text what it shows.
+const instructions = `Most cards load everything from an id. Do not repeat in text what a card shows.
 
 - ChangePlan shows a plan for someone who is away: the patients, their old and new times, and the button that carries the plan out. Show it when a tool returned a planId.
 - CoursePlan shows a plan for a course: all dates, other times for a date that is taken, the price, and the button that books the course. Show it when a tool returned a coursePlanId.
-- SlotPicker shows the free times of a search, and the user chooses one with a click. Show it when find_free_slots found times that the user can choose from.`
+- SlotPicker shows the free times of a search, and the user chooses one with a click. Show it when find_free_slots found times that the user can choose from.
+- PatientForm is the form for a new patient, filled in with what you know. The user completes it and registers the patient. Show it when someone has to be registered. The data goes between surface and root, and its line starts with $/ too. When you know nothing yet, write $/patient = {}. For example:
+
+surface("patient")
+$/patient = {name: "Asha Noor", phone: "0700 000 001"}
+root = PatientForm($/patient)`
 
 export const clinicCatalog = new Catalog(
   'https://dermacare.example/catalogs/clinic/v1',

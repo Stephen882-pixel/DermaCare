@@ -34,6 +34,7 @@ test('keeps the two kinds of plans apart', () => {
 describe('refuses', () => {
   test.each([
     ['an id that is text', { component: 'ChangePlan', planId: '43' }, /planId/],
+    ['a form without a path', { component: 'PatientForm', patient: { name: 'Asha' } }, /patient/],
     ['a card without an id', { component: 'ChangePlan' }, /planId/],
     ['a component we do not have', { component: 'Image', url: 'https://x.example' }, /Image/],
     [

@@ -1,16 +1,23 @@
 import { z } from 'zod'
 import { futureTime } from '../../../shared/dtos/future-time.dto.ts'
 
+const id = z.int32().positive()
+
+const chooseTime = z.object({
+  name: z.literal('choose_time'),
+  context: z.object({ searchId: id, practitionerId: id, startsAt: futureTime }),
+})
+
+const patientRegistered = z.object({
+  name: z.literal('patient_registered'),
+  context: z.object({ patientId: id }),
+})
+
 export const sendActionDto = z.object({
   version: z.literal('1.0'),
-  action: z.object({
-    name: z.literal('choose_time'),
-    context: z.object({
-      searchId: z.int32().positive(),
-      practitionerId: z.int32().positive(),
-      startsAt: futureTime,
-    }),
-  }),
+  action: z.discriminatedUnion('name', [chooseTime, patientRegistered]),
 })
 
 export type SendActionDto = z.infer<typeof sendActionDto>
+export type ChosenTime = z.infer<typeof chooseTime>['context']
+export type RegisteredPatient = z.infer<typeof patientRegistered>['context']

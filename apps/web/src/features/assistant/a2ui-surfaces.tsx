@@ -8,8 +8,11 @@ import {
 } from '@dermacare/catalog'
 import { describeSlot } from '@dermacare/shared'
 import { createContext, useContext, useEffect, useMemo } from 'react'
+import { Card } from '../../shared/ui/card.tsx'
 import { FreeTimes } from '../appointments/free-times.tsx'
 import { CoursePlanDetails } from '../courses/course-plan-details.tsx'
+import { PatientForm } from '../patients/patient-form.tsx'
+import { readKnownPatient } from '../patients/read-known-patient.ts'
 import { PlanDetails } from '../plans/index.ts'
 
 const CanActContext = createContext(false)
@@ -42,6 +45,26 @@ const views: Record<keyof typeof clinicComponents, ReactCatalogComponent> = {
           })
         }
       />
+    )
+  }),
+  PatientForm: createComponentImplementation(clinicComponents.PatientForm, ({ props, context }) => {
+    if (!useContext(CanActContext)) return <p>This form is closed. Ask again for a new one.</p>
+
+    return (
+      <Card aria-label="New patient">
+        <PatientForm
+          known={readKnownPatient(props.patient)}
+          onSaved={({ id, name }) =>
+            context.dispatchAction({
+              event: {
+                name: 'patient_registered',
+                userMessage: `Registered ${name}`,
+                context: { patientId: id },
+              },
+            })
+          }
+        />
+      </Card>
     )
   }),
 }

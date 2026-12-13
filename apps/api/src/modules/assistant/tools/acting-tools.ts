@@ -1,4 +1,4 @@
-import { clinicInstant, formatPhone } from '@dermacare/shared'
+import { clinicInstant } from '@dermacare/shared'
 import createError from 'http-errors'
 import { z } from 'zod'
 import {
@@ -9,7 +9,6 @@ import {
   getAppointment,
 } from '../../appointments/index.ts'
 import { addBillItem } from '../../bills/index.ts'
-import { createPatientDto, registerPatient, searchPatients } from '../../patients/index.ts'
 import { describeBill, describeBooking } from './describe.ts'
 import { defineTool } from './tool.ts'
 
@@ -67,44 +66,6 @@ export const checkInTool = defineTool({
   run: async ({ bookingId }, { userId }) => ({
     checkedIn: describeBooking(await checkIn(userId, bookingId)),
   }),
-})
-
-export const registerPatientTool = defineTool({
-  name: 'register_patient',
-  description:
-    'Register a new patient. Ask for anything that is missing, never make it up. Use it as soon as you have everything: the first time it only gives you the details to ask about, and registers nothing.',
-  working: 'Checking the details',
-  input: z
-    .object({
-      name: z.string(),
-      phone: z.string(),
-      dateOfBirth: z.string().describe('YYYY-MM-DD'),
-      payer: z
-        .enum(['self', 'sha', 'private'])
-        .describe('self: no insurance, sha: SHA, private: private insurance'),
-      notes: z.string().optional(),
-    })
-    .pipe(createPatientDto),
-  onceFor: () => 'anyone',
-  describeFirst: async (patient) => {
-    const alike = [
-      ...(await searchPatients(patient.name)),
-      ...(await searchPatients(patient.phone)),
-    ]
-    return {
-      ...patient,
-      phone: formatPhone(patient.phone),
-      alreadyRegisteredAndAlike: [
-        ...new Set(
-          alike.map(({ id, name, phone }) => `${name}, ${formatPhone(phone)} (patientId ${id})`),
-        ),
-      ],
-    }
-  },
-  run: async (patient, { userId }) => {
-    const { id, name } = await registerPatient(userId, patient)
-    return { registered: name, patientId: id }
-  },
 })
 
 export const addBillItemTool = defineTool({

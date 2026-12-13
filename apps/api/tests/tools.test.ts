@@ -170,7 +170,6 @@ describe('the agent loop', () => {
       'book_appointment',
       'cancel_appointment',
       'check_in',
-      'register_patient',
       'add_bill_item',
       'plan_absence',
       'get_plan',

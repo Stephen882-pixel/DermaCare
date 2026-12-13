@@ -56,7 +56,7 @@ async function* correctCard(
   signal: AbortSignal,
 ): Events<void> {
   console.warn(`A card was wrong: ${answer.problem}`)
-  const correction = `The app could not show your card. ${answer.problem} Nothing of it is on the screen, so write the whole card again as a new one, without update=true. Start with <a2ui> and end with </a2ui>, and write no other text. If no tool returned the id for it, write nothing.`
+  const correction = `The app could not show your card. ${answer.problem} Nothing of it is on the screen, so write the whole card again as a new one, without update=true. Start with <a2ui> and end with </a2ui>. Between them comes surface(...), then the data if the card has any, then root. Write no other text. If no tool returned the id for it, write nothing.`
   const reply = readReply(
     [
       ...messages,

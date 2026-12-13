@@ -19,7 +19,7 @@ The model never writes HTML, CSS or JavaScript. It names a component from a list
 | Catalog    | The components the model may use. A contract between the two sides | `packages/catalog`     |
 | Component  | One entry of the catalog, with a name and its properties           | `ChangePlan`           |
 | Surface    | One area on the screen that the agent fills                        | One card in the chat   |
-| Data model | The values of a surface. Components can read and change them       | Not used yet           |
+| Data model | The values of a surface. Components can read and change them       | The details in a form  |
 | Action     | What a button sends back to the agent                              | A click on a free time |
 
 ## What travels
@@ -134,6 +134,46 @@ On the website we do use the `userMessage`: it is the text in the chat until the
 **Only the newest card can be clicked.** When the conversation has moved on, an old card shows one line instead of buttons. Otherwise a click on yesterday's card could book a second appointment. A2UI has no rule for this, because it does not know our chat.
 
 **Who defines the action?** In the basic catalog, the model writes the action of a `Button`, with its name and context. In `SlotPicker` our own code does. The model cannot change what a click sends, and it has less to write.
+
+## How a form gets its data
+
+A surface has two parts: the components, and the **data model**, which holds the values. A component points at a value with a path. This is **data binding**. When the user says "New patient Grace Wambui, she pays with SHA", the model writes:
+
+```
+surface("patient")
+$/patient = {name: "Grace Wambui", payer: "sha"}
+root = PatientForm($/patient)
+```
+
+It becomes this message:
+
+```json
+{
+  "version": "1.0",
+  "createSurface": {
+    "surfaceId": "patient",
+    "catalogId": "https://dermacare.example/catalogs/clinic/v1",
+    "components": [
+      { "id": "root", "component": "PatientForm", "patient": { "@path": "/patient" } }
+    ],
+    "dataModel": { "patient": { "name": "Grace Wambui", "payer": "sha" } }
+  }
+}
+```
+
+- **Why not write the values in the component?** For showing them once, that would be enough. But a form changes. With a binding, the assistant can change a value without writing the form again, and the form can write back what the user typed. We only use the first half so far: the assistant fills in the form.
+- **This card does not carry an id.** The patient does not exist yet, so there is nothing to look up. The user sees every value before it is saved.
+- **The button saves, not the model.** The form calls `POST /api/patients`, the same as on the Patients page, with the same checks. Then it sends the action `patient_registered` with the new id, so the assistant can go on, for example with a booking. The assistant had a tool to register patients itself. We took it away, because the button is a clearer yes than a sentence in a chat.
+
+Three things can go wrong, and A2UI reports none of them clearly:
+
+| What the model writes                      | What happens                                            | What we do                                                        |
+| ------------------------------------------ | ------------------------------------------------------- | ----------------------------------------------------------------- |
+| `patient = {...}`, without `$/`            | The data is dropped, and the form is empty              | `find-missing-data.ts` refuses a card that points at missing data |
+| The data before `surface(...)`             | The data goes to another surface: "Surface not found"   | An example in the instructions of the catalog                     |
+| `payer: "SHA"`, or a name that is a number | It passes. A2UI checks the path, not the data behind it | `read-known-patient.ts` leaves such a field empty                 |
+
+The part of the prompt that A2UI writes explains how to read data, but not how to write it. So the example is needed. Without it, the first form we tried was empty.
 
 ## How the website draws a card
 

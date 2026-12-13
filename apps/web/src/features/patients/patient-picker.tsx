@@ -32,7 +32,7 @@ export function PatientPicker({ value, onChange }: PatientPickerProps) {
   if (isRegistering) {
     return (
       <PatientForm
-        name={text.trim()}
+        known={{ name: text.trim() }}
         onSaved={(patient) => {
           setIsRegistering(false)
           onChange(patient)
