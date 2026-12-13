@@ -1,4 +1,11 @@
-.plan-header p {
+.plan-details {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  container-type: inline-size;
+}
+
+.plan-details header p {
   margin-top: 4px;
   color: var(--text-quiet);
 }

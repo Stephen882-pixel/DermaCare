@@ -65,7 +65,7 @@
   font-size: 13px;
 }
 
-@media (max-width: 640px) {
+@container (max-width: 560px) {
   .change-plan > li {
     grid-template-columns: minmax(0, 1fr) auto;
   }
