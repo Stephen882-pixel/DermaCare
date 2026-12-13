@@ -256,6 +256,7 @@ test('fills in a form with data, and keeps data and layout apart', async () => {
       createSurface: {
         components: [{ component: 'PatientForm', patient: { '@path': '/patient' } }],
         dataModel: { patient: { name: 'Grace Wambui', payer: 'sha' } },
+        sendDataModel: true,
       },
     },
   ])
@@ -271,6 +272,27 @@ test('asks again for a form that points at data which is not there', async () =>
 
   expect(seenRequests.at(-1)!.messages.at(-1)!.content).toContain('There is no data in $/patient.')
   expect(JSON.stringify((await getAnswer()).a2ui)).toContain('Grace Wambui')
+})
+
+test('tells the model what is in the open form, but not the chat', async () => {
+  const typed = {
+    name: 'Grace Wambui',
+    phone: '',
+    dateOfBirth: '1990-04-02',
+    payer: 'gold',
+    age: 36,
+  }
+  answerWith({ pieces: ['Fine.'] })
+  await api.post(`/api/chat/${conversationId}/messages`).send({
+    text: 'She pays with SHA',
+    a2uiRendererDataModel: { version: '1.0', surfaces: { form: { patient: typed } } },
+  })
+
+  expect(seenRequests[0].messages.at(-1)!.content).toBe(
+    'She pays with SHA\n\nThe open PatientForm has: {"name":"Grace Wambui","dateOfBirth":"1990-04-02"}',
+  )
+  const { body } = await api.get(`/api/conversations/${conversationId}/messages`)
+  expect(body[0].text).toBe('She pays with SHA')
 })
 
 test('can show a plan again later in the same conversation', async () => {

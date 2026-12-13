@@ -1,7 +1,7 @@
 import { A2uiGenerator, CatalogConfig, ExpressFormatFactory, type StreamPart } from '@a2ui/agent'
 import { clinicCatalog, type AgentToRendererMessage } from '@dermacare/catalog'
 import { findIdsInCards } from './card-ids.ts'
-import { findMissingData } from './find-missing-data.ts'
+import { findMissingData, findPaths } from './find-missing-data.ts'
 
 const generator = new A2uiGenerator(
   [new CatalogConfig(clinicCatalog)],
@@ -11,6 +11,12 @@ const generator = new A2uiGenerator(
 const processor = generator.createProcessor({ '1.0': { supportedCatalogIds: [clinicCatalog.id] } })
 
 export const cardInstructions = processor.promptSnippet
+
+// With sendDataModel, the website sends what is in a form along with the next question.
+function shareData(message: AgentToRendererMessage): AgentToRendererMessage {
+  if (!('createSurface' in message) || findPaths(message).length === 0) return message
+  return { ...message, createSurface: { ...message.createSurface, sendDataModel: true } }
+}
 
 type Piece = { text: string; a2ui: AgentToRendererMessage[]; problem?: string }
 
@@ -35,7 +41,7 @@ export function createCardReader(knownIds: string[]) {
     if (unknownId) piece.problem = `No tool returned ${unknownId} in this conversation.`
     else if (missingData) {
       piece.problem = `There is no data in $${missingData}. Write a line that starts with $${missingData} = before root.`
-    } else piece.a2ui = held
+    } else piece.a2ui = held.map(shareData)
     held = []
     return piece
   }
