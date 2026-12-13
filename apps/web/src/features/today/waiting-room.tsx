@@ -9,13 +9,15 @@ import './waiting-room.css'
 
 const longWaitMinutes = 25
 
-export function WaitingRoom({ waiting }: { waiting: WaitingPatient[] }) {
+type WaitingRoomProps = { waiting: WaitingPatient[]; heading?: 'h2' | 'h3' }
+
+export function WaitingRoom({ waiting, heading: Heading = 'h2' }: WaitingRoomProps) {
   const bookingAction = useBookingAction()
 
   return (
-    <Card className="waiting-room" aria-labelledby="waiting-room-title">
+    <Card className="waiting-room" aria-label="Waiting room">
       <header>
-        <h2 id="waiting-room-title">Waiting room</h2>
+        <Heading>Waiting room</Heading>
         {waiting.length > 0 && <p>Longest wait first</p>}
       </header>
       <ErrorMessage error={bookingAction.error} />
