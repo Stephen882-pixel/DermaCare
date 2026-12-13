@@ -4,8 +4,10 @@ import request from 'supertest'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest'
 import { app } from '../src/app.ts'
 import { sequelize } from '../src/database/sequelize.ts'
+import { CoursePlan } from '../src/modules/courses/models/course-plan.model.ts'
+import { Patient } from '../src/modules/patients/index.ts'
 import { Plan } from '../src/modules/plans/models/plan.model.ts'
-import { next } from './clinic-dates.ts'
+import { at, next } from './clinic-dates.ts'
 import { emptyTables } from './empty-tables.ts'
 import { answerWith, fakeDeepSeek, seenRequests } from './fake-deepseek.ts'
 import { logIn } from './log-in.ts'
@@ -71,8 +73,10 @@ test('teaches the model our components', async () => {
 
   const [{ content }] = seenRequests[0].messages
   expect(content).toContain('ChangePlan(planId')
+  expect(content).toContain('CoursePlan(coursePlanId')
   expect(content).toContain('A number without quotes')
   expect(content).not.toContain('• Image(')
+  expect(content).not.toContain('deleteSurface')
 })
 
 test('turns a card that arrives in pieces into A2UI, and saves it', async () => {
@@ -190,6 +194,31 @@ test('never shows a plan that no tool returned, even when it exists', async () =
   expect(report).toHaveBeenCalledWith(
     `A card was wrong: No tool returned /plans/${planId} in this conversation.`,
   )
+})
+
+test('does not take the number of a course plan for another plan', async () => {
+  const planId = await createPlan()
+  const { id: patientId } = await Patient.create({
+    name: 'Wanjiru Njoroge',
+    phone: '+254700000001',
+    dateOfBirth: '1994-03-18',
+    payer: 'self',
+  })
+  const course = { patientId, practitionerId: 4, serviceId: 7, sessions: 2, gapWeeks: 4 }
+  const firstSessionAt = new Date(at(next(6), '10:00'))
+  await CoursePlan.create({ ...course, id: planId, firstSessionAt })
+  const call = { name: 'get_course_plan', input: { coursePlanId: planId } }
+
+  answerWith({ calls: [call] }, { pieces: [`<a2ui>\nroot = ChangePlan(${planId})\n</a2ui>`] })
+  await ask()
+  expect(await getAnswer()).toMatchObject({ text: `/course-plans/${planId}`, a2ui: [] })
+
+  answerWith({ calls: [call] }, { pieces: [`<a2ui>\nroot = CoursePlan(${planId})\n</a2ui>`] })
+  await ask()
+  const [card] = (await getAnswer()).a2ui
+  expect(card).toMatchObject({
+    createSurface: { components: [{ component: 'CoursePlan', coursePlanId: planId }] },
+  })
 })
 
 test('can show a plan again later in the same conversation', async () => {
