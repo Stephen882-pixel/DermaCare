@@ -1,8 +1,11 @@
 import { Outlet } from 'react-router'
+import { useLiveChanges } from '../use-live-changes.ts'
 import { MainMenu } from './main-menu.tsx'
 import './page-layout.css'
 
 export function PageLayout() {
+  useLiveChanges()
+
   return (
     <div className="layout">
       <a className="skip-link" href="#content">

@@ -1,3 +1,4 @@
+import type { LiveChangeDto } from '@dermacare/shared'
 import type { RequestHandler } from 'express'
 import { onChange } from '../services/live-changes.ts'
 
@@ -8,7 +9,10 @@ export const streamChanges: RequestHandler = (_req, res) => {
   res.write(': connected\n\n')
 
   const keepAlive = setInterval(() => res.write(': still here\n\n'), keepAliveMs)
-  const stopListening = onChange((area) => res.write(`data: ${JSON.stringify({ area })}\n\n`))
+  const stopListening = onChange((area) => {
+    const change: LiveChangeDto = { area }
+    res.write(`data: ${JSON.stringify(change)}\n\n`)
+  })
 
   res.on('close', () => {
     clearInterval(keepAlive)
