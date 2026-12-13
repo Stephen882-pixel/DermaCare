@@ -51,6 +51,12 @@ npm run db:create-seeder -- patients.ts
 
 `POST /api/auth/login` returns a token that is valid for 12 hours. Everything else under `/api` needs it in an `Authorization: Bearer <token>` header.
 
+## The assistant
+
+The assistant uses [DeepSeek](https://platform.deepseek.com). Put your own key in `.env` as `DEEPSEEK_API_KEY`. Without it, everything else still works.
+
+What you type to the assistant is sent to DeepSeek, so never use this app with real patients. The tests use a pretend DeepSeek and cost nothing.
+
 ## Insurance and payments
 
 These rules are invented for the demo. They are not what SHA or any private insurer really pays.
