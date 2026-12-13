@@ -11,5 +11,6 @@ export type ChatMessageDto = {
   role: 'user' | 'assistant'
   text: string
   a2ui: AgentToRendererMessage[]
+  isOpen: boolean
   createdAt: string
 }

@@ -32,6 +32,7 @@ export const bookAppointmentTool = defineTool({
       .describe('True only when the patient wants nobody but this practitioner'),
   }),
   onceFor: ({ patientId }) => `patient ${patientId}`,
+  closesCards: true,
   run: async ({ date, time, ...booking }, { userId }) => {
     const startsAt = clinicInstant(date, time).toISOString()
     const data = createAppointmentDto.parse({ ...booking, startsAt })

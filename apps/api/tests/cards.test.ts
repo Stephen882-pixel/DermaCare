@@ -49,6 +49,14 @@ async function createPlan() {
   return body.id as number
 }
 
+const createWanjiru = () =>
+  Patient.create({
+    name: 'Wanjiru Njoroge',
+    phone: '+254700000001',
+    dateOfBirth: '1994-03-18',
+    payer: 'self',
+  })
+
 beforeAll(async () => {
   await new Promise<void>((resolve) => fakeDeepSeek.listen(5998, resolve))
   api.auth(await logIn(), { type: 'bearer' })
@@ -199,12 +207,7 @@ test('never shows a plan that no tool returned, even when it exists', async () =
 
 test('does not take the number of a course plan for another plan', async () => {
   const planId = await createPlan()
-  const { id: patientId } = await Patient.create({
-    name: 'Wanjiru Njoroge',
-    phone: '+254700000001',
-    dateOfBirth: '1994-03-18',
-    payer: 'self',
-  })
+  const { id: patientId } = await createWanjiru()
   const course = { patientId, practitionerId: 4, serviceId: 7, sessions: 2, gapWeeks: 4 }
   const firstSessionAt = new Date(at(next(6), '10:00'))
   await CoursePlan.create({ ...course, id: planId, firstSessionAt })
@@ -288,4 +291,54 @@ test('says so when the answer was only a wrong card', async () => {
 
   expect(response.status).toBe(503)
   expect(response.body.error).toContain('did not find an answer')
+})
+
+describe('a card stays open', () => {
+  const form = {
+    pieces: ['<a2ui>\nsurface("f")\n$/patient = {}\nroot = PatientForm($/patient)\n</a2ui>'],
+  }
+
+  async function listOpen() {
+    const messages: ChatMessageDto[] = (
+      await api.get(`/api/conversations/${conversationId}/messages`)
+    ).body
+    return messages.flatMap(({ isOpen }, index) => (isOpen ? index : []))
+  }
+
+  test('after another question, until there is a newer card', async () => {
+    answerWith(form, { pieces: ['KES 3,500.'] })
+    await ask()
+    await ask()
+    expect(await listOpen()).toEqual([1])
+
+    answerWith(form)
+    await ask()
+    expect(await listOpen()).toEqual([5])
+  })
+
+  test('until the user used it', async () => {
+    answerWith(form, { pieces: ['Done.'] })
+    await ask()
+    const { id: patientId } = await createWanjiru()
+    const action = { name: 'patient_registered', context: { patientId } }
+    await api.post(`/api/chat/${conversationId}/actions`).send({ version: '1.0', action })
+
+    expect(await listOpen()).toEqual([])
+  })
+
+  test('until the assistant booked, but not when the booking failed', async () => {
+    const { id: patientId } = await createWanjiru()
+    const book = (time: string) => {
+      const input = { patientId, serviceId: 2, practitionerId: 1, date: monday, time }
+      return { calls: [{ name: 'book_appointment', input }] }
+    }
+    answerWith(form, book('23:00'), { pieces: ['That is not possible.'] })
+    await ask()
+    await ask()
+    expect(await listOpen()).toEqual([1])
+
+    answerWith(book('10:00'), { pieces: ['Booked.'] })
+    await ask()
+    expect(await listOpen()).toEqual([])
+  })
 })

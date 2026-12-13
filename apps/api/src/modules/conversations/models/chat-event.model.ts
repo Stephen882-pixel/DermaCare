@@ -18,6 +18,7 @@ export class ChatEvent extends Model<
   declare modelMessage: object
   declare shownText: string | null
   declare a2ui: CreationOptional<AgentToRendererMessage[]>
+  declare closesCards: CreationOptional<boolean>
   declare createdAt: CreationOptional<Date>
 }
 
@@ -29,6 +30,7 @@ ChatEvent.init(
     modelMessage: { type: DataTypes.JSONB, allowNull: false },
     shownText: { type: DataTypes.TEXT },
     a2ui: { type: DataTypes.JSONB, allowNull: false, defaultValue: [] },
+    closesCards: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
     createdAt: { type: DataTypes.DATE },
   },
   { sequelize, tableName: 'chat_events', updatedAt: false },
