@@ -175,43 +175,6 @@ describe('cancelling', () => {
   })
 })
 
-describe('registering a patient', () => {
-  const zawadi = {
-    name: 'Zawadi Kendi',
-    phone: '0700 000 099',
-    dateOfBirth: '1990-04-02',
-    payer: 'sha',
-  }
-
-  test('waits for a yes, also when the model writes the phone number differently', async () => {
-    const first = await say('Register Zawadi', 'register_patient', zawadi)
-    expect(first).toMatchObject({
-      notDoneYet: expect.any(String),
-      details: { phone: '+254 700 000 099', alreadyRegisteredAndAlike: [] },
-    })
-    expect(await Patient.count()).toBe(1)
-
-    const second = await say('Yes', 'register_patient', { ...zawadi, phone: '+254700000099' })
-    expect(second).toEqual({ registered: 'Zawadi Kendi', patientId: expect.any(Number) })
-    expect(await Patient.count()).toBe(2)
-  })
-
-  test('points out someone with the same phone number', async () => {
-    const input = { ...zawadi, phone: '0700 000 001' }
-    const { details } = await say('Register Zawadi', 'register_patient', input)
-
-    expect(details.alreadyRegisteredAndAlike).toEqual([
-      `Wanjiru Njoroge, +254 700 000 001 (patientId ${wanjiru.id})`,
-    ])
-  })
-
-  test('explains wrong details before asking', async () => {
-    const result = await say('Register', 'register_patient', { ...zawadi, phone: '12' })
-
-    expect(result.error).toContain('Use a number like 0700 000 001')
-  })
-})
-
 test('checking in works only on the day itself', async () => {
   const today = await Appointment.create({
     patientId: wanjiru.id,

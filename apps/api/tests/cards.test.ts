@@ -243,6 +243,33 @@ test('shows free times only for a search that a tool made', async () => {
   expect(await getAnswer()).toMatchObject({ text: 'Look.', a2ui: [] })
 })
 
+test('fills in a form with data, and keeps data and layout apart', async () => {
+  const known = '$/patient = {name: "Grace Wambui", payer: "sha"}'
+  answerWith({ pieces: [`<a2ui>\n${known}\nroot = PatientForm($/patient)\n</a2ui>`] })
+  await ask()
+
+  expect((await getAnswer()).a2ui).toMatchObject([
+    {
+      createSurface: {
+        components: [{ component: 'PatientForm', patient: { '@path': '/patient' } }],
+        dataModel: { patient: { name: 'Grace Wambui', payer: 'sha' } },
+      },
+    },
+  ])
+})
+
+test('asks again for a form that points at data which is not there', async () => {
+  const fill = (line: string) => `<a2ui>\nroot = PatientForm($/patient)\n${line}\n</a2ui>`
+  answerWith(
+    { pieces: [fill('patient = {name: "Grace Wambui"}')] },
+    { pieces: [fill('$/patient = {name: "Grace Wambui"}')] },
+  )
+  await ask()
+
+  expect(seenRequests.at(-1)!.messages.at(-1)!.content).toContain('There is no data in $/patient.')
+  expect(JSON.stringify((await getAnswer()).a2ui)).toContain('Grace Wambui')
+})
+
 test('can show a plan again later in the same conversation', async () => {
   const planId = await createPlan()
   answerWith({ calls: [{ name: 'get_plan', input: { planId } }] }, { pieces: ['Here it is.'] })

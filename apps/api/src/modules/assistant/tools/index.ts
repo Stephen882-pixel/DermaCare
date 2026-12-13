@@ -3,7 +3,6 @@ import {
   bookAppointmentTool,
   cancelAppointmentTool,
   checkInTool,
-  registerPatientTool,
 } from './acting-tools.ts'
 import { findUnbilled, getBillDetails, listUnpaidBills } from './bill-tools.ts'
 import { getWaitingRoom, listBookings } from './booking-tools.ts'
@@ -27,7 +26,6 @@ export const tools = [
   bookAppointmentTool,
   cancelAppointmentTool,
   checkInTool,
-  registerPatientTool,
   addBillItemTool,
   planAbsenceTool,
   getPlanTool,
