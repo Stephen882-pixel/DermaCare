@@ -4,7 +4,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
 import { api, ApiError, request } from '../../shared/api.ts'
 import { readEvents } from '../../shared/read-events.ts'
-import type { CardState } from './a2ui-surfaces.tsx'
+import type { CardState, OpenCard } from './a2ui-surfaces.tsx'
 import { messagesKey, useChatMessages, useConversations } from './queries.ts'
 
 type Exchange = {
@@ -36,6 +36,7 @@ export function useChat() {
   const [exchange, setExchange] = useState<Exchange | null>(null)
   const [error, setError] = useState<Error | null>(null)
   const connection = useRef<AbortController>(null)
+  const openCardRef = useRef<OpenCard>(null)
 
   const latestId = conversations.data?.[0]?.id ?? null
   const conversationId = chosenId === undefined ? latestId : chosenId
@@ -89,7 +90,10 @@ export function useChat() {
     setExchange(null)
   }
 
-  const send = (text: string) => exchangeWith(text, 'messages', { text })
+  const send = (text: string) => {
+    const a2uiRendererDataModel = openCardRef.current?.getRendererDataModel('1.0')
+    return exchangeWith(text, 'messages', { text, a2uiRendererDataModel })
+  }
   const act = (action: ActionPayload) =>
     exchangeWith(action.userMessage ?? '', 'actions', { version: '1.0', action })
 
@@ -104,6 +108,7 @@ export function useChat() {
     isLoading: conversations.isPending || (conversationId !== null && messages.isPending),
     exchange,
     error: error ?? conversations.error ?? messages.error,
+    openCardRef,
     send,
     act,
     stop: () => connection.current?.abort(),

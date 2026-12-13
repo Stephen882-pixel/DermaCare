@@ -4,15 +4,15 @@ import { ChatText } from './chat-text.tsx'
 import type { SurfacesProps } from './a2ui-surfaces.tsx'
 
 type ChatMessageProps = Pick<ChatMessageDto, 'role' | 'text' | 'a2ui'> &
-  Pick<SurfacesProps, 'state' | 'onAction'>
+  Pick<SurfacesProps, 'state' | 'onAction' | 'openCardRef'>
 
-export function ChatMessage({ role, text, a2ui, state, onAction }: ChatMessageProps) {
+export function ChatMessage({ role, text, a2ui, ...card }: ChatMessageProps) {
   return (
     <>
       {text && (
         <p className={`chat-${role}`}>{role === 'assistant' ? <ChatText text={text} /> : text}</p>
       )}
-      <ChatCards messages={a2ui} state={state} onAction={onAction} />
+      <ChatCards messages={a2ui} {...card} />
     </>
   )
 }

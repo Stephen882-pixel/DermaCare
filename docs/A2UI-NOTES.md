@@ -174,7 +174,7 @@ It becomes this message:
 }
 ```
 
-- **Why not write the values in the component?** For showing them once, that would be enough. But a form changes. With a binding, the assistant can change a value without writing the form again, and the form can write back what the user typed. We only use the first half so far: the assistant fills in the form.
+- **Why not write the values in the component?** For showing them once, that would be enough. But a form changes. With a binding, the assistant can change a value without writing the form again, and the form can write back what the user typed. The next section is about that second half.
 - **This card does not carry an id.** The patient does not exist yet, so there is nothing to look up. The user sees every value before it is saved.
 - **The button saves, not the model.** The form calls `POST /api/patients`, the same as on the Patients page, with the same checks. Then it sends the action `patient_registered` with the new id, so the assistant can go on, for example with a booking. The assistant had a tool to register patients itself. We took it away, because the button is a clearer yes than a sentence in a chat.
 
@@ -187,6 +187,36 @@ Three things can go wrong, and A2UI reports none of them clearly:
 | `payer: "SHA"`, or a name that is a number | It passes. A2UI checks the path, not the data behind it | `read-known-patient.ts` leaves such a field empty                 |
 
 The part of the prompt that A2UI writes explains how to read data, but not how to write it. So the example is needed. Without it, the first form we tried was empty.
+
+## How the assistant sees what was typed
+
+The user types a date of birth in the form, and then writes "they pay with SHA" in the chat. The assistant answers with a new form. Without the date, the user has to type it again. So the assistant has to know what is in the form. This takes three steps:
+
+1. **Write back.** A binding works in both directions. For the property `patient`, A2UI makes a function `setPatient`. The form calls it on every change, and the data model in the browser has the new values. Nothing is sent yet.
+2. **Send along.** When a surface has `sendDataModel: true`, its data goes with the next message to the agent. `getRendererDataModel` collects it:
+
+```json
+{
+  "text": "They pay with SHA",
+  "a2uiRendererDataModel": {
+    "version": "1.0",
+    "surfaces": {
+      "patient": { "patient": { "name": "Otis Barasa", "dateOfBirth": "1990-04-02" } }
+    }
+  }
+}
+```
+
+3. **Tell the model.** The API checks the data with Zod 4 and adds one line to the message: `The open PatientForm has: {...}`. The chat only shows what the user wrote.
+
+Choices we made here:
+
+- **Our code sets `sendDataModel`, not the model.** The model could write it in `surface(...)`, but it must never be forgotten. `cards.ts` sets it for every card with a binding.
+- **Only the open card sends its data.** A2UI says that every message carries the data. We do not send it with an action, because the action says everything already, and not for a closed card.
+- **A value that makes no sense yet is left out.** A form is often half filled in. A strict check, as for saving a patient, would refuse the question.
+- **A new form, not a changed one.** A2UI can also change the form that is on the screen, with `updateDataModel`. For that, all answers would have to share one processor, see below.
+
+**Think about privacy before you copy this.** What someone types in a form now goes to the company that runs the model, with the next question, also when they never pressed the button. Here all patients are invented. With real ones, decide first which fields the model needs, and leave out the others in `send-message.dto.ts`.
 
 ## How the website draws a card
 

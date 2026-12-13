@@ -7,7 +7,14 @@ import {
   type AgentToRendererMessage,
 } from '@dermacare/catalog'
 import { describeSlot } from '@dermacare/shared'
-import { createContext, useContext, useEffect, useMemo, type ReactNode } from 'react'
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  type ReactNode,
+  type RefObject,
+} from 'react'
 import { Card } from '../../shared/ui/card.tsx'
 import { FreeTimes } from '../appointments/free-times.tsx'
 import { CoursePlanDetails } from '../courses/course-plan-details.tsx'
@@ -61,6 +68,7 @@ const views: Record<keyof typeof clinicComponents, ReactCatalogComponent> = {
       <Card aria-label="New patient">
         <PatientForm
           known={readKnownPatient(props.patient)}
+          onChange={props.setPatient}
           onSaved={({ id, name }) =>
             context.dispatchAction({
               event: {
@@ -78,29 +86,41 @@ const views: Record<keyof typeof clinicComponents, ReactCatalogComponent> = {
 
 const catalog = new Catalog(clinicCatalog.id, '1.0', Object.values(views))
 
-function createSurfaces(messages: AgentToRendererMessage[]) {
+function createProcessor(messages: AgentToRendererMessage[]) {
   const processor = new MessageProcessor([catalog], undefined, {
     validationConfig: STRICT_VALIDATION,
     reportErrorsOnly: true,
     errorHandler: ({ error }) => console.error(error.message),
   })
   processor.processMessages(messages)
-  return [...processor.getSurfaces().values()]
+  return processor
 }
+
+export type OpenCard = Pick<MessageProcessor<ReactCatalogComponent>, 'getRendererDataModel'>
 
 export type SurfacesProps = {
   messages: AgentToRendererMessage[]
   state: CardState
   onAction: (action: ActionPayload) => void
+  openCardRef: RefObject<OpenCard | null>
 }
 
-export default function A2uiSurfaces({ messages, state, onAction }: SurfacesProps) {
-  const surfaces = useMemo(() => createSurfaces(messages), [messages])
+export default function A2uiSurfaces({ messages, state, onAction, openCardRef }: SurfacesProps) {
+  const processor = useMemo(() => createProcessor(messages), [messages])
+  const surfaces = useMemo(() => [...processor.getSurfaces().values()], [processor])
 
   useEffect(() => {
     const subscriptions = surfaces.map((surface) => surface.onAction.subscribe(onAction))
     return () => subscriptions.forEach((subscription) => subscription.unsubscribe())
   }, [surfaces, onAction])
+
+  useEffect(() => {
+    if (state !== 'open') return
+    openCardRef.current = processor
+    return () => {
+      openCardRef.current = null
+    }
+  }, [processor, state, openCardRef])
 
   return (
     <CardStateContext value={state}>

@@ -8,6 +8,7 @@ import { sendActionDto } from '../dtos/send-action.dto.ts'
 import { sendMessageDto } from '../dtos/send-message.dto.ts'
 import { answerMessage } from '../services/chat.service.ts'
 import { describeAction } from '../services/describe-action.ts'
+import { describeMessage } from '../services/describe-message.ts'
 
 async function streamAnswer(res: Response, conversationId: number, question: Question) {
   const connection = new AbortController()
@@ -31,8 +32,8 @@ async function streamAnswer(res: Response, conversationId: number, question: Que
 
 export const sendMessage: RequestHandler = async (req, res) => {
   const { id } = idParamDto.parse(req.params)
-  const { text } = sendMessageDto.parse(req.body)
-  await streamAnswer(res, id, { shown: text, written: text })
+  const message = sendMessageDto.parse(req.body)
+  await streamAnswer(res, id, describeMessage(message))
 }
 
 export const sendAction: RequestHandler = async (req, res) => {
