@@ -1,10 +1,10 @@
-.unpaid-bills {
+.line-list {
   margin: 10px 0 0;
   padding: 0;
   list-style: none;
 }
 
-.unpaid-bills li {
+.line-list li {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
@@ -12,24 +12,29 @@
   padding: 10px 0;
 }
 
-.unpaid-bills li + li {
+.line-list li + li {
   border-top: 1px solid var(--line-soft);
 }
 
-.unpaid-bills li div {
+.line-list li div {
   display: flex;
   flex-direction: column;
 }
 
-.unpaid-bills li div:last-child {
+.line-list li div:first-child {
+  flex: 1;
+  min-width: 40%;
+}
+
+.line-list li div:last-child {
   text-align: right;
 }
 
-.unpaid-bills :is(a, strong) {
+.line-list :is(a, strong) {
   font-weight: 600;
 }
 
-.unpaid-bills span {
+.line-list span {
   color: var(--text-quiet);
   font-size: 13px;
 }

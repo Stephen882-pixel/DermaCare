@@ -1,13 +1,15 @@
 import { formatDateWithYear, formatMoney, type BillDto } from '@dermacare/shared'
 import { Link } from 'react-router'
 import { Card } from '../../shared/ui/card.tsx'
-import './unpaid-bills.css'
+import '../../shared/ui/line-list.css'
 
-export function UnpaidBills({ bills }: { bills: BillDto[] }) {
+type UnpaidBillsProps = { bills: BillDto[]; heading?: 'h2' | 'h4' }
+
+export function UnpaidBills({ bills, heading: Heading = 'h2' }: UnpaidBillsProps) {
   return (
     <Card aria-label="Unpaid bills">
-      <h2>Unpaid bills</h2>
-      <ul className="unpaid-bills">
+      <Heading>Unpaid bills</Heading>
+      <ul className="line-list">
         {bills.map(({ id, createdAt, items, left, patientPays }) => (
           <li key={id}>
             <div>

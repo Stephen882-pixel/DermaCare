@@ -1,9 +1,4 @@
-import {
-  clinicDay,
-  formatClinicTime,
-  type AppointmentDto,
-  type AppointmentStatus,
-} from '@dermacare/shared'
+import { clinicDay, formatClinicTime, type AppointmentDto } from '@dermacare/shared'
 import { useState } from 'react'
 import { useParams } from 'react-router'
 import { useNow } from '../../shared/use-now.ts'
@@ -23,9 +18,8 @@ import { FamilyDialog } from './family-dialog.tsx'
 import { PatientDetails } from './patient-details.tsx'
 import { PatientForm } from './patient-form.tsx'
 import { usePatient } from './queries.ts'
+import { splitBookings } from './split-bookings.ts'
 import './patient-page.css'
-
-const closedStatuses: AppointmentStatus[] = ['to_pay', 'done', 'missed', 'cancelled']
 
 function groupCourses(appointments: AppointmentDto[]) {
   const sessions = appointments.filter(
@@ -50,10 +44,7 @@ export function PatientPage() {
   if (patient.error) return <ErrorMessage error={patient.error} />
   if (!patient.data) return <p>Loading the patient…</p>
 
-  const isUpcoming = ({ endsAt, status }: AppointmentDto) =>
-    new Date(endsAt) > now && !closedStatuses.includes(status)
-  const upcoming = appointments.data?.filter(isUpcoming) ?? []
-  const visits = appointments.data?.filter((visit) => !isUpcoming(visit)).toReversed() ?? []
+  const { upcoming, visits } = splitBookings(appointments.data ?? [], now)
   const [next] = upcoming
 
   return (

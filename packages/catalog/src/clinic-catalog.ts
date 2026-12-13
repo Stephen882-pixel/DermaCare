@@ -2,6 +2,7 @@ import { Catalog } from '@a2ui/web_core'
 import { billCard } from './bill-card.ts'
 import { changePlan } from './change-plan.ts'
 import { coursePlan } from './course-plan.ts'
+import { patientCard } from './patient-card.ts'
 import { patientForm } from './patient-form.ts'
 import { slotPicker } from './slot-picker.ts'
 
@@ -11,6 +12,7 @@ export const clinicComponents = {
   SlotPicker: slotPicker,
   PatientForm: patientForm,
   BillCard: billCard,
+  PatientCard: patientCard,
 }
 
 // These cards continue the conversation, so only the newest one is open.
@@ -22,6 +24,7 @@ const instructions = `Most cards load everything from an id. Do not repeat in te
 - CoursePlan shows a plan for a course: all dates, other times for a date that is taken, the price, and the button that books the course. Show it when a tool returned a coursePlanId.
 - SlotPicker shows the free times of a search, and the user chooses one with a click. Show it when find_free_slots found times that the user can choose from.
 - BillCard shows one bill: the items, what insurance pays, the payments, what is left, and a link to the page for taking a payment. Show it when the answer is about one bill.
+- PatientCard shows one patient who is registered: age, phone, insurance, unpaid bills, upcoming bookings and latest visits. Show it when the question is about the patient as a whole, or about several of these things.
 - PatientForm is the form for a new patient, filled in with what you know. The user completes it and registers the patient. Show it when someone has to be registered. The data goes between surface and root, and its line starts with $/ too. When you know nothing yet, write $/patient = {}. For example:
 
 surface("patient")
