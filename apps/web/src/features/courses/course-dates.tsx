@@ -18,13 +18,14 @@ const otherTimesShown = 6
 type CourseDatesProps = {
   plan: CoursePlan
   price: number
-  onBooked: () => void
-  onBack: () => void
+  planId?: number
+  onBooked?: () => void
+  onBack?: () => void
 }
 
-export function CourseDates({ plan, price, onBooked, onBack }: CourseDatesProps) {
+export function CourseDates({ plan, price, planId, onBooked, onBack }: CourseDatesProps) {
   const preview = useCoursePreview(plan)
-  const book = useBookCourse()
+  const book = useBookCourse(planId)
   const [chosen, setChosen] = useState<Record<string, string>>({})
 
   if (preview.error) return <ErrorMessage error={preview.error} />
@@ -74,7 +75,7 @@ export function CourseDates({ plan, price, onBooked, onBack }: CourseDatesProps)
         <Button variant="main" disabled={!isComplete || book.isPending} onClick={submit}>
           Book {sessions.length} sessions
         </Button>
-        <Button onClick={onBack}>Back</Button>
+        {onBack && <Button onClick={onBack}>Back</Button>}
       </div>
     </>
   )
@@ -100,7 +101,7 @@ function CourseDate({ session, time, onChoose }: CourseDateProps) {
         <span>{time ? formatTime(new Date(time)) : 'Choose a time'}</span>
       </div>
       {!session.isFree && otherTimes.length === 0 && (
-        <p>Nothing is free on this day. Go back and choose another first session.</p>
+        <p>Nothing is free on this day. Choose another first session.</p>
       )}
       {otherTimes.length > 0 && (
         <div className="course-other-times" role="group" aria-label={`Other times on ${label}`}>
