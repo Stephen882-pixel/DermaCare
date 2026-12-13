@@ -269,6 +269,7 @@ describe('the look-up tools', () => {
     const search = { serviceId: 2, from: monday, to: monday, after: '15:30', before: '16:15' }
 
     expect(await run('find_free_slots', search)).toEqual({
+      searchId: expect.any(Number),
       free: [
         {
           dayAndPerson: `Mon ${monday} with Dr. Njeri Kamau`,
