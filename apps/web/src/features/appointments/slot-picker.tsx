@@ -3,7 +3,6 @@ import {
   clinicDay,
   clinicToday,
   formatShortDate,
-  formatTime,
   formatWeekday,
   type SlotDto,
 } from '@dermacare/shared'
@@ -12,9 +11,9 @@ import { Button } from '../../shared/ui/button.tsx'
 import { ErrorMessage } from '../../shared/ui/error-message.tsx'
 import { Pill } from '../../shared/ui/pill.tsx'
 import { SelectField } from '../../shared/ui/select-field.tsx'
-import { PractitionerTag } from '../practitioners/practitioner-tag.tsx'
 import { usePractitioners } from '../practitioners/queries.ts'
 import { useSlots } from './queries.ts'
+import { SlotTimes } from './slot-times.tsx'
 import './slot-picker.css'
 
 const daysShown = 7
@@ -26,8 +25,6 @@ const partsOfDay = {
 type PartOfDay = keyof typeof partsOfDay
 
 const dateOf = (slot: SlotDto) => clinicDay(new Date(slot.startsAt)).date
-const isSameSlot = (a: SlotDto | null, b: SlotDto) =>
-  a?.startsAt === b.startsAt && a.practitioner.id === b.practitioner.id
 
 type SlotPickerProps = {
   slotsPath?: string
@@ -71,13 +68,6 @@ export function SlotPicker(props: SlotPickerProps) {
   const offering = practitioners.data?.filter(({ services }) =>
     services.some(({ id }) => id === serviceId),
   )
-  const groups = offering
-    ?.map(({ id, name }) => ({
-      id,
-      name,
-      times: slots.data?.filter((slot) => slot.practitioner.id === id && dateOf(slot) === date),
-    }))
-    .filter(({ times }) => times?.length)
 
   function change(update: () => void) {
     update()
@@ -145,24 +135,11 @@ export function SlotPicker(props: SlotPickerProps) {
       {slots.isPending && <p>Looking for free times…</p>}
       {slots.data?.length === 0 && <p>No free times in these {daysShown} days.</p>}
 
-      <div className="slot-picker-times">
-        {groups?.map(({ id, name, times }) => (
-          <div key={id} role="group" aria-label={name}>
-            <PractitionerTag id={id} name={name} />
-            <div className="slot-picker-pills">
-              {times?.map((slot) => (
-                <Pill
-                  key={slot.startsAt}
-                  isPressed={isSameSlot(value, slot)}
-                  onClick={() => onChange(slot)}
-                >
-                  {formatTime(new Date(slot.startsAt))}
-                </Pill>
-              ))}
-            </div>
-          </div>
-        ))}
-      </div>
+      <SlotTimes
+        slots={slots.data?.filter((slot) => dateOf(slot) === date) ?? []}
+        value={value}
+        onChoose={onChange}
+      />
     </div>
   )
 }

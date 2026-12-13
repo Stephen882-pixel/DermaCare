@@ -1,5 +1,5 @@
-import type { AgentToRendererMessage } from '@dermacare/catalog'
 import { Component, lazy, Suspense, type ReactNode } from 'react'
+import type { SurfacesProps } from './a2ui-surfaces.tsx'
 
 const A2uiSurfaces = lazy(() => import('./a2ui-surfaces.tsx'))
 
@@ -16,13 +16,13 @@ class CardErrorBoundary extends Component<{ children: ReactNode }, { hasError: b
   }
 }
 
-export function ChatCards({ messages }: { messages: AgentToRendererMessage[] }) {
-  if (messages.length === 0) return null
+export function ChatCards(props: SurfacesProps) {
+  if (props.messages.length === 0) return null
 
   return (
     <CardErrorBoundary>
       <Suspense fallback={<p className="chat-working">Loading the card…</p>}>
-        <A2uiSurfaces messages={messages} />
+        <A2uiSurfaces {...props} />
       </Suspense>
     </CardErrorBoundary>
   )

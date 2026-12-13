@@ -1,0 +1,15 @@
+.free-times {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.free-times-days {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.free-times-days .pill {
+  padding: 0 12px;
+}

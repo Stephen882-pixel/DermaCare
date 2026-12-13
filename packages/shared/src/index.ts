@@ -16,7 +16,7 @@ export type {
   WorkingHoursDto,
 } from './practitioner.ts'
 export { findShift } from './shift.ts'
-export type { SlotDto } from './slot.ts'
+export * from './slot.ts'
 export type { NumbersDto, OverviewDto } from './overview.ts'
 export * from './patient.ts'
 export { formatPhone } from './phone.ts'

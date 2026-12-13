@@ -3,10 +3,10 @@ import type { ChatStreamDto } from '@dermacare/shared'
 import createError from 'http-errors'
 import type { ChatCompletionMessageParam } from 'openai/resources/chat/completions'
 import { addAnswer, addQuestion, addToolRound, type Question } from '../../conversations/index.ts'
+import { findIdsInResults, writeLinks } from './card-ids.ts'
 import { cardInstructions, createCardReader } from './cards.ts'
 import { readReply, type ToolCall } from './deepseek.ts'
 import { writeInstructions } from './instructions.ts'
-import { findPathsInCards, findPathsInResults } from './plan-paths.ts'
 import { findTool, runTool } from './run-tool.ts'
 
 const maxRounds = 8
@@ -25,7 +25,7 @@ async function* readTurn(
   signal: AbortSignal,
 ): Events<{ answer: Answer; toolCalls: ToolCall[] }> {
   const reply = readReply(messages, signal)
-  const reader = createCardReader(findPathsInResults(messages))
+  const reader = createCardReader(findIdsInResults(messages))
   const answer: Answer = { written: '', text: '', a2ui: [] }
   let isComplete = false
 
@@ -65,7 +65,7 @@ async function* correctCard(
     ],
     signal,
   )
-  const reader = createCardReader(findPathsInResults(messages))
+  const reader = createCardReader(findIdsInResults(messages))
   let written = ''
   answer.written = answer.text
 
@@ -81,14 +81,6 @@ async function* correctCard(
   if (answer.a2ui.length === 0) return
   answer.written += written
   yield { type: 'a2ui', messages: answer.a2ui }
-}
-
-function writeLinks(planPaths: string[], a2ui: AgentToRendererMessage[]) {
-  const shownPaths = findPathsInCards(a2ui)
-  return [...new Set(planPaths)]
-    .filter((path) => !shownPaths.includes(path))
-    .map((path) => `\n\n${path}`)
-    .join('')
 }
 
 function findCallsBeforeReply(history: ChatCompletionMessageParam[]): ToolCall[] {
@@ -120,7 +112,7 @@ export async function* answerMessage(
     ...history,
   ]
 
-  const planPaths: string[] = []
+  const returnedIds: string[] = []
 
   for (let round = 0; round < maxRounds; round++) {
     const { answer, toolCalls } = yield* readTurn(conversationId, messages, signal)
@@ -128,7 +120,7 @@ export async function* answerMessage(
     if (toolCalls.length === 0) {
       if (signal.aborted && !answer.written) return
       if (answer.problem && answer.a2ui.length === 0) yield* correctCard(messages, answer, signal)
-      const links = writeLinks(planPaths, answer.a2ui)
+      const links = writeLinks(returnedIds, answer.a2ui)
       if (!answer.text.trim() && answer.a2ui.length === 0 && !links) break
 
       if (links) yield { type: 'text', text: links }
@@ -153,7 +145,7 @@ export async function* answerMessage(
     }
     await addToolRound(conversationId, request, results)
     messages.push(request, ...results)
-    planPaths.push(...findPathsInResults(results))
+    returnedIds.push(...findIdsInResults(results))
   }
 
   throw createError(503, 'The assistant did not find an answer. Try asking in smaller steps.', {
