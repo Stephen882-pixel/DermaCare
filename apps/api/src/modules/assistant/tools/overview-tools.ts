@@ -1,4 +1,4 @@
-import { formatPhone, formatWeekday, type NumbersDto } from '@dermacare/shared'
+import { addDays, findMonday, formatPhone, formatWeekday, type NumbersDto } from '@dermacare/shared'
 import { z } from 'zod'
 import { getOverview } from '../../overview/index.ts'
 import { describeBooking } from './describe.ts'
@@ -12,13 +12,16 @@ function describeNumbers({ patientsSeen, averageWaitMinutes, missed, collected }
 export const getNumbers = defineTool({
   name: 'get_overview',
   description:
-    'Get the numbers of a period: patients seen, average wait, how many did not arrive and money collected, in total, per day and per practitioner.',
+    'Get the numbers of a period: patients seen, average wait, how many did not arrive and money collected, in total, per day and per practitioner. For a week, take Monday to Sunday, also when it is not over yet.',
   working: 'Adding up the numbers',
   input: z.object(period).refine(isShortRange, shortRangeError),
   run: async (input) => {
-    const { total, days, practitioners } = await getOverview(input)
+    const { total, days, practitioners, missedWithoutNewBooking } = await getOverview(input)
+    const isWeek = input.from === findMonday(input.from) && input.to === addDays(input.from, 6)
     return {
+      ...(isWeek && { week: input.from }),
       total: describeNumbers(total),
+      didNotArriveAndNotBookedAgain: missedWithoutNewBooking.length,
       days: days.map(({ date, ...numbers }) => ({
         day: `${formatWeekday(date)} ${date}`,
         ...describeNumbers(numbers),
