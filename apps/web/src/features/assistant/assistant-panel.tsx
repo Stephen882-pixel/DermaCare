@@ -1,0 +1,48 @@
+import { useEffect, useRef } from 'react'
+import { Button } from '../../shared/ui/button.tsx'
+import { ErrorMessage } from '../../shared/ui/error-message.tsx'
+import { Icon } from '../../shared/ui/icon.tsx'
+import { ChatForm } from './chat-form.tsx'
+import { ChatWelcome } from './chat-welcome.tsx'
+import { useChat } from './use-chat.ts'
+import './assistant-panel.css'
+
+export function AssistantPanel() {
+  const { messages, isLoading, exchange, error, send, stop, startAgain } = useChat()
+  const end = useRef<HTMLDivElement>(null)
+  const isEmpty = messages.length === 0 && !exchange
+
+  useEffect(() => {
+    const list = end.current?.parentElement
+    list?.scrollTo?.({ top: list.scrollHeight })
+  }, [messages.length, exchange])
+
+  return (
+    <aside className="assistant" aria-label="Assistant">
+      <header>
+        <Icon name="sparkle" />
+        <h2>Assistant</h2>
+        {!isEmpty && <Button onClick={startAgain}>New chat</Button>}
+      </header>
+
+      <div className="chat" role="log" aria-busy={exchange !== null}>
+        {isEmpty && !isLoading && <ChatWelcome onAsk={send} />}
+        {messages.map(({ id, role, text }) => (
+          <p key={id} className={`chat-${role}`}>
+            {text}
+          </p>
+        ))}
+        {exchange && (
+          <>
+            <p className="chat-user">{exchange.question}</p>
+            <p className="chat-assistant">{exchange.answer || 'Thinking…'}</p>
+          </>
+        )}
+        <ErrorMessage error={error} />
+        <div ref={end} />
+      </div>
+
+      <ChatForm isAnswering={exchange !== null} onSend={send} onStop={stop} />
+    </aside>
+  )
+}

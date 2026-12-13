@@ -70,7 +70,7 @@ function PractitionerColumn(props: PractitionerColumnProps) {
     <section className="calendar-column" data-practitioner={id} aria-label={name}>
       <header>
         <h2>{name}</h2>
-        <p>{absence ? `Away, ${absenceLabels[absence.reason]}` : role}</p>
+        <p title={role}>{absence ? `Away, ${absenceLabels[absence.reason]}` : role}</p>
       </header>
       <div
         className="calendar-day"

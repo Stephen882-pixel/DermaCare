@@ -1,0 +1,146 @@
+.assistant {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  border-left: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.assistant > header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 65px;
+  padding: 10px 22px;
+  border-bottom: 1px solid var(--line);
+  color: var(--main);
+}
+
+.assistant > header h2 {
+  flex: 1;
+  color: var(--text);
+}
+
+.chat {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 16px;
+  overflow-y: auto;
+  padding: 20px 22px;
+}
+
+.chat-user,
+.chat-assistant {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.chat-user {
+  align-self: flex-end;
+  max-width: 86%;
+  padding: 10px 14px;
+  border-radius: 14px 14px 4px;
+  background: var(--main);
+  color: var(--surface);
+}
+
+.chat-assistant {
+  max-width: 94%;
+}
+
+.chat-welcome {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: var(--text-quiet);
+}
+
+.chat-greeting {
+  color: var(--text);
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.chat-welcome h3 {
+  margin-top: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.chat-welcome button {
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 500;
+  text-align: left;
+}
+
+.chat-welcome button:hover {
+  background: var(--ground);
+}
+
+.chat-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 22px 20px;
+  border-top: 1px solid var(--line);
+}
+
+.chat-form label {
+  color: var(--text-quiet);
+  font-size: 12px;
+}
+
+.chat-form div {
+  display: flex;
+  gap: 8px;
+}
+
+.chat-form input {
+  flex: 1;
+  min-width: 0;
+  height: 46px;
+  padding: 0 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.chat-form button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--main);
+  color: var(--surface);
+}
+
+.chat-form button:hover {
+  background: var(--main-dark);
+}
+
+@media (max-width: 1240px) {
+  .assistant {
+    position: static;
+    height: auto;
+    border-top: 1px solid var(--line);
+    border-left: 0;
+  }
+
+  .chat {
+    min-height: 240px;
+    max-height: 60vh;
+  }
+}

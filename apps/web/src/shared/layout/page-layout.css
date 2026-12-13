@@ -1,6 +1,6 @@
 .layout {
   display: grid;
-  grid-template-columns: 208px minmax(0, 1fr);
+  grid-template-columns: 208px minmax(0, 1fr) 392px;
   min-height: 100vh;
 }
 
@@ -103,10 +103,21 @@
   font-size: 12px;
 }
 
+@media (max-width: 1240px) {
+  .layout {
+    grid-template-columns: 208px minmax(0, 1fr);
+    grid-template-rows: 1fr auto;
+  }
+
+  .menu {
+    grid-row: 1 / -1;
+  }
+}
+
 @media (max-width: 860px) {
   .layout {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto 1fr;
+    grid-template-rows: auto 1fr auto;
   }
 
   .content {
@@ -114,6 +125,7 @@
   }
 
   .menu {
+    grid-row: auto;
     position: static;
     flex-flow: row wrap;
     align-items: center;
