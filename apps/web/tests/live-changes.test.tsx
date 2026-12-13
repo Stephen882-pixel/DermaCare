@@ -29,7 +29,7 @@ const countBookings = () => requests.filter((path) => path.startsWith('/api/appo
 const countPractitioners = () => requests.filter((path) => path === '/api/practitioners').length
 
 async function openToday() {
-  openApp('/')
+  openApp('/', { withLiveChanges: true })
   await screen.findByText('did not arrive')
   await vi.waitFor(() => expect(streams).toHaveLength(1))
   expect(countBookings()).toBe(1)
@@ -93,7 +93,7 @@ test('closes the connection when leaving', async () => {
 
 test('logs out when the token has expired', async () => {
   answerEvents = () => Response.json({ error: 'Please log in again' }, { status: 401 })
-  openApp('/')
+  openApp('/', { withLiveChanges: true })
 
   await vi.waitFor(() => expect(getSession()).toBeNull())
 })
