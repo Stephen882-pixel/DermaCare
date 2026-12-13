@@ -12,7 +12,6 @@ import { afterAll, afterEach, describe, expect, test, vi } from 'vitest'
 import { app } from '../src/app.ts'
 import { sequelize } from '../src/database/sequelize.ts'
 import type { WaitingPatientDto } from '../src/modules/appointments/dtos/waiting-patient.dto.ts'
-import type { MissedBookingDto } from '../src/modules/overview/dtos/overview.dto.ts'
 import { Patient } from '../src/modules/patients/index.ts'
 import { at, next } from './clinic-dates.ts'
 import { emptyTables } from './empty-tables.ts'
@@ -92,7 +91,7 @@ describe.each([
     expect(sessions[1].otherTimes).not.toEqual([])
 
     const overview = await api.get('/api/overview').query({ from: addDays(today, -7), to: today })
-    const missed: MissedBookingDto[] = overview.body.missedWithoutNewBooking
+    const missed: AppointmentDto[] = overview.body.missedWithoutNewBooking
     expect(missed.length).toBeGreaterThanOrEqual(3)
   })
 })

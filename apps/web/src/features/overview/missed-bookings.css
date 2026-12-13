@@ -1,0 +1,39 @@
+.missed-empty {
+  margin-top: 8px;
+}
+
+.missed-bookings {
+  margin: 8px 0 -8px;
+  padding: 0;
+  list-style: none;
+}
+
+.missed-bookings li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+}
+
+.missed-bookings li + li {
+  border-top: 1px solid var(--line-soft);
+}
+
+.missed-bookings li div {
+  display: flex;
+  flex-direction: column;
+}
+
+.missed-bookings a {
+  font-weight: 600;
+}
+
+.missed-bookings span {
+  color: var(--text-quiet);
+  font-size: 13px;
+}
+
+.missed-bookings .button {
+  flex: none;
+}

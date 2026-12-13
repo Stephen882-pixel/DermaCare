@@ -74,6 +74,12 @@ test('adds up the numbers per day and per practitioner', async () => {
 
   const response = await getOverview(monday, tuesday)
   expect(response.status).toBe(200)
+  expect(response.body.total).toEqual({
+    patientsSeen: 2,
+    averageWaitMinutes: 18,
+    missed: 1,
+    collected: 2000,
+  })
   expect(response.body.days).toEqual([
     { date: monday, patientsSeen: 2, averageWaitMinutes: 18, missed: 0, collected: 0 },
     { date: tuesday, patientsSeen: 0, averageWaitMinutes: null, missed: 1, collected: 2000 },
@@ -106,7 +112,11 @@ test('lists who missed a booking and has no new one', async () => {
 
   const { body } = await getOverview(monday, tuesday)
   expect(body.missedWithoutNewBooking).toMatchObject([
-    { appointmentId: missed.id, patient: { name: 'Wanjiru Njoroge', phone: '+254700000001' } },
+    {
+      id: missed.id,
+      status: 'missed',
+      patient: { name: 'Wanjiru Njoroge', phone: '+254700000001' },
+    },
   ])
 })
 

@@ -5,7 +5,11 @@ import { setSession } from '../src/shared/session.ts'
 import { openApp } from './open-app.tsx'
 
 beforeEach(() => {
-  vi.stubGlobal('fetch', async () => Response.json([]))
+  const numbers = { patientsSeen: 0, averageWaitMinutes: null, missed: 0, collected: 0 }
+  const overview = { total: numbers, days: [], practitioners: [], missedWithoutNewBooking: [] }
+  vi.stubGlobal('fetch', async (path: string) =>
+    Response.json(path.startsWith('/api/overview') ? overview : []),
+  )
   setSession({
     token: 'a-token',
     user: { id: 1, name: 'Wambui Kariuki', email: 'wambui@dermacare.example' },
