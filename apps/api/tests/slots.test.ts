@@ -3,6 +3,7 @@ import request from 'supertest'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest'
 import { app } from '../src/app.ts'
 import { sequelize } from '../src/database/sequelize.ts'
+import { saveSlotSearch } from '../src/modules/appointments/index.ts'
 import { Appointment } from '../src/modules/appointments/models/appointment.model.ts'
 import { Patient } from '../src/modules/patients/index.ts'
 import { at, next } from './clinic-dates.ts'
@@ -131,5 +132,45 @@ describe('GET /api/slots', () => {
 
     expect(response.status).toBe(400)
     expect(Object.keys(response.body.fields)).toEqual([field])
+  })
+})
+
+describe('GET /api/slots/searches/:id', () => {
+  test('repeats a saved search, so it shows what is free now', async () => {
+    const { id: patientId, name } = await Patient.create({
+      name: 'Daniel Maina',
+      phone: '+254700000002',
+      dateOfBirth: '1981-07-02',
+      payer: 'sha',
+    })
+    const search = {
+      serviceId: consultation,
+      practitionerId: otieno,
+      from: wednesday,
+      to: wednesday,
+    }
+    const searchId = await saveSlotSearch({ ...search, patientId })
+    await Appointment.create({
+      patientId,
+      practitionerId: otieno,
+      serviceId: consultation,
+      startsAt: new Date(at(wednesday, '08:00')),
+      endsAt: new Date(at(wednesday, '08:30')),
+    })
+    const { body } = await api.get(`/api/slots/searches/${searchId}`)
+
+    expect(body).toMatchObject({
+      service: { id: consultation, name: expect.any(String) },
+      patient: { id: patientId, name },
+    })
+    expect(body.slots).toEqual(await findSlots({ patientId }))
+    expect(times(body.slots)[0]).toBe('08:30')
+  })
+
+  test('works without a patient, and not for an unknown search', async () => {
+    const searchId = await saveSlotSearch({ serviceId: laser, from: wednesday, to: wednesday })
+
+    expect((await api.get(`/api/slots/searches/${searchId}`)).body.patient).toBeNull()
+    expect((await api.get('/api/slots/searches/999999')).status).toBe(404)
   })
 })

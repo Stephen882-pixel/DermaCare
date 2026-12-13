@@ -1,4 +1,4 @@
-import { clinicDay, formatShortDate, formatTime, formatWeekday } from '@dermacare/shared'
+import { describeSlot } from '@dermacare/shared'
 import createError from 'http-errors'
 import { repeatSlotSearch } from '../../appointments/index.ts'
 import type { Question } from '../../conversations/index.ts'
@@ -14,12 +14,11 @@ export async function describeAction({ action }: SendActionDto): Promise<Questio
   if (!slot) throw createError(409, 'This time is no longer free. Choose another one.')
 
   const { practitioner } = slot
-  const { date } = clinicDay(startsAt)
   const patient = search.patientId
     ? `It is for patientId ${search.patientId}.`
     : 'When it is not clear which patient it is for, ask me first.'
   return {
-    shown: `${formatWeekday(date)} ${formatShortDate(date)}, ${formatTime(startsAt)} with ${practitioner.name}`,
+    shown: describeSlot(slot),
     written: `I choose this free time: ${describeTime(slot.startsAt)} with ${practitioner.name} (practitionerId ${practitioner.id}, serviceId ${search.serviceId}). ${patient}`,
   }
 }
