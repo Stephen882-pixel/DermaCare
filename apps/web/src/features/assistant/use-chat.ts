@@ -1,3 +1,4 @@
+import type { AgentToRendererMessage } from '@dermacare/catalog'
 import type { ChatStreamDto, ConversationDto } from '@dermacare/shared'
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
@@ -8,12 +9,14 @@ import { messagesKey, useChatMessages, useConversations } from './queries.ts'
 type Exchange = {
   question: string
   answer: string
+  a2ui: AgentToRendererMessage[]
   working: string | null
   earlierCount: number
 }
 
 function applyEvent(exchange: Exchange, event: ChatStreamDto): Exchange {
-  if (event.type === 'working') return { ...exchange, answer: '', working: event.text }
+  if (event.type === 'working') return { ...exchange, answer: '', a2ui: [], working: event.text }
+  if (event.type === 'a2ui') return { ...exchange, a2ui: [...exchange.a2ui, ...event.messages] }
   if (event.type !== 'text') return exchange
   return { ...exchange, answer: exchange.answer + event.text, working: null }
 }
@@ -57,7 +60,13 @@ export function useChat() {
     const current = new AbortController()
     connection.current = current
     setError(null)
-    setExchange({ question, answer: '', working: 'Thinking', earlierCount: shownMessages.length })
+    setExchange({
+      question,
+      answer: '',
+      a2ui: [],
+      working: 'Thinking',
+      earlierCount: shownMessages.length,
+    })
 
     let id = conversationId
     try {
