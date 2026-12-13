@@ -1,0 +1,92 @@
+# A2UI notes
+
+What A2UI is, how we use it, and what we found out by trying it. It grows with every pull request.
+
+Version: A2UI protocol 1.0, `@a2ui/web_core` 0.18.0.
+
+## The idea
+
+A model normally answers with text. With A2UI (Agent-to-User Interface) it can also answer with a piece of interface.
+
+The model never writes HTML, CSS or JavaScript. It names a component from a list that we wrote, and our app draws it with our own React code. So the card looks like the rest of the app, and the model cannot run anything in the browser.
+
+## The words
+
+| Word       | Meaning                                                            | In DermaCare           |
+| ---------- | ------------------------------------------------------------------ | ---------------------- |
+| Agent      | The side that decides what to show                                 | Our API, with DeepSeek |
+| Renderer   | The side that draws it                                             | Our website            |
+| Catalog    | The components the model may use. A contract between the two sides | `packages/catalog`     |
+| Component  | One entry of the catalog, with a name and its properties           | `ChangePlan`           |
+| Surface    | One area on the screen that the agent fills                        | One card in the chat   |
+| Data model | The values of a surface. Components can read and change them       | Not used yet           |
+| Action     | What a button sends back to the agent                              | Not used yet           |
+
+## What travels
+
+A card is a message in JSON. This one shows plan 43:
+
+```json
+{
+  "version": "1.0",
+  "createSurface": {
+    "surfaceId": "card",
+    "catalogId": "https://dermacare.example/catalogs/clinic/v1",
+    "components": [{ "id": "root", "component": "ChangePlan", "planId": 43 }]
+  }
+}
+```
+
+- The components are a flat list. A component that contains others names their ids. A model can write that piece by piece, and the screen can fill in while it writes.
+- One component has the id `root`. Drawing starts there.
+- `catalogId` is only a name. It looks like an address, but nothing is downloaded from it.
+
+There are three more messages: `updateComponents` changes the components, `updateDataModel` changes the values, and `deleteSurface` takes the surface away.
+
+## What the model writes
+
+Models make mistakes in long JSON, and every word costs time. So the model writes a short form called Express, and the official server package turns it into the JSON above:
+
+```
+<a2ui>
+surface("card")
+root = ChangePlan(43)
+</a2ui>
+```
+
+The same package writes the part of the prompt that explains Express and our components. It makes that part from the catalog.
+
+## Our choices
+
+**Cards carry ids, not copies.** `ChangePlan` gets a `planId` and nothing else. The card loads the patients and the times from our API. The model cannot get a time or an amount wrong, because it never writes one. A card that is opened again next week shows how the plan is then.
+
+**The button of a plan does not go through the model.** It calls our API directly, as on the plan page. The model decides which card to show. It does not decide what happens.
+
+**One catalog, defined once.** The API teaches it to the model and checks cards against it. The website draws it.
+
+**Our own catalog, not the basic one.** A2UI comes with a basic catalog of 18 components such as `Text`, `Row` and `Image`. We add one of those when a card needs it, and never the ones that load something from outside, such as `Image`.
+
+## What we found out
+
+Tried with the real DeepSeek before any of this was built.
+
+- **A description is part of the prompt.** The prompt does not say that `planId` is a number. The model wrote `"43"` instead of `43` in 4 of 15 cards. With "A number without quotes, such as 12" in the description, 1 of 53 cards was wrong, for another reason.
+- **One error message is enough.** When the model got the error back, it corrected the card 10 out of 10 times.
+- **No card when none is needed.** 10 of 10 simple questions were answered in plain text.
+- **It is fast.** The card was there after 0.7 to 1.1 seconds, for 20 to 45 tokens of output.
+- **The browser side is lenient by default.** It accepts a component that is not in the catalog. `STRICT_VALIDATION` refuses it.
+- **Unknown properties need a strict schema.** With `z.object` the browser side accepts properties we never defined. With `z.strictObject` it refuses them.
+- **Removing components from the basic catalog is not enough.** Its instructions still tell the model about `Image`.
+- **A card can be sent before its mistake is found.** When a later line is wrong, the first part has already gone out, and the app has to take it away again.
+
+## Careful with Zod
+
+A2UI needs Zod 3 and our API uses Zod 4. They cannot be mixed: a schema from Zod 4 in the catalog loses its properties. `packages/catalog` therefore has its own Zod 3.
+
+Zod 3 has a known problem, [GHSA-mrhx-c7xc-m3w5](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5): checking a very long list can use up the memory. There is no fix for Zod 3, and [A2UI is discussing it](https://github.com/a2ui-project/a2ui/issues/4192). Our rule: A2UI's Zod only checks the short answers of the model. Everything a browser sends to our API is checked with Zod 4.
+
+## Where to read more
+
+- [The specification of A2UI 1.0](https://a2ui.org/specification/v1.0-a2ui/)
+- [Catalogs](https://a2ui.org/concepts/catalogs/)
+- [When to use A2UI, and when not](https://a2ui.org/when-to-use-a2ui/)
