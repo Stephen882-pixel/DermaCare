@@ -13,11 +13,18 @@ import './patient-form.css'
 type PatientFormProps = {
   patient?: PatientDto
   known?: Partial<PatientDto>
+  onChange?: (values: object) => void
   onSaved: (patient: PatientDto) => void
   onCancel?: () => void
 }
 
-export function PatientForm({ patient, known = patient, onSaved, onCancel }: PatientFormProps) {
+export function PatientForm({
+  patient,
+  known = patient,
+  onChange,
+  onSaved,
+  onCancel,
+}: PatientFormProps) {
   const save = useSavePatient(patient?.id)
   const fields = save.error instanceof ApiError ? save.error.fields : {}
 
@@ -31,7 +38,12 @@ export function PatientForm({ patient, known = patient, onSaved, onCancel }: Pat
   }
 
   return (
-    <form className="patient-form" onSubmit={submit} noValidate>
+    <form
+      className="patient-form"
+      onChange={(event) => onChange?.(Object.fromEntries(new FormData(event.currentTarget)))}
+      onSubmit={submit}
+      noValidate
+    >
       <ErrorMessage error={save.error} />
       <TextField
         label="Name"

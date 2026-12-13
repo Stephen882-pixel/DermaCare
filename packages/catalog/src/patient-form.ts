@@ -2,7 +2,7 @@ import type { ComponentApi } from '@a2ui/web_core'
 import { CommonSchemas } from '@a2ui/web_core/v1_0'
 import { z } from 'zod'
 
-const isBinding = (value: unknown) =>
+const isBinding = (value: unknown): boolean =>
   typeof value === 'object' && value !== null && '@path' in value
 
 export const patientForm = {

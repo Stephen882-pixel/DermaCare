@@ -14,6 +14,7 @@ const formWith = (patient: object) =>
       catalogId: clinicCatalog.id,
       components: [{ id: 'root', component: 'PatientForm', patient: { '@path': '/patient' } }],
       dataModel: { patient },
+      sendDataModel: true,
     },
   }) as AgentToRendererMessage
 
@@ -114,7 +115,7 @@ test('leaves a field empty when the assistant wrote something unusable', async (
   }
 })
 
-test('stays open with what was typed, while the user asks something else', async () => {
+test('stays open, and tells the assistant what was typed with the next question', async () => {
   let finish = () => {}
   answer = async () => {
     await new Promise<void>((resolve) => (finish = resolve))
@@ -132,6 +133,13 @@ test('stays open with what was typed, while the user asks something else', async
     'What does it cost?{Enter}',
   )
 
+  expect(sent[0].body).toMatchObject({
+    text: 'What does it cost?',
+    a2uiRendererDataModel: {
+      version: '1.0',
+      surfaces: { form: { patient: { name: 'Grace Wambui', phone: '0700 000 077' } } },
+    },
+  })
   expect(field('Phone').closest('[inert]')).not.toBeNull()
   finish()
   expect(await chat().findByText('KES 3,500.')).toBeDefined()

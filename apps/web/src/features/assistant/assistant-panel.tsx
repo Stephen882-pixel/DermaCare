@@ -20,7 +20,8 @@ function groupIntoTurns(messages: ChatMessageDto[]) {
 }
 
 export function AssistantPanel() {
-  const { messages, isLoading, exchange, error, send, act, stop, startAgain } = useChat()
+  const { messages, isLoading, exchange, error, openCardRef, send, act, stop, startAgain } =
+    useChat()
   const chat = useRef<HTMLDivElement>(null)
   const isEmpty = messages.length === 0 && !exchange
   const turns = groupIntoTurns(messages)
@@ -45,6 +46,7 @@ export function AssistantPanel() {
                 {...message}
                 state={findCardState(message, exchange)}
                 onAction={act}
+                openCardRef={openCardRef}
               />
             ))}
             {!exchange && index === turns.length - 1 && <ErrorMessage error={error} />}
@@ -59,6 +61,7 @@ export function AssistantPanel() {
               a2ui={exchange.a2ui}
               state="waiting"
               onAction={act}
+              openCardRef={openCardRef}
             />
             {exchange.working && <p className="chat-working">{exchange.working}…</p>}
           </div>
