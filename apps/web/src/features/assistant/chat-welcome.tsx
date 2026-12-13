@@ -5,6 +5,7 @@ import { useSession } from '../../shared/session.ts'
 const suggestions = [
   'Who is waiting?',
   'Can Daniel Maina go home?',
+  'Book Wanjiru Njoroge for a review',
   'Who still has to pay?',
   'How was last week?',
 ]
@@ -24,7 +25,7 @@ export function ChatWelcome({ onAsk }: { onAsk: (question: string) => void }) {
       <p className="chat-greeting">
         {findGreeting(now)}, {firstName}.
       </p>
-      <p>I can look things up for you. I cannot change anything yet.</p>
+      <p>I can look things up, book and cancel, check patients in and register them.</p>
       <h3>Try asking</h3>
       {suggestions.map((question) => (
         <button key={question} type="button" onClick={() => onAsk(question)}>
