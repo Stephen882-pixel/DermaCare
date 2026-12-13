@@ -1,10 +1,16 @@
 import { isHttpError } from 'http-errors'
+import { isDeepStrictEqual } from 'node:util'
 import { z, ZodError } from 'zod'
+import { runAsAssistant } from '../../activity/index.ts'
 import { tools } from '../tools/index.ts'
-import type { ToolContext } from '../tools/tool.ts'
+import type { Tool, ToolContext } from '../tools/tool.ts'
 import type { ToolCall } from './deepseek.ts'
 
+type Context = ToolContext & { callsBeforeReply: ToolCall[]; usedInThisAnswer: Set<string> }
+
 export const findTool = (name: string) => tools.find((tool) => tool.name === name)
+
+const readArguments = (call: ToolCall) => JSON.parse(call.function.arguments || '{}')
 
 function explain(error: unknown) {
   if (error instanceof SyntaxError) return 'The input is not valid JSON'
@@ -14,15 +20,42 @@ function explain(error: unknown) {
   return 'This did not work because of a technical problem'
 }
 
-export async function runTool({ id, function: call }: ToolCall, context: ToolContext) {
-  let result: object
-  try {
-    const tool = findTool(call.name)
-    result = tool
-      ? await tool.run(JSON.parse(call.arguments || '{}'), context)
-      : { error: `There is no tool called ${call.name}` }
-  } catch (error) {
-    result = { error: explain(error) }
+function wasAskedBefore(tool: Tool, input: unknown, earlierCalls: ToolCall[]) {
+  return earlierCalls.some((call) => {
+    if (call.function.name !== tool.name) return false
+    try {
+      return isDeepStrictEqual(tool.readInput(readArguments(call)), input)
+    } catch {
+      return false
+    }
+  })
+}
+
+async function useTool(call: ToolCall, context: Context) {
+  const { userId, callsBeforeReply, usedInThisAnswer } = context
+  const tool = findTool(call.function.name)
+  if (!tool) return { error: `There is no tool called ${call.function.name}` }
+
+  const rawInput = readArguments(call)
+  if (tool.describeFirst) {
+    if (usedInThisAnswer.has(tool.name)) {
+      return { error: 'Only one at a time. Finish the first one with the user before the next.' }
+    }
+    usedInThisAnswer.add(tool.name)
+
+    const details = await tool.describeFirst(rawInput)
+    if (!wasAskedBefore(tool, tool.readInput(rawInput), callsBeforeReply)) {
+      return {
+        notDoneYet:
+          'Nothing has happened yet. Ask the user for a yes in your answer. After the yes, use this tool again with the same input.',
+        details,
+      }
+    }
   }
-  return { role: 'tool' as const, tool_call_id: id, content: JSON.stringify(result) }
+  return runAsAssistant(() => tool.run(rawInput, { userId }))
+}
+
+export async function runTool(call: ToolCall, context: Context) {
+  const result = await useTool(call, context).catch((error) => ({ error: explain(error) }))
+  return { role: 'tool' as const, tool_call_id: call.id, content: JSON.stringify(result) }
 }
