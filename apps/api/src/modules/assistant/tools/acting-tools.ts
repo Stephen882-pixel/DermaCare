@@ -1,4 +1,4 @@
-import { clinicInstant } from '@dermacare/shared'
+import { clinicInstant, formatPhone } from '@dermacare/shared'
 import createError from 'http-errors'
 import { z } from 'zod'
 import {
@@ -90,8 +90,11 @@ export const registerPatientTool = defineTool({
     ]
     return {
       ...patient,
+      phone: formatPhone(patient.phone),
       alreadyRegisteredAndAlike: [
-        ...new Set(alike.map(({ id, name, phone }) => `${name}, ${phone} (patientId ${id})`)),
+        ...new Set(
+          alike.map(({ id, name, phone }) => `${name}, ${formatPhone(phone)} (patientId ${id})`),
+        ),
       ],
     }
   },

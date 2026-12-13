@@ -3,7 +3,7 @@ import { useNow } from '../../shared/use-now.ts'
 import { useSession } from '../../shared/session.ts'
 
 const suggestions = [
-  'Who is waiting?',
+  'Dr. Otieno is sick tomorrow, sort out his patients',
   'Can Daniel Maina go home?',
   'Book Wanjiru Njoroge for a review',
   'Who still has to pay?',
@@ -25,7 +25,10 @@ export function ChatWelcome({ onAsk }: { onAsk: (question: string) => void }) {
       <p className="chat-greeting">
         {findGreeting(now)}, {firstName}.
       </p>
-      <p>I can look things up, book and cancel, check patients in and register them.</p>
+      <p>
+        I can look things up, book and cancel, check patients in, and prepare a plan when someone is
+        away.
+      </p>
       <h3>Try asking</h3>
       {suggestions.map((question) => (
         <button key={question} type="button" onClick={() => onAsk(question)}>

@@ -1,5 +1,5 @@
+import { formatPhone } from '@dermacare/shared'
 import type { FormEvent } from 'react'
-import { formatPhone } from '../../shared/format-phone.ts'
 import { Button } from '../../shared/ui/button.tsx'
 import { ErrorMessage } from '../../shared/ui/error-message.tsx'
 import { TextAreaField } from '../../shared/ui/text-area-field.tsx'

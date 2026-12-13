@@ -172,6 +172,8 @@ describe('the agent loop', () => {
       'check_in',
       'register_patient',
       'add_bill_item',
+      'plan_absence',
+      'get_plan',
     ])
     const [{ content: instructions }] = seenRequests[0].messages
     expect(instructions).toContain('Dr. Samuel Otieno, practitionerId 2')
@@ -188,7 +190,7 @@ describe('the look-up tools', () => {
           patientId: daniel.id,
           name: 'Daniel Maina',
           foundBy: 'own name',
-          phone: '+254700000002',
+          phone: '+254 700 000 002',
           family: [],
         },
       ],
@@ -334,7 +336,7 @@ describe('the look-up tools', () => {
     expect(await run('list_missed', day)).toMatchObject({
       didNotArrive: 1,
       haveNewBooking: 0,
-      withoutNewBooking: [{ phone: '+254700000002' }],
+      withoutNewBooking: [{ phone: '+254 700 000 002' }],
     })
   })
 

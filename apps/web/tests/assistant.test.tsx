@@ -82,9 +82,9 @@ afterEach(() => {
 test('greets by name, and asks a suggested question', async () => {
   openApp('/')
   expect(await panel().findByText('Good morning, Wambui.')).toBeDefined()
-  await userEvent.click(panel().getByRole('button', { name: 'Who is waiting?' }))
+  await userEvent.click(panel().getByRole('button', { name: 'Can Daniel Maina go home?' }))
 
-  await vi.waitFor(() => expect(sent).toEqual(['1: Who is waiting?']))
+  await vi.waitFor(() => expect(sent).toEqual(['1: Can Daniel Maina go home?']))
   expect(panel().queryByText('Good morning, Wambui.')).toBeNull()
 })
 
@@ -159,4 +159,13 @@ test('explains when an answer breaks off', async () => {
   expect((await panel().findByRole('alert')).textContent).toBe(
     'The assistant did not answer. Try again.',
   )
+})
+
+test('links to a plan under the answer', async () => {
+  ids = [1]
+  saved = { 1: [message('user', 'Sort it out'), message('assistant', 'Ready.\n\n/plans/42')] }
+  openApp('/')
+
+  const link = await panel().findByRole('link', { name: 'Open the plan' })
+  expect(link.getAttribute('href')).toBe('/plans/42')
 })

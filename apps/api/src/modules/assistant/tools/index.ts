@@ -9,6 +9,7 @@ import { findUnbilled, getBillDetails, listUnpaidBills } from './bill-tools.ts'
 import { getWaitingRoom, listBookings } from './booking-tools.ts'
 import { getNumbers, listMissed } from './overview-tools.ts'
 import { findPatient, getPatientDetails } from './patient-tools.ts'
+import { getPlanTool, planAbsenceTool } from './plan-tools.ts'
 import { findFreeSlots } from './slot-tools.ts'
 
 export const tools = [
@@ -27,4 +28,6 @@ export const tools = [
   checkInTool,
   registerPatientTool,
   addBillItemTool,
+  planAbsenceTool,
+  getPlanTool,
 ]

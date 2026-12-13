@@ -1,4 +1,4 @@
-import { formatWeekday, type NumbersDto } from '@dermacare/shared'
+import { formatPhone, formatWeekday, type NumbersDto } from '@dermacare/shared'
 import { z } from 'zod'
 import { getOverview } from '../../overview/index.ts'
 import { describeBooking } from './describe.ts'
@@ -44,7 +44,7 @@ export const listMissed = defineTool({
       haveNewBooking: total.missed - missedWithoutNewBooking.length,
       withoutNewBooking: missedWithoutNewBooking.map((booking) => ({
         ...describeBooking(booking),
-        phone: booking.patient.phone,
+        phone: formatPhone(booking.patient.phone),
       })),
     }
   },

@@ -51,6 +51,22 @@
   max-width: 94%;
 }
 
+.chat-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 10px;
+  background: var(--main);
+  color: var(--surface);
+  font-weight: 600;
+}
+
+.chat-link:hover {
+  background: var(--main-dark);
+  color: var(--surface);
+}
+
 .chat-working {
   color: var(--text-quiet);
 }

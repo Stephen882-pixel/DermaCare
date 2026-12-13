@@ -1,4 +1,4 @@
-import type { FamilyMemberDto } from '@dermacare/shared'
+import { formatPhone, type FamilyMemberDto } from '@dermacare/shared'
 import { z } from 'zod'
 import { listAppointments } from '../../appointments/index.ts'
 import { listBills, listUnbilledVisits } from '../../bills/index.ts'
@@ -32,7 +32,7 @@ export const findPatient = defineTool({
         patientId: id,
         name,
         foundBy: findReason(search, name, family),
-        phone,
+        phone: formatPhone(phone),
         family: family.map((member) => `${member.relationship}: ${member.name}`),
       })),
     }
@@ -60,7 +60,7 @@ export const getPatientDetails = defineTool({
     return {
       patientId,
       name: patient.name,
-      phone: patient.phone,
+      phone: formatPhone(patient.phone),
       paysWith: payerNames[patient.payer],
       family: patient.family.map(
         ({ id, name, relationship }) => `${relationship}: ${name} (patientId ${id})`,

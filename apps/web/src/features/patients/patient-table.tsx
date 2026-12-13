@@ -1,6 +1,5 @@
-import type { PatientSummaryDto } from '@dermacare/shared'
+import { formatPhone, type PatientSummaryDto } from '@dermacare/shared'
 import { Link } from 'react-router'
-import { formatPhone } from '../../shared/format-phone.ts'
 import { formatFamily } from './format-family.ts'
 
 export function PatientTable({ patients }: { patients: PatientSummaryDto[] }) {

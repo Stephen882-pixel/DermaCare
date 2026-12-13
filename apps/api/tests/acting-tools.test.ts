@@ -174,7 +174,7 @@ describe('registering a patient', () => {
     const first = await say('Register Zawadi', 'register_patient', zawadi)
     expect(first).toMatchObject({
       notDoneYet: expect.any(String),
-      details: { phone: '+254700000099', alreadyRegisteredAndAlike: [] },
+      details: { phone: '+254 700 000 099', alreadyRegisteredAndAlike: [] },
     })
     expect(await Patient.count()).toBe(1)
 
@@ -188,7 +188,7 @@ describe('registering a patient', () => {
     const { details } = await say('Register Zawadi', 'register_patient', input)
 
     expect(details.alreadyRegisteredAndAlike).toEqual([
-      `Wanjiru Njoroge, +254700000001 (patientId ${wanjiru.id})`,
+      `Wanjiru Njoroge, +254 700 000 001 (patientId ${wanjiru.id})`,
     ])
   })
 
