@@ -1,6 +1,7 @@
 import type { RequestHandler } from 'express'
 import { idParamDto } from '../../../shared/dtos/id-param.dto.ts'
 import { changeParamsDto, editChangeDto } from '../dtos/edit-change.dto.ts'
+import { findChangeSlotsDto } from '../dtos/find-change-slots.dto.ts'
 import { planAbsenceDto } from '../dtos/plan-absence.dto.ts'
 import * as approvalService from '../services/approval.service.ts'
 import * as planService from '../services/plan.service.ts'
@@ -14,6 +15,12 @@ export const planAbsence: RequestHandler = async (req, res) => {
 export const getPlan: RequestHandler = async (req, res) => {
   const { id } = idParamDto.parse(req.params)
   res.json(await planService.getPlan(id))
+}
+
+export const findChangeSlots: RequestHandler = async (req, res) => {
+  const { id, changeId } = changeParamsDto.parse(req.params)
+  const search = findChangeSlotsDto.parse(req.query)
+  res.json(await planService.findChangeSlots(id, changeId, search))
 }
 
 export const editChange: RequestHandler = async (req, res) => {

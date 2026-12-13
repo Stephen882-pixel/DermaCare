@@ -1,5 +1,7 @@
 import type { AbsenceReason } from './practitioner.ts'
 
+export const undoMinutes = 10
+
 export type PlanStatus = 'open' | 'done' | 'cancelled' | 'outdated' | 'undone'
 
 export type PlanTimeDto = {

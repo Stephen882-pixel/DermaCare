@@ -1,4 +1,4 @@
-import { addMinutes } from '@dermacare/shared'
+import { addMinutes, undoMinutes } from '@dermacare/shared'
 import createError, { isHttpError } from 'http-errors'
 import type { Transaction } from 'sequelize'
 import { sequelize } from '../../../database/sequelize.ts'
@@ -16,8 +16,6 @@ import type { PlanChange } from '../models/plan-change.model.ts'
 import type { Plan } from '../models/plan.model.ts'
 import { markOutdated } from '../repositories/plan.repository.ts'
 import { getPlan, lockPlan } from './plan.service.ts'
-
-const undoMinutes = 10
 
 type Place = { practitionerId: number; startsAt: Date }
 type Move = { appointmentId: number; patientName: string; from: Place; to: Place }
