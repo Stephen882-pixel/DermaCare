@@ -4,6 +4,7 @@ import { eventRoutes } from './modules/activity/index.ts'
 import { appointmentRoutes, slotRoutes, waitingRoomRoutes } from './modules/appointments/index.ts'
 import { authRoutes, requireLogin } from './modules/auth/index.ts'
 import { billRoutes } from './modules/bills/index.ts'
+import { conversationRoutes } from './modules/conversations/index.ts'
 import { courseRoutes } from './modules/courses/index.ts'
 import { appointmentMessageRoutes, messageRoutes } from './modules/messages/index.ts'
 import { overviewRoutes } from './modules/overview/index.ts'
@@ -26,6 +27,7 @@ app.use('/api/appointments', appointmentRoutes, appointmentMessageRoutes)
 app.use('/api/slots', slotRoutes)
 app.use('/api/waiting-room', waitingRoomRoutes)
 app.use('/api/bills', billRoutes)
+app.use('/api/conversations', conversationRoutes)
 app.use('/api/courses', courseRoutes)
 app.use('/api/events', eventRoutes)
 app.use('/api/messages', messageRoutes)
