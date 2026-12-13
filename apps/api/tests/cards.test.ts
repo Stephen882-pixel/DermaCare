@@ -1,4 +1,4 @@
-import type { ChatMessageDto, ChatStreamDto } from '@dermacare/shared'
+import { addDays, type ChatMessageDto, type ChatStreamDto } from '@dermacare/shared'
 import { clinicCatalog } from '@dermacare/catalog'
 import request from 'supertest'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest'
@@ -254,6 +254,22 @@ test('shows the waiting room, which has no id to check', async () => {
   expect((await getAnswer()).a2ui).toMatchObject([
     { createSurface: { components: [{ id: 'root', component: 'WaitingRoom' }] } },
   ])
+})
+
+test('shows a week only when a tool added up its numbers', async () => {
+  const period = { from: monday, to: addDays(monday, 6) }
+  const card = (week: string) => `<a2ui>\nsurface("w")\nroot = WeekChart("${week}")\n</a2ui>`
+  const call = { name: 'get_overview', input: period }
+
+  answerWith({ calls: [call] }, { pieces: [card(monday)] })
+  await ask()
+  expect((await getAnswer()).a2ui).toMatchObject([
+    { createSurface: { components: [{ component: 'WeekChart', week: monday }] } },
+  ])
+
+  answerWith({ pieces: [`Look.${card('2020-01-06')}`] })
+  await ask()
+  expect(await getAnswer()).toMatchObject({ text: 'Look.', a2ui: [] })
 })
 
 test('shows a patient only when a tool found them', async () => {
