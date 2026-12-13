@@ -259,7 +259,14 @@ describe('the look-up tools', () => {
     await visit.update({ status: 'waiting', checkedInAt: addMinutes(new Date(), -26) })
 
     expect(await run('get_waiting_room', {})).toMatchObject({
-      waiting: [{ with: 'Dr. Farida Hassan', waitedMinutes: 26 }],
+      found: 1,
+      waiting: [
+        {
+          with: 'Dr. Farida Hassan',
+          arrivedAt: expect.stringMatching(/^\d\d:\d\d$/),
+          waitedMinutes: 26,
+        },
+      ],
     })
   })
 

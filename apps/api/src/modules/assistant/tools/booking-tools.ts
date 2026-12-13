@@ -1,3 +1,4 @@
+import { formatTime } from '@dermacare/shared'
 import { z } from 'zod'
 import { listAppointments, listWaitingPatients } from '../../appointments/index.ts'
 import { describeBooking } from './describe.ts'
@@ -28,8 +29,10 @@ export const getWaitingRoom = defineTool({
   run: async () => {
     const waiting = await listWaitingPatients()
     return {
+      found: waiting.length,
       waiting: waiting.map((patient) => ({
         ...describeBooking(patient),
+        arrivedAt: patient.checkedInAt && formatTime(new Date(patient.checkedInAt)),
         waitedMinutes: patient.waitedMinutes,
       })),
     }
