@@ -19,6 +19,7 @@ import { Card } from '../../shared/ui/card.tsx'
 import { FreeTimes } from '../appointments/free-times.tsx'
 import { BillDetails } from '../bills/bill-details.tsx'
 import { CoursePlanDetails } from '../courses/course-plan-details.tsx'
+import { WeekOverview } from '../overview/week-overview.tsx'
 import { PatientForm } from '../patients/patient-form.tsx'
 import { PatientOverview } from '../patients/patient-overview.tsx'
 import { readKnownPatient } from '../patients/read-known-patient.ts'
@@ -50,6 +51,9 @@ const views: Record<keyof typeof clinicComponents, ReactCatalogComponent> = {
   )),
   WaitingRoom: createComponentImplementation(clinicComponents.WaitingRoom, () => (
     <WaitingRoomNow />
+  )),
+  WeekChart: createComponentImplementation(clinicComponents.WeekChart, ({ props }) => (
+    <WeekOverview monday={String(props.week)} />
   )),
   SlotPicker: createComponentImplementation(clinicComponents.SlotPicker, ({ props, context }) => {
     const { searchId } = props

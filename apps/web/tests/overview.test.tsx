@@ -1,4 +1,5 @@
-import type { AppointmentDto, NumbersDto, OverviewDto } from '@dermacare/shared'
+import { clinicCatalog } from '@dermacare/catalog'
+import type { AppointmentDto, ChatMessageDto, NumbersDto, OverviewDto } from '@dermacare/shared'
 import { cleanup, screen, within } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
@@ -29,6 +30,7 @@ const missed: AppointmentDto = {
 
 let overview: OverviewDto
 let requested: string[]
+let answers: ChatMessageDto[]
 
 const bars = () =>
   within(screen.getByRole('region', { name: 'Patients seen each day' }))
@@ -44,6 +46,7 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-10T10:00:00+03:00') })
   setSession({ token: 'a-token', user: { id: 1, name: 'Wambui Kariuki', email: 'w@x.example' } })
   requested = []
+  answers = []
   overview = {
     total: numbers(13, { missed: 1 }),
     days: [
@@ -59,6 +62,8 @@ beforeEach(() => {
       requested.push(path)
       return Response.json(overview)
     }
+    if (path === '/api/conversations') return Response.json(answers.length > 0 ? [{ id: 1 }] : [])
+    if (path === '/api/conversations/1/messages') return Response.json(answers)
     return Response.json([])
   })
 })
@@ -126,4 +131,26 @@ test('opens the free times for someone who did not arrive', async () => {
 
   const panel = within(screen.getByRole('dialog', { name: 'Kiprop Mutua' }))
   expect(panel.getByRole('group', { name: 'Day' })).toBeDefined()
+})
+
+test('draws a week as a card in the chat, from nothing but its Monday', async () => {
+  const card = {
+    version: '1.0' as const,
+    createSurface: {
+      surfaceId: 'week',
+      catalogId: clinicCatalog.id,
+      components: [{ id: 'root', component: 'WeekChart', week: '2026-12-07' }],
+    },
+  }
+  answers = [
+    { id: 1, role: 'assistant', text: 'A good week.', a2ui: [card], isOpen: false, createdAt: '' },
+  ]
+  openApp('/')
+
+  expect(await screen.findByRole('heading', { name: 'This week' })).toBeDefined()
+  expect(requested).toEqual(['/api/overview?from=2026-12-07&to=2026-12-13'])
+  expect(bars()[1]).toEqual(['8Tue', 'true'])
+  expect(screen.getByRole('link', { name: 'Open the overview' }).getAttribute('href')).toBe(
+    '/overview?week=2026-12-07',
+  )
 })
