@@ -11,6 +11,7 @@ const tables = [
   'bill_items',
   'bills',
   'appointments',
+  'course_plans',
   'courses',
   'family_links',
   'patients',
