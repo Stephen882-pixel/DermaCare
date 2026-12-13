@@ -6,11 +6,9 @@ import { Icon } from '../../shared/ui/icon.tsx'
 import { ChatForm } from './chat-form.tsx'
 import { ChatMessage } from './chat-message.tsx'
 import { ChatWelcome } from './chat-welcome.tsx'
-import { useChat } from './use-chat.ts'
+import { findCardState, useChat } from './use-chat.ts'
 import { useNewestInView } from './use-newest-in-view.ts'
 import './assistant-panel.css'
-
-const noCards: ChatMessageDto['a2ui'] = []
 
 function groupIntoTurns(messages: ChatMessageDto[]) {
   const turns: ChatMessageDto[][] = []
@@ -45,7 +43,8 @@ export function AssistantPanel() {
               <ChatMessage
                 key={message.id}
                 {...message}
-                onAction={!exchange && index === turns.length - 1 ? act : undefined}
+                state={findCardState(message, exchange)}
+                onAction={act}
               />
             ))}
             {!exchange && index === turns.length - 1 && <ErrorMessage error={error} />}
@@ -53,11 +52,12 @@ export function AssistantPanel() {
         ))}
         {exchange && (
           <div className="chat-turn">
-            <ChatMessage role="user" text={exchange.question} a2ui={noCards} />
+            <p className="chat-user">{exchange.question}</p>
             <ChatMessage
               role="assistant"
               text={exchange.answer}
               a2ui={exchange.a2ui}
+              state="waiting"
               onAction={act}
             />
             {exchange.working && <p className="chat-working">{exchange.working}…</p>}
