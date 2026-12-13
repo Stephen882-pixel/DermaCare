@@ -152,7 +152,7 @@ describe('the agent loop', () => {
     expect(seenRequests).toHaveLength(8)
   })
 
-  test('offers only tools that look things up', async () => {
+  test('offers the tools, and has none that carries out a plan', async () => {
     answerWith({ pieces: ['Hi'] })
     await ask('Hello')
 
@@ -167,6 +167,11 @@ describe('the agent loop', () => {
       'find_unbilled',
       'get_overview',
       'list_missed',
+      'book_appointment',
+      'cancel_appointment',
+      'check_in',
+      'register_patient',
+      'add_bill_item',
     ])
     const [{ content: instructions }] = seenRequests[0].messages
     expect(instructions).toContain('Dr. Samuel Otieno, practitionerId 2')
