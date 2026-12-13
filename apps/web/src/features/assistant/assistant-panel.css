@@ -51,6 +51,10 @@
   max-width: 94%;
 }
 
+.chat-working {
+  color: var(--text-quiet);
+}
+
 .chat-welcome {
   display: flex;
   flex-direction: column;
