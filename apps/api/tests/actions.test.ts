@@ -96,6 +96,22 @@ test('asks for the patient when the search was not for anyone', async () => {
   expect(seenRequests[0].messages.at(-1)!.content).toContain('ask me first')
 })
 
+test('says what was sent and to whom, from our own log', async () => {
+  const startsAt = new Date(tenOClock)
+  const endsAt = new Date(at(monday, '10:15'))
+  const place = { patientId: wanjiru.id, practitionerId: kamau, serviceId: review }
+  const booking = await Appointment.create({ ...place, startsAt, endsAt })
+  const body = { appointmentIds: [booking.id], text: 'DermaCare: we are late.' }
+  const [{ id }] = (await api.post('/api/messages').send(body)).body
+  answerWith({ pieces: ['It is sent.'] })
+  await act('message_sent', { messageIds: [id] })
+
+  expect(seenRequests[0].messages.at(-1)!.content).toContain(
+    'I sent this message to Wanjiru Njoroge with the card: "DermaCare: we are late."',
+  )
+  expect((await act('message_sent', { messageIds: [999999] })).status).toBe(404)
+})
+
 test('says which booking is moved, when the search was for that', async () => {
   const search = { serviceId: review, patientId: wanjiru.id, from: monday, to: monday }
   searchId = await saveSlotSearch({ ...search, ignoredAppointmentId: 12 })

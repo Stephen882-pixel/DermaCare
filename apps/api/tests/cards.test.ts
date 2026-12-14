@@ -316,6 +316,33 @@ test('shows a bill that was found inside the details of a patient', async () => 
   expect(await getAnswer()).toMatchObject({ text: 'Look.', a2ui: [] })
 })
 
+test('drafts a message only for bookings that a tool found', async () => {
+  const { id: patientId } = await createWanjiru()
+  const startsAt = new Date(at(monday, '10:00'))
+  const place = { patientId, practitionerId: 1, serviceId: 2 }
+  const endsAt = new Date(at(monday, '10:15'))
+  const { id } = await Appointment.create({ ...place, startsAt, endsAt })
+  const card = (ids: number[]) =>
+    `<a2ui>\nsurface("m")\n$/text = "DermaCare: hello."\nroot = MessageDraft([${ids}], $/text)\n</a2ui>`
+  const look = { calls: [{ name: 'list_bookings', input: { from: monday, to: monday } }] }
+
+  answerWith(look, { pieces: [card([id])] })
+  await ask()
+  expect((await getAnswer()).a2ui).toMatchObject([
+    {
+      createSurface: {
+        components: [{ component: 'MessageDraft', bookingIds: [id], text: { '@path': '/text' } }],
+        dataModel: { text: 'DermaCare: hello.' },
+        sendDataModel: true,
+      },
+    },
+  ])
+
+  answerWith({ pieces: [`Look.${card([id, id + 1])}`] })
+  await ask()
+  expect(await getAnswer()).toMatchObject({ text: 'Look.', a2ui: [] })
+})
+
 test('fills in a form with data, and keeps data and layout apart', async () => {
   const known = '$/patient = {name: "Grace Wambui", payer: "sha"}'
   answerWith({ pieces: [`<a2ui>\n${known}\nroot = PatientForm($/patient)\n</a2ui>`] })

@@ -1,5 +1,5 @@
 import request from 'supertest'
-import { afterAll, beforeAll, beforeEach, expect, test } from 'vitest'
+import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { app } from '../src/app.ts'
 import { sequelize } from '../src/database/sequelize.ts'
 import { Appointment } from '../src/modules/appointments/models/appointment.model.ts'
@@ -95,4 +95,61 @@ test('refuses an empty text, a started visit and an unknown booking', async () =
   await booking.update({ status: 'waiting' })
   expect((await send('Hello')).status).toBe(409)
   expect((await api.get('/api/appointments/999999/message')).status).toBe(404)
+})
+
+describe('one text to several patients', () => {
+  const sendAll = (appointmentIds: number[], text = 'DermaCare: we are running late.') =>
+    api.post('/api/messages').send({ appointmentIds, text })
+  let other: Appointment
+
+  beforeEach(async () => {
+    const achieng = await Patient.create({
+      name: 'Achieng Odhiambo',
+      phone: '+254700000004',
+      dateOfBirth: '1988-12-25',
+      payer: 'private',
+    })
+    other = await Appointment.create({
+      patientId: achieng.id,
+      practitionerId: otieno,
+      serviceId: review,
+      startsAt: new Date('2030-01-14T11:00:00+03:00'),
+      endsAt: new Date('2030-01-14T11:15:00+03:00'),
+      status: 'waiting',
+    })
+  })
+
+  test('shows who gets it, and sends it to each of them', async () => {
+    const path = `/api/messages/recipients?appointmentIds=${booking.id},${other.id}`
+    expect((await api.get(path)).body).toMatchObject([
+      { patient: { name: 'Brian Odhiambo' }, phone: '+254700000003' },
+      { patient: { name: 'Achieng Odhiambo' }, phone: '+254700000004' },
+    ])
+    expect(await getMessages()).toEqual([])
+
+    const response = await sendAll([booking.id, other.id])
+    expect(response.status).toBe(201)
+    expect(response.body).toHaveLength(2)
+    expect(await getMessages()).toMatchObject([{ kind: 'other' }, { kind: 'other' }])
+  })
+
+  test('sends it once to someone with two bookings', async () => {
+    await other.update({ patientId: brian.id })
+
+    expect((await sendAll([booking.id, other.id])).body).toHaveLength(1)
+  })
+
+  test('sends nothing when one booking is unknown or the text is not possible', async () => {
+    expect((await sendAll([booking.id, 999999])).status).toBe(404)
+    expect((await sendAll([booking.id], ' ')).status).toBe(400)
+    expect((await sendAll([booking.id], 'x'.repeat(321))).status).toBe(400)
+    expect((await sendAll([])).status).toBe(400)
+    expect(await getMessages()).toEqual([])
+  })
+
+  test('does not make the next confirmation speak of a change', async () => {
+    await sendAll([booking.id])
+
+    expect((await draft()).body.kind).toBe('booked')
+  })
 })

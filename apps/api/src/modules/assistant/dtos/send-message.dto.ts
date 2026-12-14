@@ -19,7 +19,7 @@ export const sendMessageDto = z.object({
       version: z.literal('1.0'),
       surfaces: z.record(
         z.string(),
-        z.object({ patient: patientForm.optional().catch(undefined) }),
+        z.object({ patient: patientForm.optional().catch(undefined), text: typed }),
       ),
     })
     .optional(),

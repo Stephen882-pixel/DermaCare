@@ -1,4 +1,4 @@
-import type { CreationAttributes, Transaction } from 'sequelize'
+import { Op, type CreationAttributes, type Transaction } from 'sequelize'
 import { Message } from '../models/message.model.ts'
 
 const maxResults = 100
@@ -16,8 +16,12 @@ export function findMessageById(id: number) {
   return Message.findByPk(id, { include: ['patient'], rejectOnEmpty: true })
 }
 
-export function countMessages(appointmentId: number) {
-  return Message.count({ where: { appointmentId } })
+export function findMessagesByIds(ids: number[]) {
+  return Message.findAll({ where: { id: ids }, include: ['patient'], order: ['id'] })
+}
+
+export function countBookingMessages(appointmentId: number) {
+  return Message.count({ where: { appointmentId, kind: { [Op.ne]: 'other' } } })
 }
 
 export function createMessage(data: CreationAttributes<Message>, transaction: Transaction) {

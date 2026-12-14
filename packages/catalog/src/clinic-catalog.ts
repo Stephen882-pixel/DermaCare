@@ -2,6 +2,7 @@ import { Catalog } from '@a2ui/web_core'
 import { billCard } from './bill-card.ts'
 import { changePlan } from './change-plan.ts'
 import { coursePlan } from './course-plan.ts'
+import { messageDraft } from './message-draft.ts'
 import { patientCard } from './patient-card.ts'
 import { patientForm } from './patient-form.ts'
 import { slotPicker } from './slot-picker.ts'
@@ -17,10 +18,11 @@ export const clinicComponents = {
   PatientCard: patientCard,
   WaitingRoom: waitingRoom,
   WeekChart: weekChart,
+  MessageDraft: messageDraft,
 }
 
 // These cards continue the conversation, so only the newest one is open.
-export const cardsToUseOnce: string[] = [slotPicker.name, patientForm.name]
+export const cardsToUseOnce: string[] = [slotPicker.name, patientForm.name, messageDraft.name]
 
 const instructions = `Most cards load everything themselves. Do not repeat in text what a card shows.
 
@@ -35,7 +37,13 @@ const instructions = `Most cards load everything themselves. Do not repeat in te
 
 surface("patient")
 $/patient = {name: "Asha Noor", phone: "0700 000 001"}
-root = PatientForm($/patient)`
+root = PatientForm($/patient)
+
+- MessageDraft is a message to one or more patients. The user can change the text, and sends it with a click. Everyone gets the same text. For example:
+
+surface("message")
+$/text = "DermaCare: Dr. Kamau is running about 20 minutes late today. We are sorry for the wait."
+root = MessageDraft([12, 15], $/text)`
 
 export const clinicCatalog = new Catalog(
   'https://dermacare.example/catalogs/clinic/v1',
