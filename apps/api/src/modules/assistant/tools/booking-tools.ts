@@ -1,9 +1,9 @@
+import { defineTool } from '@dermacare/assistant'
 import { formatTime } from '@dermacare/shared'
 import { z } from 'zod'
 import { listAppointments, listWaitingPatients } from '../../appointments/index.ts'
 import { describeBooking } from './describe.ts'
 import { isShortRange, period, shortRangeError } from './period.ts'
-import { defineTool } from './tool.ts'
 
 const maxBookings = 100
 

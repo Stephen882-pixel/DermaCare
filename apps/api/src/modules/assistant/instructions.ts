@@ -9,7 +9,7 @@ import {
   type PractitionerDto,
   type ServiceDto,
 } from '@dermacare/shared'
-import { listPractitioners } from '../../practitioners/index.ts'
+import { listPractitioners } from '../practitioners/index.ts'
 
 const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 

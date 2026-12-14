@@ -1,11 +1,15 @@
 import { isHttpError } from 'http-errors'
 import { isDeepStrictEqual } from 'node:util'
 import { z, ZodError } from 'zod'
-import { runAsAssistant } from '../../activity/index.ts'
-import type { Tool, ToolContext } from '../tools/tool.ts'
+import type { Tool, ToolContext } from './define-tool.ts'
+import type { Connector } from './connector.ts'
 import type { ToolCall } from './deepseek.ts'
 
-type Context = ToolContext & { callsBeforeReply: ToolCall[]; usedInThisAnswer: Set<string> }
+type Context = ToolContext & {
+  callsBeforeReply: ToolCall[]
+  usedInThisAnswer: Set<string>
+  aroundTools: NonNullable<Connector['aroundTools']>
+}
 
 const readArguments = (call: ToolCall) => JSON.parse(call.function.arguments || '{}')
 
@@ -29,7 +33,7 @@ function wasAskedBefore(tool: Tool, input: unknown, earlierCalls: ToolCall[]) {
 }
 
 async function useOrAskFirst(tool: Tool, rawInput: unknown, context: Context) {
-  const { userId, callsBeforeReply } = context
+  const { userId, callsBeforeReply, aroundTools } = context
 
   if (tool.describeFirst) {
     const details = await tool.describeFirst(rawInput)
@@ -41,7 +45,7 @@ async function useOrAskFirst(tool: Tool, rawInput: unknown, context: Context) {
       }
     }
   }
-  return runAsAssistant(() => tool.run(rawInput, { userId }))
+  return aroundTools(() => tool.run(rawInput, { userId }))
 }
 
 async function useTool(tool: Tool | undefined, call: ToolCall, context: Context) {

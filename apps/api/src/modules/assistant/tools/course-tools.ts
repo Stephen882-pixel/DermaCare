@@ -1,8 +1,8 @@
+import { defineTool } from '@dermacare/assistant'
 import { clinicInstant, formatTime, type CourseSessionDto } from '@dermacare/shared'
 import { z } from 'zod'
 import { getCoursePlan, planCourse, previewCourseDto } from '../../courses/index.ts'
 import { describeTime } from './describe.ts'
-import { defineTool } from './tool.ts'
 
 const otherTimesShown = 3
 const notBooked = 'waiting for approval, nothing is booked yet'

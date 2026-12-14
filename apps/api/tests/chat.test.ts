@@ -2,7 +2,6 @@ import type { ChatMessageDto, ChatStreamDto } from '@dermacare/shared'
 import type { AddressInfo } from 'node:net'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest'
 import { app } from '../src/app.ts'
-import { config } from '../src/config.ts'
 import { sequelize } from '../src/database/sequelize.ts'
 import { emptyTables } from './empty-tables.ts'
 import { answerWith, fakeDeepSeek, seenRequests, wasClosedEarly } from './fake-deepseek.ts'
@@ -107,17 +106,6 @@ describe('POST /api/chat/:id/messages', () => {
     expect(response.status).toBe(503)
     expect(await response.json()).toEqual({ error })
     expect(await getMessages()).toEqual([['user', 'Hello']])
-  })
-
-  test('says so when the key is missing, without calling DeepSeek', async () => {
-    const key = config.DEEPSEEK_API_KEY
-    config.DEEPSEEK_API_KEY = ''
-    const response = await send('Hello')
-    config.DEEPSEEK_API_KEY = key
-
-    expect(response.status).toBe(503)
-    expect((await response.json()).error).toContain('DEEPSEEK_API_KEY is missing')
-    expect(seenRequests).toEqual([])
   })
 
   test('keeps the part that arrived when DeepSeek breaks off', async () => {

@@ -1,8 +1,8 @@
+import { defineTool } from '@dermacare/assistant'
 import { clinicDay, formatTime, formatWeekday, type SlotDto } from '@dermacare/shared'
 import { z } from 'zod'
 import { findSlots, saveSlotSearch } from '../../appointments/index.ts'
 import { isShortRange, period, shortRangeError } from './period.ts'
-import { defineTool } from './tool.ts'
 
 const maxGroups = 12
 const time = z.iso.time({ precision: -1 }).optional()

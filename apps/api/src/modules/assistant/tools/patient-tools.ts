@@ -1,10 +1,10 @@
+import { defineTool } from '@dermacare/assistant'
 import { formatPhone, type FamilyMemberDto } from '@dermacare/shared'
 import { z } from 'zod'
 import { listAppointments } from '../../appointments/index.ts'
 import { listBills, listUnbilledVisits } from '../../bills/index.ts'
 import { getPatient, searchPatients } from '../../patients/index.ts'
 import { describeBill, describeBooking } from './describe.ts'
-import { defineTool } from './tool.ts'
 
 const maxPatients = 10
 const maxBookings = 20

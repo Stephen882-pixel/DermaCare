@@ -1,8 +1,8 @@
 import createError from 'http-errors'
-import type { Question } from '../../conversations/index.ts'
-import type { Connector } from '../connector.ts'
-import type { SendActionDto } from '../dtos/send-action.dto.ts'
-import type { SendMessageDto } from '../dtos/send-message.dto.ts'
+import type { Connector } from './connector.ts'
+import type { SendActionDto } from './send-action.dto.ts'
+import type { SendMessageDto } from './send-message.dto.ts'
+import type { Question } from './store.ts'
 
 export function describeMessage(
   { cards }: Connector,

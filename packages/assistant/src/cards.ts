@@ -1,6 +1,6 @@
 import { A2uiGenerator, CatalogConfig, ExpressFormatFactory, type StreamPart } from '@a2ui/agent'
-import type { AgentToRendererMessage } from '@dermacare/catalog'
-import type { Connector } from '../connector.ts'
+import type { AgentToRendererMessage } from '@a2ui/web_core/v1_0'
+import type { Connector } from './connector.ts'
 import { createIdFinder } from './card-ids.ts'
 import { findMissingData, findPaths } from './find-missing-data.ts'
 

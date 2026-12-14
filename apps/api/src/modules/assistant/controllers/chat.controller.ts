@@ -1,17 +1,22 @@
+import { createAssistant, type Connector, type Question } from '@dermacare/assistant'
 import type { ChatStreamDto } from '@dermacare/shared'
 import type { RequestHandler, Response } from 'express'
 import { isHttpError } from 'http-errors'
+import { config } from '../../../config.ts'
 import { idParamDto } from '../../../shared/dtos/id-param.dto.ts'
 import { openEventStream } from '../../../shared/event-stream.ts'
-import type { Question } from '../../conversations/index.ts'
-import type { Connector } from '../connector.ts'
-import { sendActionDto } from '../dtos/send-action.dto.ts'
-import { sendMessageDto } from '../dtos/send-message.dto.ts'
-import { createAssistant } from '../services/chat.service.ts'
-import { describeAction, describeMessage } from '../services/describe-question.ts'
+import * as conversations from '../../conversations/index.ts'
 
 export function createChatController(connector: Connector) {
-  const assistant = createAssistant(connector)
+  const assistant = createAssistant({
+    connector,
+    store: conversations,
+    model: {
+      apiKey: config.DEEPSEEK_API_KEY,
+      baseURL: config.DEEPSEEK_BASE_URL,
+      model: config.DEEPSEEK_MODEL,
+    },
+  })
 
   async function streamAnswer(res: Response, conversationId: number, question: Question) {
     const connection = new AbortController()
@@ -35,14 +40,12 @@ export function createChatController(connector: Connector) {
 
   const sendMessage: RequestHandler = async (req, res) => {
     const { id } = idParamDto.parse(req.params)
-    const message = sendMessageDto.parse(req.body)
-    await streamAnswer(res, id, describeMessage(connector, message))
+    await streamAnswer(res, id, assistant.readMessage(req.body))
   }
 
   const sendAction: RequestHandler = async (req, res) => {
     const { id } = idParamDto.parse(req.params)
-    const message = sendActionDto.parse(req.body)
-    await streamAnswer(res, id, await describeAction(connector, message))
+    await streamAnswer(res, id, await assistant.readAction(req.body))
   }
 
   return { sendMessage, sendAction }

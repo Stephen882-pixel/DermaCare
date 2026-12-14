@@ -1,3 +1,4 @@
+import { defineTool } from '@dermacare/assistant'
 import {
   clinicDay,
   type PlanChangeDto,
@@ -8,7 +9,6 @@ import {
 import { z } from 'zod'
 import { getPlan, planAbsence, planAbsenceDto, planMove } from '../../plans/index.ts'
 import { describeTime } from './describe.ts'
-import { defineTool } from './tool.ts'
 
 const statusNames: Record<PlanStatus, string> = {
   open: 'waiting for approval, nothing has changed yet',

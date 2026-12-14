@@ -1,31 +1,33 @@
-import type { AgentToRendererMessage } from '@dermacare/catalog'
-import type { ChatStreamDto } from '@dermacare/shared'
 import createError from 'http-errors'
 import type { ChatCompletionMessageParam } from 'openai/resources/chat/completions'
-import { addAnswer, addQuestion, addToolRound, type Question } from '../../conversations/index.ts'
-import type { Connector } from '../connector.ts'
+import type { Connector } from './connector.ts'
 import { createCards } from './cards.ts'
-import { readReply, type ToolCall } from './deepseek.ts'
+import { readReply, type Model, type ToolCall } from './deepseek.ts'
+import { describeAction, describeMessage } from './describe-question.ts'
 import { runTool } from './run-tool.ts'
+import { sendActionDto } from './send-action.dto.ts'
+import { sendMessageDto } from './send-message.dto.ts'
+import type { Answer as SavedAnswer, Question, Store } from './store.ts'
+import type { ChatStreamDto } from './types.ts'
 
 const maxRounds = 8
 
-type Assistant = Omit<Connector, 'cards'> & { cards: ReturnType<typeof createCards> }
-type Events<Result> = AsyncGenerator<ChatStreamDto, Result>
-type Answer = {
-  written: string
-  text: string
-  a2ui: AgentToRendererMessage[]
-  problem?: string
+type Settings = { connector: Connector; store: Store; model: Model }
+type Assistant = Omit<Connector, 'cards'> & {
+  cards: ReturnType<typeof createCards>
+  store: Store
+  model: Model
 }
+type Events<Result> = AsyncGenerator<ChatStreamDto, Result>
+type Answer = SavedAnswer & { problem?: string }
 
 async function* readTurn(
-  { tools, cards }: Assistant,
+  { tools, cards, store, model }: Assistant,
   conversationId: number,
   messages: ChatCompletionMessageParam[],
   signal: AbortSignal,
 ): Events<{ answer: Answer; toolCalls: ToolCall[] }> {
-  const reply = readReply(tools, messages, signal)
+  const reply = readReply(model, tools, messages, signal)
   const reader = cards.createReader(cards.findInResults(messages))
   const answer: Answer = { written: '', text: '', a2ui: [] }
   let isComplete = false
@@ -47,12 +49,12 @@ async function* readTurn(
       }
     }
   } finally {
-    if (!isComplete && answer.written) await addAnswer(conversationId, answer)
+    if (!isComplete && answer.written) await store.addAnswer(conversationId, answer)
   }
 }
 
 async function* correctCard(
-  { tools, cards }: Assistant,
+  { tools, cards, model }: Assistant,
   messages: ChatCompletionMessageParam[],
   answer: Answer,
   signal: AbortSignal,
@@ -60,6 +62,7 @@ async function* correctCard(
   console.warn(`A card was wrong: ${answer.problem}`)
   const correction = `The app could not show your card. ${answer.problem} Nothing of it is on the screen, so write the whole card again as a new one, without update=true. Start with <a2ui> and end with </a2ui>. Between them comes surface(...), then the data if the card has any, then root. Write no other text. If no tool returned the id for it, write nothing.`
   const reply = readReply(
+    model,
     tools,
     [
       ...messages,
@@ -101,7 +104,8 @@ async function* answerMessage(
   question: Question,
   signal: AbortSignal,
 ): Events<void> {
-  const history = (await addQuestion(
+  const { store } = assistant
+  const history = (await store.addQuestion(
     userId,
     conversationId,
     question,
@@ -110,6 +114,7 @@ async function* answerMessage(
     userId,
     callsBeforeReply: findCallsBeforeReply(history),
     usedInThisAnswer: new Set<string>(),
+    aroundTools: assistant.aroundTools ?? ((work) => work()),
   }
   const messages: ChatCompletionMessageParam[] = [
     {
@@ -132,7 +137,7 @@ async function* answerMessage(
       if (!answer.text.trim() && answer.a2ui.length === 0 && !links) break
 
       if (links) yield { type: 'text', text: links }
-      await addAnswer(conversationId, {
+      await store.addAnswer(conversationId, {
         written: answer.written || links,
         text: answer.text + links,
         a2ui: answer.a2ui,
@@ -154,7 +159,7 @@ async function* answerMessage(
       results.push(result)
       if (tool?.closesCards && !('error' in JSON.parse(result.content))) closesCards = true
     }
-    await addToolRound(conversationId, request, results, closesCards)
+    await store.addToolRound(conversationId, request, results, closesCards)
     messages.push(request, ...results)
     returnedIds.push(...assistant.cards.findInResults(results))
   }
@@ -164,9 +169,11 @@ async function* answerMessage(
   })
 }
 
-export function createAssistant(connector: Connector) {
-  const assistant = { ...connector, cards: createCards(connector.cards) }
+export function createAssistant({ connector, store, model }: Settings) {
+  const assistant = { ...connector, cards: createCards(connector.cards), store, model }
   return {
+    readMessage: (body: unknown) => describeMessage(connector, sendMessageDto.parse(body)),
+    readAction: async (body: unknown) => describeAction(connector, sendActionDto.parse(body)),
     answer: (userId: number, conversationId: number, question: Question, signal: AbortSignal) =>
       answerMessage(assistant, userId, conversationId, question, signal),
   }

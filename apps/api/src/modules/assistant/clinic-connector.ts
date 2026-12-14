@@ -1,12 +1,14 @@
+import type { Connector } from '@dermacare/assistant'
 import { cardsToUseOnce, clinicCatalog } from '@dermacare/catalog'
-import { actions } from './actions/clinic-actions.ts'
-import { cardData } from './actions/clinic-card-data.ts'
-import type { Connector } from './connector.ts'
-import { writeInstructions } from './services/instructions.ts'
+import { runAsAssistant } from '../activity/index.ts'
+import { cardData } from './actions/card-data.ts'
+import { actions } from './actions/index.ts'
+import { writeInstructions } from './instructions.ts'
 import { tools } from './tools/index.ts'
 
 export const clinicConnector: Connector = {
   tools,
+  aroundTools: runAsAssistant,
   writeInstructions,
   cards: {
     catalog: clinicCatalog,

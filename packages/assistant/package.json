@@ -1,0 +1,25 @@
+{
+  "name": "@dermacare/assistant",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./types": "./src/types.ts",
+    "./testing": "./testing/fake-deepseek.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@a2ui/agent": "0.4.0",
+    "@a2ui/web_core": "0.18.0",
+    "http-errors": "^2.0.1",
+    "openai": "^7.74.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/http-errors": "^2.0.5",
+    "vitest": "^5.1.2"
+  }
+}
