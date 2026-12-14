@@ -285,6 +285,27 @@ The card has both kinds of properties, and the difference is important:
 
 **What a message must not say** is in the instructions: no treatment, no health problem, no amount of money, and no name when it goes to several patients. Other people may read a phone. This is a rule for the model only, so it can fail. That is why a person always sees the text first.
 
+## A button that must work only once
+
+`PaymentRequest` asks a patient for money. It looks like `MessageDraft`: the assistant prepares something, and the user presses a button. But it is built in another way:
+
+|                            | `MessageDraft`                 | `PaymentRequest`                              |
+| -------------------------- | ------------------------------ | --------------------------------------------- |
+| What the card carries      | The text itself                | Only `paymentRequestId`                       |
+| Where the content is saved | In the card                    | In our database                               |
+| Who decides it is used up  | The chat, with `isOpen`        | The database, in the same step as the payment |
+| Pressed twice              | Two messages in the worst case | One payment, always                           |
+
+The difference is what happens when something goes wrong. Imagine the connection breaks right after the click. The user does not know whether it worked, and presses again. A second message is a small mistake. A second payment is not. So the request is a row in the database. The API locks the bill, checks that the request is still open, takes the payment, and marks the request as paid, all in one transaction.
+
+A request is also refused when it is out of date: when there is a newer one for the same bill, or when the patient paid something in the meantime.
+
+**The question to ask for every button: what if it is pressed twice?** If the answer is bad, the card carries an id, and the database decides.
+
+**One at a time.** For "Ask everyone to pay" the assistant first prepared seven requests, and could show one card. Now the tool refuses a second one in the same answer (`onceFor`), and the assistant says who is next.
+
+In this demo the money is there at once. Real M-Pesa answers later, after the patient typed their PIN. Then a request needs one more status, "sent and waiting", and the card shows it.
+
 ## One card for two kinds of plans
 
 "Move Peter to Thursday at 10:00" makes a plan, as when a doctor is sick: the old time, the new time, the message, and a button that carries it out. So it uses the same `ChangePlan` card. Only the sentence at the top is different. The catalog did not get a new component, and the model only had to learn when to use the one it knew.
