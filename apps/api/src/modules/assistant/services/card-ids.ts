@@ -6,6 +6,7 @@ const pageOf: Record<string, string | null> = {
   coursePlanId: '/course-plans/',
   searchId: null,
   billId: null,
+  paymentRequestId: null,
   patientId: null,
   week: null,
   bookingId: null,

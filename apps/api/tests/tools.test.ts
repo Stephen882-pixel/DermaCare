@@ -176,6 +176,7 @@ describe('the agent loop', () => {
       'get_plan',
       'plan_course',
       'get_course_plan',
+      'plan_payment_request',
     ])
     const [{ content: instructions }] = seenRequests[0].messages
     expect(instructions).toContain('Dr. Samuel Otieno, practitionerId 2')

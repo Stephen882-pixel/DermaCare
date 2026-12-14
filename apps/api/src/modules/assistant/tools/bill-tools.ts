@@ -1,5 +1,6 @@
 import { z } from 'zod'
-import { getBill, listBills, listUnbilledVisits } from '../../bills/index.ts'
+import { formatPhone } from '@dermacare/shared'
+import { getBill, listBills, listUnbilledVisits, preparePaymentRequest } from '../../bills/index.ts'
 import { describeBill, describeBooking } from './describe.ts'
 import { defineTool } from './tool.ts'
 
@@ -24,6 +25,33 @@ export const listUnpaidBills = defineTool({
       found: bills.length,
       leftToPayTogetherKes: bills.reduce((sum, { left }) => sum + left, 0),
       bills: bills.slice(0, maxBills).map(describeBill),
+    }
+  },
+})
+
+export const planPaymentRequest = defineTool({
+  name: 'plan_payment_request',
+  description:
+    'Prepare a request to a patient to pay a bill by M-Pesa. It asks for nothing yet: the user sends it with the button on the card. Without an amount it is for everything that is left to pay.',
+  working: 'Preparing the payment request',
+  input: z.object({
+    billId: z.int().positive(),
+    amountKes: z
+      .int()
+      .positive()
+      .optional()
+      .describe('Only when the user named an amount, or a part such as half'),
+  }),
+  onceFor: () => 'anyone',
+  run: async ({ billId, amountKes }, { userId }) => {
+    const { id, patient, amount, left } = await preparePaymentRequest(userId, billId, amountKes)
+    return {
+      paymentRequestId: id,
+      status: 'prepared, nothing was sent or paid yet',
+      patient: patient.name,
+      phone: formatPhone(patient.phone),
+      amountKes: amount,
+      leftToPayAfterwardsKes: left - amount,
     }
   },
 })
