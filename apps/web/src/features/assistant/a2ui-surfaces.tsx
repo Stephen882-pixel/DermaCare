@@ -19,6 +19,7 @@ import { Card } from '../../shared/ui/card.tsx'
 import { FreeTimes } from '../appointments/free-times.tsx'
 import { BillDetails } from '../bills/bill-details.tsx'
 import { CoursePlanDetails } from '../courses/course-plan-details.tsx'
+import { MessageDraft } from '../messages/message-draft.tsx'
 import { WeekOverview } from '../overview/week-overview.tsx'
 import { PatientForm } from '../patients/patient-form.tsx'
 import { PatientOverview } from '../patients/patient-overview.tsx'
@@ -79,6 +80,27 @@ const views: Record<keyof typeof clinicComponents, ReactCatalogComponent> = {
       </UsableCard>
     )
   }),
+  MessageDraft: createComponentImplementation(
+    clinicComponents.MessageDraft,
+    ({ props, context }) => (
+      <UsableCard closedText="This draft is closed. Ask again for a new one.">
+        <MessageDraft
+          bookingIds={props.bookingIds}
+          text={typeof props.text === 'string' ? props.text : ''}
+          onChange={props.setText}
+          onSent={(messages) =>
+            context.dispatchAction({
+              event: {
+                name: 'message_sent',
+                userMessage: 'Sent the message',
+                context: { messageIds: messages.map(({ id }) => id) },
+              },
+            })
+          }
+        />
+      </UsableCard>
+    ),
+  ),
   PatientForm: createComponentImplementation(clinicComponents.PatientForm, ({ props, context }) => (
     <UsableCard closedText="This form is closed. Ask again for a new one.">
       <Card aria-label="New patient">
