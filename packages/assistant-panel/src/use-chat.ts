@@ -1,9 +1,8 @@
-import type { ActionPayload, AgentToRendererMessage } from '@dermacare/catalog'
-import type { ChatMessageDto, ChatStreamDto, ConversationDto } from '@dermacare/shared'
+import type { ActionPayload, AgentToRendererMessage } from '@a2ui/web_core/v1_0'
+import type { ChatMessageDto, ChatStreamDto, ConversationDto } from '@dermacare/assistant/types'
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
-import { api, ApiError, request } from '../../shared/api.ts'
-import { readEvents } from '../../shared/read-events.ts'
+import { readEvents } from './read-events.ts'
 import type { OpenCard } from './a2ui-surfaces.tsx'
 import type { AssistantApp } from './assistant-app.ts'
 import { messagesKey, useChatMessages, useConversations } from './queries.ts'
@@ -31,9 +30,9 @@ export function findCardState(message: ChatMessageDto, exchange: Exchange | null
   return exchange.isAction ? 'closed' : 'waiting'
 }
 
-export function useChat({ queriesToRefresh }: Pick<AssistantApp, 'queriesToRefresh'>) {
+export function useChat({ request, queriesToRefresh }: AssistantApp) {
   const queryClient = useQueryClient()
-  const conversations = useConversations()
+  const conversations = useConversations(request)
   const [chosenId, setChosenId] = useState<number | null>()
   const [exchange, setExchange] = useState<Exchange | null>(null)
   const [error, setError] = useState<Error | null>(null)
@@ -42,7 +41,7 @@ export function useChat({ queriesToRefresh }: Pick<AssistantApp, 'queriesToRefre
 
   const latestId = conversations.data?.[0]?.id ?? null
   const conversationId = chosenId === undefined ? latestId : chosenId
-  const messages = useChatMessages(conversationId)
+  const messages = useChatMessages(request, conversationId)
   const savedMessages = conversationId === null ? [] : (messages.data ?? [])
   const shownMessages = savedMessages.slice(0, exchange?.earlierCount)
 
@@ -50,7 +49,8 @@ export function useChat({ queriesToRefresh }: Pick<AssistantApp, 'queriesToRefre
 
   async function findConversation() {
     if (conversationId !== null) return conversationId
-    const { id } = await api<ConversationDto>('/conversations', { method: 'POST' })
+    const response = await request('/conversations', { method: 'POST' })
+    const { id }: ConversationDto = await response.json()
     setChosenId(id)
     return id
   }
@@ -58,7 +58,7 @@ export function useChat({ queriesToRefresh }: Pick<AssistantApp, 'queriesToRefre
   async function readAnswer(path: string, body: object, signal: AbortSignal) {
     const response = await request(path, { method: 'POST', body, signal })
     for await (const event of readEvents<ChatStreamDto>(response.body!)) {
-      if (event.type === 'error') throw new ApiError({ error: event.error })
+      if (event.type === 'error') throw new Error(event.error)
       setExchange((current) => current && applyEvent(current, event))
     }
   }

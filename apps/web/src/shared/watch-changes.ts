@@ -1,5 +1,5 @@
+import { readEvents } from '@dermacare/assistant-panel'
 import type { ChangeArea, LiveChangeDto } from '@dermacare/shared'
-import { readEvents } from './read-events.ts'
 import { getSession, setSession } from './session.ts'
 
 const firstDelayMs = 1_000

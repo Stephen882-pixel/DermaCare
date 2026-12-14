@@ -1,6 +1,6 @@
 import { A2uiSurface, type ReactCatalogComponent } from '@a2ui/react'
 import { MessageProcessor, STRICT_VALIDATION, type Catalog } from '@a2ui/web_core'
-import type { ActionPayload, AgentToRendererMessage } from '@dermacare/catalog'
+import type { ActionPayload, AgentToRendererMessage } from '@a2ui/web_core/v1_0'
 import { useEffect, useMemo, type RefObject } from 'react'
 import { CardStateContext, type CardState } from './usable-card.tsx'
 

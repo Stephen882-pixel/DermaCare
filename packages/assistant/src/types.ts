@@ -7,3 +7,18 @@ export type ChatStreamDto =
   | { type: 'a2ui'; messages: AgentToRendererMessage[] }
   | { type: 'done' }
   | { type: 'error'; error: string }
+
+export type ConversationDto = {
+  id: number
+  title: string
+  createdAt: string
+}
+
+export type ChatMessageDto = {
+  id: number
+  role: 'user' | 'assistant'
+  text: string
+  a2ui: AgentToRendererMessage[]
+  isOpen: boolean
+  createdAt: string
+}

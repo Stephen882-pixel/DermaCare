@@ -1,4 +1,4 @@
-import type { ChatMessageDto } from '@dermacare/shared'
+import type { ChatMessageDto } from '@dermacare/assistant/types'
 import { ChatCards } from './chat-cards.tsx'
 import { ChatText } from './chat-text.tsx'
 import type { SurfacesProps } from './a2ui-surfaces.tsx'
@@ -12,7 +12,7 @@ export function ChatMessage({ app, role, text, a2ui, ...card }: ChatMessageProps
     <>
       {text && (
         <p className={`chat-${role}`}>
-          {role === 'assistant' ? <ChatText text={text} links={app.links} /> : text}
+          {role === 'assistant' ? <ChatText {...app} text={text} /> : text}
         </p>
       )}
       <ChatCards Cards={app.Cards} messages={a2ui} {...card} />

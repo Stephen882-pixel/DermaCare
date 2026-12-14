@@ -1,5 +1,5 @@
 import { useId, useState, type FormEvent } from 'react'
-import { Icon } from '../../shared/ui/icon.tsx'
+import { Icon } from './icon.tsx'
 import type { AssistantApp } from './assistant-app.ts'
 
 const maxLength = 2000

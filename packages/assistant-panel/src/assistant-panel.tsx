@@ -1,9 +1,8 @@
-import type { ChatMessageDto } from '@dermacare/shared'
+import type { ChatMessageDto } from '@dermacare/assistant/types'
 import { useRef } from 'react'
-import { Button } from '../../shared/ui/button.tsx'
-import { ErrorMessage } from '../../shared/ui/error-message.tsx'
-import { Icon } from '../../shared/ui/icon.tsx'
+import { Icon } from './icon.tsx'
 import type { AssistantApp } from './assistant-app.ts'
+import { ChatError } from './chat-error.tsx'
 import { ChatForm } from './chat-form.tsx'
 import { ChatMessage } from './chat-message.tsx'
 import { ChatWelcome } from './chat-welcome.tsx'
@@ -34,7 +33,11 @@ export function AssistantPanel({ app }: { app: AssistantApp }) {
       <header>
         <Icon name="sparkle" />
         <h2>Assistant</h2>
-        {!isEmpty && <Button onClick={startAgain}>New chat</Button>}
+        {!isEmpty && (
+          <button type="button" onClick={startAgain}>
+            New chat
+          </button>
+        )}
       </header>
 
       <div ref={chat} className="chat" role="log" aria-busy={exchange !== null}>
@@ -51,7 +54,7 @@ export function AssistantPanel({ app }: { app: AssistantApp }) {
                 openCardRef={openCardRef}
               />
             ))}
-            {!exchange && index === turns.length - 1 && <ErrorMessage error={error} />}
+            {!exchange && index === turns.length - 1 && <ChatError error={error} />}
           </div>
         ))}
         {exchange && (
@@ -69,7 +72,7 @@ export function AssistantPanel({ app }: { app: AssistantApp }) {
             {exchange.working && <p className="chat-working">{exchange.working}…</p>}
           </div>
         )}
-        {(exchange || turns.length === 0) && <ErrorMessage error={error} />}
+        {(exchange || turns.length === 0) && <ChatError error={error} />}
       </div>
 
       <ChatForm {...app} isAnswering={exchange !== null} onSend={send} onStop={stop} />
