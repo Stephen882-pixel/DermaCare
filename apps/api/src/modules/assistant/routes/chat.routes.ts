@@ -1,5 +1,5 @@
+import type { Connector } from '@dermacare/assistant'
 import { Router } from 'express'
-import type { Connector } from '../connector.ts'
 import { createChatController } from '../controllers/chat.controller.ts'
 
 export function createChatRoutes(connector: Connector) {

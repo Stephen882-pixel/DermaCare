@@ -1,11 +1,13 @@
 import type { Catalog, ComponentApi } from '@a2ui/web_core'
-import type { Action } from './actions/action.ts'
-import type { CardData } from './actions/card-data.ts'
-import type { Tool } from './tools/tool.ts'
+import type { Action } from './define-action.ts'
+import type { CardData } from './define-card-data.ts'
+import type { Tool } from './define-tool.ts'
 
 // Everything the assistant has to know about the app it works in.
 export type Connector = {
   tools: Tool[]
+  // For example to note in a log that the assistant did this.
+  aroundTools?: <Result>(work: () => Promise<Result>) => Promise<Result>
   writeInstructions: () => Promise<string>
   cards: {
     catalog: Catalog<ComponentApi>

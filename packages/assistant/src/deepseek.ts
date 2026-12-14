@@ -5,11 +5,12 @@ import type {
   ChatCompletionCreateParamsStreaming,
   ChatCompletionMessageParam,
 } from 'openai/resources/chat/completions'
-import { config } from '../../../config.ts'
-import type { Tool } from '../tools/tool.ts'
+import type { Tool } from './define-tool.ts'
 
 const maxAnswerTokens = 2000
 const timeoutMs = 60_000
+
+export type Model = { apiKey?: string; baseURL: string; model: string }
 
 export type ToolCall = {
   id: string
@@ -40,23 +41,24 @@ function collectToolCall(calls: ToolCall[], piece: ChatCompletionChunk.Choice.De
 }
 
 export async function* readReply(
+  { apiKey, baseURL, model }: Model,
   tools: Tool[],
   messages: ChatCompletionMessageParam[],
   signal: AbortSignal,
 ) {
-  if (!config.DEEPSEEK_API_KEY) {
+  if (!apiKey) {
     const message = 'The assistant is not set up yet: DEEPSEEK_API_KEY is missing.'
     throw createError(503, message, { expose: true })
   }
 
   const client = new OpenAI({
-    apiKey: config.DEEPSEEK_API_KEY,
-    baseURL: config.DEEPSEEK_BASE_URL,
+    apiKey,
+    baseURL,
     timeout: timeoutMs,
     maxRetries: 1,
   })
   const request = {
-    model: config.DEEPSEEK_MODEL,
+    model,
     messages,
     tools: tools.map(({ name, description, parameters }) => ({
       type: 'function',

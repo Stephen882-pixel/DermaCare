@@ -1,6 +1,6 @@
-import type { AgentToRendererMessage } from '@dermacare/catalog'
+import type { AgentToRendererMessage } from '@a2ui/web_core/v1_0'
 import type { ChatCompletionMessageParam } from 'openai/resources/chat/completions'
-import type { Connector } from '../connector.ts'
+import type { Connector } from './connector.ts'
 
 export function createIdFinder(ids: Connector['cards']['ids']) {
   function find(value: unknown): string[] {

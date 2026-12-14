@@ -1,8 +1,8 @@
+import { defineTool } from '@dermacare/assistant'
 import { z } from 'zod'
 import { formatPhone } from '@dermacare/shared'
 import { getBill, listBills, listUnbilledVisits, preparePaymentRequest } from '../../bills/index.ts'
 import { describeBill, describeBooking } from './describe.ts'
-import { defineTool } from './tool.ts'
 
 const maxBills = 40
 

@@ -1,4 +1,4 @@
-import type { AgentToRendererMessage } from '@dermacare/catalog'
+import type { Answer, Question, ToolResult } from '@dermacare/assistant'
 import createError from 'http-errors'
 import { toChatMessageDtos, toConversationDto } from '../dtos/conversation.dto.ts'
 import * as conversationRepository from '../repositories/conversation.repository.ts'
@@ -25,8 +25,6 @@ export async function listMessages(userId: number, conversationId: number, usedO
   return toChatMessageDtos(await conversationRepository.findChatEvents(conversationId), usedOnce)
 }
 
-export type Question = { shown: string; written: string; closesCards?: boolean }
-
 export async function addQuestion(
   userId: number,
   conversationId: number,
@@ -47,8 +45,6 @@ export async function addQuestion(
   return [...earlierEvents, question].map(({ modelMessage }) => modelMessage)
 }
 
-type Answer = { written: string; text: string; a2ui: AgentToRendererMessage[] }
-
 export async function addAnswer(conversationId: number, { written, text, a2ui }: Answer) {
   await conversationRepository.createChatEvent({
     conversationId,
@@ -59,12 +55,10 @@ export async function addAnswer(conversationId: number, { written, text, a2ui }:
   })
 }
 
-type ToolMessage = { role: 'tool'; tool_call_id: string; content: string }
-
 export async function addToolRound(
   conversationId: number,
   request: object,
-  results: ToolMessage[],
+  results: ToolResult[],
   closesCards: boolean,
 ) {
   await conversationRepository.createChatEvents([

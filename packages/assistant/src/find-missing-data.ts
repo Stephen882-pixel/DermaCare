@@ -1,4 +1,4 @@
-import type { AgentToRendererMessage } from '@dermacare/catalog'
+import type { AgentToRendererMessage } from '@a2ui/web_core/v1_0'
 
 const firstKey = (path = '') => path.split('/')[1]
 

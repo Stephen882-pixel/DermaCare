@@ -1,9 +1,9 @@
+import { defineTool } from '@dermacare/assistant'
 import { addDays, findMonday, formatPhone, formatWeekday, type NumbersDto } from '@dermacare/shared'
 import { z } from 'zod'
 import { getOverview } from '../../overview/index.ts'
 import { describeBooking } from './describe.ts'
 import { isShortRange, period, shortRangeError } from './period.ts'
-import { defineTool } from './tool.ts'
 
 function describeNumbers({ patientsSeen, averageWaitMinutes, missed, collected }: NumbersDto) {
   return { patientsSeen, averageWaitMinutes, didNotArrive: missed, collectedKes: collected }

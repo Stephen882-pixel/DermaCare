@@ -1,3 +1,4 @@
+import { defineAction } from '@dermacare/assistant'
 import { describeSlot } from '@dermacare/shared'
 import createError from 'http-errors'
 import { z } from 'zod'
@@ -6,7 +7,6 @@ import { repeatSlotSearch } from '../../appointments/index.ts'
 import { getMessages } from '../../messages/index.ts'
 import { getPatient } from '../../patients/index.ts'
 import { describeTime } from '../tools/describe.ts'
-import { defineAction } from './action.ts'
 
 const id = z.int32().positive()
 

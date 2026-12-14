@@ -2,23 +2,17 @@ import { Catalog, type ComponentApi } from '@a2ui/web_core'
 import { afterAll, beforeAll, beforeEach, expect, test, vi } from 'vitest'
 import { z } from 'zod'
 import { z as z3 } from 'zod/v3'
-import { sequelize } from '../src/database/sequelize.ts'
-import { defineAction } from '../src/modules/assistant/actions/action.ts'
-import { defineCardData } from '../src/modules/assistant/actions/card-data.ts'
-import type { Connector } from '../src/modules/assistant/connector.ts'
-import { createAssistant } from '../src/modules/assistant/services/chat.service.ts'
 import {
-  describeAction,
-  describeMessage,
-} from '../src/modules/assistant/services/describe-question.ts'
-import { defineTool } from '../src/modules/assistant/tools/tool.ts'
-import {
-  listMessages,
-  startConversation,
-} from '../src/modules/conversations/services/conversation.service.ts'
-import { emptyTables } from './empty-tables.ts'
-import { answerWith, fakeDeepSeek, seenRequests } from './fake-deepseek.ts'
-import { logIn } from './log-in.ts'
+  createAssistant,
+  defineAction,
+  defineCardData,
+  defineTool,
+  findOpenCard,
+  type Answer,
+  type Connector,
+  type Store,
+} from '../src/index.ts'
+import { answerWith, fakeDeepSeek, seenRequests } from '../testing/fake-deepseek.ts'
 
 // A2UI needs Zod 3. Its types do not match those of the copy inside Zod 4.
 const component = (name: string) =>
@@ -57,31 +51,41 @@ const library: Connector = {
   },
 }
 
-const assistant = createAssistant(library)
+let modelMessages: object[]
+let answers: Answer[]
+
+const store: Store = {
+  addQuestion: async (_userId, _conversationId, { written }) => {
+    modelMessages.push({ role: 'user', content: written })
+    return [...modelMessages]
+  },
+  addAnswer: async (_conversationId, answer) => {
+    modelMessages.push({ role: 'assistant', content: answer.written })
+    answers.push(answer)
+  },
+  addToolRound: async (_conversationId, request, results) => {
+    modelMessages.push(request, ...results)
+  },
+}
+const model = { apiKey: 'a-key', baseURL: 'http://localhost:5998', model: 'a-model' }
+
+const assistant = createAssistant({ connector: library, store, model })
 const findBook = { calls: [{ name: 'find_book', input: { title: 'Dune' } }] }
 const card = (root: string) => `<a2ui>\nsurface("b")\nroot = ${root}\n</a2ui>`
-let conversationId: number
 
 function ask(text: string) {
-  const question = { shown: text, written: text }
-  const { signal } = new AbortController()
-  return Array.fromAsync(assistant.answer(1, conversationId, question, signal))
+  const question = assistant.readMessage({ text })
+  return Array.fromAsync(assistant.answer(1, 1, question, new AbortController().signal))
 }
-const getAnswer = async (usedOnce = library.cards.usedOnce) =>
-  (await listMessages(1, conversationId, usedOnce)).at(-1)!
 
-beforeAll(async () => {
-  await new Promise<void>((resolve) => fakeDeepSeek.listen(5998, resolve))
-  await logIn()
-})
-beforeEach(async () => {
-  await emptyTables()
+beforeAll(() => new Promise<void>((resolve) => fakeDeepSeek.listen(5998, resolve)))
+beforeEach(() => {
   seenRequests.length = 0
-  conversationId = (await startConversation(1)).id
+  modelMessages = []
+  answers = []
 })
-afterAll(async () => {
+afterAll(() => {
   fakeDeepSeek.close()
-  await sequelize.close()
 })
 
 test('the assistant works for another app, with its tools, instructions and links', async () => {
@@ -102,7 +106,7 @@ test('it knows the cards of that app, and nothing of the clinic', async () => {
   answerWith(findBook, { pieces: [card('BookCard(7)')] })
   await ask('Show me Dune')
 
-  expect((await getAnswer()).a2ui).toMatchObject([
+  expect(answers[0].a2ui).toMatchObject([
     { createSurface: { components: [{ component: 'BookCard', bookId: 7 }] } },
   ])
   expect(seenRequests[0].messages[0].content).toContain('BookCard(bookId')
@@ -115,20 +119,23 @@ test('it checks the ids of that app', async () => {
   await ask('Show me Dune')
 
   expect(seenRequests.at(-1)!.messages.at(-1)!.content).toContain('No tool returned bookId 8')
-  expect(await getAnswer()).toMatchObject({ text: 'Here.\n\n/books/7', a2ui: [] })
+  expect(answers[0]).toMatchObject({ text: 'Here.\n\n/books/7', a2ui: [] })
 })
 
 test('it closes the cards that this app names', async () => {
   answerWith(findBook, { pieces: [card('LendForm(7)')] })
   await ask('Lend it')
+  const shown = { a2ui: answers[0].a2ui, closesCards: false }
+  const used = { a2ui: [], closesCards: true }
 
-  expect((await getAnswer()).isOpen).toBe(true)
-  expect((await getAnswer([])).isOpen).toBe(false)
+  expect(findOpenCard([shown], library.cards.usedOnce)).toBe(shown)
+  expect(findOpenCard([shown, used], library.cards.usedOnce)).toBeUndefined()
+  expect(findOpenCard([shown], [])).toBeUndefined()
 })
 
 test('it reads the forms of that app, and leaves out everything else', () => {
   const read = (data: object) =>
-    describeMessage(library, {
+    assistant.readMessage({
       text: 'And now?',
       a2uiRendererDataModel: { version: '1.0', surfaces: { form: { ...data } } },
     })
@@ -142,7 +149,7 @@ test('it reads the forms of that app, and leaves out everything else', () => {
 
 test('it understands the clicks of that app, and every click closes its card', async () => {
   const click = (name: string, context: object) =>
-    describeAction(library, { version: '1.0', action: { name, context } })
+    assistant.readAction({ version: '1.0', action: { name, context } })
 
   expect(await click('book_lent', { bookId: 7 })).toEqual({
     shown: 'Lent it',
@@ -161,4 +168,37 @@ test('it cannot use a tool of the clinic there', async () => {
   expect(seenRequests[1].messages.at(-1)!.content).toBe(
     '{"error":"There is no tool called find_patient"}',
   )
+})
+
+test('the app can do something around every tool, such as writing a log', async () => {
+  const log: string[] = []
+  const watched = createAssistant({
+    connector: {
+      ...library,
+      aroundTools: (work) => {
+        log.push('by the assistant')
+        return work()
+      },
+    },
+    store,
+    model,
+  })
+  answerWith(findBook, { pieces: ['It is in.'] })
+  const { signal } = new AbortController()
+  await Array.fromAsync(watched.answer(1, 1, watched.readMessage({ text: 'Dune?' }), signal))
+
+  expect(log).toEqual(['by the assistant'])
+})
+
+test('says so when the key is missing, without calling DeepSeek', async () => {
+  const withoutKey = createAssistant({
+    connector: library,
+    store,
+    model: { ...model, apiKey: undefined },
+  })
+  const { signal } = new AbortController()
+  const answer = withoutKey.answer(1, 1, withoutKey.readMessage({ text: 'Dune?' }), signal)
+
+  await expect(Array.fromAsync(answer)).rejects.toThrow('DEEPSEEK_API_KEY is missing')
+  expect(seenRequests).toEqual([])
 })

@@ -1,3 +1,4 @@
+import { defineTool } from '@dermacare/assistant'
 import { clinicInstant } from '@dermacare/shared'
 import createError from 'http-errors'
 import { z } from 'zod'
@@ -10,7 +11,6 @@ import {
 } from '../../appointments/index.ts'
 import { addBillItem } from '../../bills/index.ts'
 import { describeBill, describeBooking } from './describe.ts'
-import { defineTool } from './tool.ts'
 
 const messageNote =
   'No message was sent to the patient. Wambui can write one by opening the booking.'
