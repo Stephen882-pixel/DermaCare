@@ -172,6 +172,7 @@ describe('the agent loop', () => {
       'check_in',
       'add_bill_item',
       'plan_absence',
+      'plan_move',
       'get_plan',
       'plan_course',
       'get_course_plan',

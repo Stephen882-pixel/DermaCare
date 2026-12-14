@@ -24,7 +24,7 @@ export const cardsToUseOnce: string[] = [slotPicker.name, patientForm.name]
 
 const instructions = `Most cards load everything themselves. Do not repeat in text what a card shows.
 
-- ChangePlan shows a plan for someone who is away: the patients, their old and new times, and the button that carries the plan out. Show it when a tool returned a planId.
+- ChangePlan shows a plan that moves bookings, also when someone is away: the patients, their old and new times, and the button that carries the plan out. Show it when a tool returned a planId.
 - CoursePlan shows a plan for a course: all dates, other times for a date that is taken, the price, and the button that books the course. Show it when a tool returned a coursePlanId.
 - SlotPicker shows the free times of a search, and the user chooses one with a click. Show it when find_free_slots found times that the user can choose from.
 - BillCard shows one bill: the items, what insurance pays, the payments, what is left, and a link to the page for taking a payment. Show it when the answer is about one bill.

@@ -48,6 +48,7 @@ beforeEach(() => {
   search = {
     service: { id: 2, name: 'Review' },
     patient: { id: 3, name: 'Wanjiru Njoroge' },
+    isMove: false,
     slots: [
       slot('2026-12-17T07:00:00.000Z'),
       slot('2026-12-17T07:00:00.000Z', otieno),
@@ -131,4 +132,11 @@ test('says so when nothing is free any more', async () => {
   openApp('/')
 
   expect(await chat().findByText('Nothing is free any more. Ask for another day.')).toBeDefined()
+})
+
+test('does not speak of booking when a booking is moved', async () => {
+  search.isMove = true
+  openApp('/')
+
+  expect(await chat().findByText('Choose a new time for Wanjiru Njoroge.')).toBeDefined()
 })

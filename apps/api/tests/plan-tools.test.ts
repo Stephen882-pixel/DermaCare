@@ -119,7 +119,9 @@ test('explains a day that is not possible', async () => {
 
 test('the assistant has no way to carry out a plan', async () => {
   const names = tools.map(({ name }) => name)
-  expect(names.filter((name) => /approve|carry|apply|undo|send|move/.test(name))).toEqual([])
+  expect(names.filter((name) => /approve|carry|apply|undo|send|move/.test(name))).toEqual([
+    'plan_move',
+  ])
 
   await ask('plan_absence', absence)
   const [plan] = await Plan.findAll()

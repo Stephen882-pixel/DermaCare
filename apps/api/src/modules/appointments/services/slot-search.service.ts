@@ -24,6 +24,7 @@ export async function getSlotSearch(searchId: number): Promise<SlotSearchDto> {
   return {
     service: { id: service.id, name: service.name },
     patient: patient && { id: patient.id, name: patient.name },
+    isMove: search.ignoredAppointmentId !== undefined,
     slots,
   }
 }

@@ -24,7 +24,7 @@ export type PlanChangeDto = {
 
 export type PlanDto = {
   id: number
-  kind: 'absence'
+  kind: 'absence' | 'move'
   status: PlanStatus
   createdAt: string
   approvedAt: string | null
@@ -33,6 +33,6 @@ export type PlanDto = {
     from: string
     to: string
     reason: AbsenceReason
-  }
+  } | null
   changes: PlanChangeDto[]
 }

@@ -57,6 +57,7 @@ async function findProblems(moves: Move[], transaction: Transaction) {
 }
 
 async function findNewBookings({ absence, changes }: Plan, transaction: Transaction) {
+  if (!absence) return []
   await lockPractitioner(absence.practitionerId, transaction)
   const bookings = await listAppointments(
     {
@@ -111,7 +112,7 @@ export async function approvePlan(userId: number, id: number) {
       if (problems.length > 0) throw refuse(problems)
 
       await moveAll(userId, moves, transaction)
-      await setAbsenceConfirmed(plan.absenceId, true, transaction)
+      if (plan.absenceId) await setAbsenceConfirmed(plan.absenceId, true, transaction)
       await plan.update(
         { status: 'done', approvedBy: userId, approvedAt: new Date() },
         { transaction },
@@ -148,7 +149,7 @@ export async function undoPlan(userId: number, id: number) {
     const problems = await findProblems(moves, transaction)
     if (problems.length > 0) throw refuse(problems)
 
-    await setAbsenceConfirmed(plan.absenceId, false, transaction)
+    if (plan.absenceId) await setAbsenceConfirmed(plan.absenceId, false, transaction)
     await moveAll(userId, moves, transaction)
     await plan.update({ status: 'undone' }, { transaction })
     await recordActivity(userId, 'plan.undone', { planId: id }, transaction)

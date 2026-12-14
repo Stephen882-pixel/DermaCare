@@ -136,7 +136,7 @@ test('shows the old and the new time, the reason and the message', async () => {
 })
 
 test('writes the day with each time when someone is away for longer', async () => {
-  plan.absence = { ...plan.absence, to: '2026-12-18', reason: 'leave' }
+  plan.absence = { ...plan.absence!, to: '2026-12-18', reason: 'leave' }
   openApp('/plans/42')
 
   expect(
@@ -220,4 +220,17 @@ test('cancels a plan', async () => {
 
   expect(await screen.findByText(/^This plan was cancelled/)).toBeDefined()
   expect(screen.queryByRole('button', { name: /^Move/ })).toBeNull()
+})
+
+test('shows a plan without an absence, and offers no new one when it is outdated', async () => {
+  plan = { ...plan, kind: 'move', absence: null, changes: plan.changes.slice(0, 1) }
+  refusal = 'The booking of Daniel Maina has changed'
+  openApp('/plans/42')
+
+  expect(await screen.findByText('New times that were asked for at the front desk.')).toBeDefined()
+  expect(rows()).toEqual(['From Tue 15 Dec, 09:30 to Tue 15 Dec, 09:45, Dr. Njeri Kamau'])
+  await userEvent.click(screen.getByRole('button', { name: 'Move 1 and send the message' }))
+
+  expect(await screen.findByText(/it can no longer be used/)).toBeDefined()
+  expect(screen.queryByRole('button', { name: 'Make a new plan' })).toBeNull()
 })

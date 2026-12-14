@@ -162,9 +162,32 @@ describe('GET /api/slots/searches/:id', () => {
     expect(body).toMatchObject({
       service: { id: consultation, name: expect.any(String) },
       patient: { id: patientId, name },
+      isMove: false,
     })
     expect(body.slots).toEqual(await findSlots({ patientId }))
     expect(times(body.slots)[0]).toBe('08:30')
+  })
+
+  test('counts the own time of a booking as free when it is moved', async () => {
+    const { id: patientId } = await Patient.create({
+      name: 'Daniel Maina',
+      phone: '+254700000002',
+      dateOfBirth: '1981-07-02',
+      payer: 'sha',
+    })
+    const { id: ignoredAppointmentId } = await Appointment.create({
+      patientId,
+      practitionerId: otieno,
+      serviceId: consultation,
+      startsAt: new Date(at(wednesday, '08:00')),
+      endsAt: new Date(at(wednesday, '08:30')),
+    })
+    const search = { serviceId: consultation, patientId, from: wednesday, to: wednesday }
+    const searchId = await saveSlotSearch({ ...search, ignoredAppointmentId })
+
+    const { body } = await api.get(`/api/slots/searches/${searchId}`)
+    expect(body.isMove).toBe(true)
+    expect(times(body.slots)[0]).toBe('08:00')
   })
 
   test('works without a patient, and not for an unknown search', async () => {

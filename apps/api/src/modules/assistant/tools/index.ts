@@ -9,7 +9,7 @@ import { getWaitingRoom, listBookings } from './booking-tools.ts'
 import { getCoursePlanTool, planCourseTool } from './course-tools.ts'
 import { getNumbers, listMissed } from './overview-tools.ts'
 import { findPatient, getPatientDetails } from './patient-tools.ts'
-import { getPlanTool, planAbsenceTool } from './plan-tools.ts'
+import { getPlanTool, planAbsenceTool, planMoveTool } from './plan-tools.ts'
 import { findFreeSlots } from './slot-tools.ts'
 
 export const tools = [
@@ -28,6 +28,7 @@ export const tools = [
   checkInTool,
   addBillItemTool,
   planAbsenceTool,
+  planMoveTool,
   getPlanTool,
   planCourseTool,
   getCoursePlanTool,

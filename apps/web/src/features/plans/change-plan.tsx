@@ -22,8 +22,8 @@ function describeTime(startsAt: string, knownDate: string | null) {
 }
 
 export function ChangePlan({ plan }: { plan: PlanDto }) {
-  const { from, to } = plan.absence
-  const onlyDate = from === to ? from : null
+  const { absence } = plan
+  const onlyDate = absence && absence.from === absence.to ? absence.from : null
   const [edited, setEdited] = useState<PlanChangeDto>()
 
   return (

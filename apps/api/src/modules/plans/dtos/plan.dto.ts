@@ -40,7 +40,7 @@ export function toPlanDto(plan: Plan): PlanDto {
     status,
     createdAt: createdAt.toISOString(),
     approvedAt: approvedAt?.toISOString() ?? null,
-    absence: {
+    absence: absence && {
       practitionerId: absence.practitionerId,
       from: absence.fromDate,
       to: absence.toDate,

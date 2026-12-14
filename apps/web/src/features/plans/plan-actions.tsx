@@ -15,7 +15,7 @@ export function PlanActions({ plan }: { plan: PlanDto }) {
     <div className="plan-actions">
       <ErrorMessage error={planAction.error} />
       {plan.status === 'open' && <OpenPlanActions plan={plan} {...act} />}
-      {plan.status === 'outdated' && <NewPlan plan={plan} />}
+      {plan.status === 'outdated' && plan.absence && <NewPlan absence={plan.absence} />}
       {plan.status === 'done' && <UndoPlan plan={plan} {...act} />}
     </div>
   )
@@ -51,7 +51,7 @@ function OpenPlanActions({ plan, isPending, send }: ActionProps) {
   )
 }
 
-function NewPlan({ plan }: { plan: PlanDto }) {
+function NewPlan({ absence }: { absence: NonNullable<PlanDto['absence']> }) {
   const navigate = useNavigate()
   const planAbsence = usePlanAbsence()
 
@@ -62,7 +62,7 @@ function NewPlan({ plan }: { plan: PlanDto }) {
         variant="main"
         disabled={planAbsence.isPending}
         onClick={() =>
-          planAbsence.mutate(plan.absence, { onSuccess: ({ id }) => navigate(`/plans/${id}`) })
+          planAbsence.mutate(absence, { onSuccess: ({ id }) => navigate(`/plans/${id}`) })
         }
       >
         Make a new plan

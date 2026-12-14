@@ -1,4 +1,4 @@
-import type { PlanStatus } from '@dermacare/shared'
+import type { PlanDto, PlanStatus } from '@dermacare/shared'
 import {
   DataTypes,
   Model,
@@ -13,13 +13,13 @@ import { PlanChange } from './plan-change.model.ts'
 
 export class Plan extends Model<InferAttributes<Plan>, InferCreationAttributes<Plan>> {
   declare id: CreationOptional<number>
-  declare kind: 'absence'
+  declare kind: PlanDto['kind']
   declare status: CreationOptional<PlanStatus>
-  declare absenceId: number
+  declare absenceId: CreationOptional<number | null>
   declare approvedBy: CreationOptional<number | null>
   declare approvedAt: CreationOptional<Date | null>
   declare createdAt: CreationOptional<Date>
-  declare absence: NonAttribute<Absence>
+  declare absence: NonAttribute<Absence | null>
   declare changes: NonAttribute<PlanChange[]>
 }
 

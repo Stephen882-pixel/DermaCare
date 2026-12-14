@@ -6,7 +6,7 @@ import {
   type PlanTimeDto,
 } from '@dermacare/shared'
 import { z } from 'zod'
-import { getPlan, planAbsence, planAbsenceDto } from '../../plans/index.ts'
+import { getPlan, planAbsence, planAbsenceDto, planMove } from '../../plans/index.ts'
 import { describeTime } from './describe.ts'
 import { defineTool } from './tool.ts'
 
@@ -42,7 +42,7 @@ function describePlan({ id, status, absence, changes }: PlanDto) {
   return {
     planId: id,
     status: statusNames[status],
-    away: `${absence.reason}, ${absence.from} to ${absence.to}`,
+    ...(absence && { away: `${absence.reason}, ${absence.from} to ${absence.to}` }),
     summary: countChanges(changes),
     changes: changes.map(({ patient, service, from, to, reason }) => ({
       patient: patient.name,
@@ -69,10 +69,42 @@ export const planAbsenceTool = defineTool({
     describePlan(await planAbsence(userId, practitionerId, planAbsenceDto.parse(absence))),
 })
 
+const move = z.object({
+  bookingId: z.int().positive(),
+  practitionerId: z.int().positive().optional().describe('Only for a change of practitioner'),
+  date: z.iso.date().describe('The new day, as YYYY-MM-DD'),
+  time: z.iso.time({ precision: -1 }).describe('The new time, as HH:MM'),
+})
+
+export const planMoveTool = defineTool({
+  name: 'plan_move',
+  description:
+    'Prepare a plan that moves one or more bookings to times that the user chose. It changes nothing. Put everything that moves together in one plan. Not for a practitioner who is away: use plan_absence.',
+  working: 'Making a plan',
+  input: z.object({
+    moves: z
+      .array(move)
+      .min(1)
+      .max(20)
+      .refine(
+        (moves) => new Set(moves.map(({ bookingId }) => bookingId)).size === moves.length,
+        'Give each booking only once',
+      ),
+  }),
+  closesCards: true,
+  run: async ({ moves }, { userId }) =>
+    describePlan(
+      await planMove(
+        userId,
+        moves.map(({ bookingId, ...place }) => ({ appointmentId: bookingId, ...place })),
+      ),
+    ),
+})
+
 export const getPlanTool = defineTool({
   name: 'get_plan',
   description:
-    'See how a plan for someone who is away looks now, and whether it was carried out. Not for courses.',
+    'See how a plan for moving bookings looks now, and whether it was carried out. Not for courses.',
   working: 'Opening the plan',
   input: z.object({ planId: z.int().positive() }),
   run: async ({ planId }) => describePlan(await getPlan(planId)),
