@@ -68,7 +68,7 @@ The same package writes the part of the prompt that explains Express and our com
 
 ## How the API makes a card
 
-The code is in `apps/api/src/modules/assistant/services`, in `cards.ts` and `chat.service.ts`.
+The code is in `packages/assistant/src`, in `cards.ts` and `create-assistant.ts`. It works for any app: `clinic-connector.ts` in the API hands over what belongs to the clinic.
 
 1. **Teach.** `A2uiGenerator` reads the catalog and writes the part of the prompt about Express and our components (`promptSnippet`). We add it to our own instructions, which say _when_ to use a card.
 2. **Read.** The answer of the model arrives in small pieces. `openStream` separates them: normal text goes on to the chat, and a block between `<a2ui>` and `</a2ui>` becomes A2UI messages. The user never sees the block itself.
@@ -117,10 +117,10 @@ The website sends it to `POST /api/chat/:id/actions`. The whole way is a circle:
 
 1. The model writes `SlotPicker(7)`. It chose the search, but it does not list the times.
 2. The card loads search 7 from our API and draws the times that are free now.
-3. A click calls `dispatchAction` in `a2ui-surfaces.tsx`. The surface adds its own id and the time, and `use-chat.ts` sends the action.
+3. A click calls `dispatchAction` in `clinic-cards.tsx`. The surface adds its own id and the time, and `use-chat.ts` sends the action.
 4. The API checks it and lets the model continue. The answer arrives like any other answer.
 
-On the API, the code is in `describe-action.ts`. It does this:
+On the API, the code is in `actions/index.ts`. It does this:
 
 1. **Check the form.** Only actions that we know are accepted. This is Zod 4, because the message comes from a browser.
 2. **Check that it is true.** The API repeats the search. A time that was taken in the meantime, or was never offered, is refused, and the model is not asked.
@@ -139,7 +139,7 @@ On the website we do use the `userMessage`: it is the text in the chat until the
 
 **The text is from then, the card is from now.** The assistant writes "KES 4,500 is left" above the card. After the payment the card shows KES 0, because it loads the bill from our API and follows every change. The sentence stays as it was. So the model writes one short sentence, and the details belong on the card.
 
-**An id can be deep inside a result.** A plan is the result of its own tool, but a bill is often one line in the details of a patient. Our check only looked at the top of each result, and refused a correct card. `findIds` in `card-ids.ts` now looks everywhere.
+**An id can be deep inside a result.** A plan is the result of its own tool, but a bill is often one line in the details of a patient. Our check only looked at the top of each result, and refused a correct card. `card-ids.ts` now looks everywhere.
 
 **Not every answer needs a card.** `PatientCard` is for a patient as a whole: "Tell me about Daniel". For one fact, such as the phone number, the model answers in text. A card would make the user search for what they asked. We wrote this in the instructions, because it is better when it happens, but nothing breaks when it does not.
 
@@ -262,7 +262,7 @@ Choices we made here:
 - **A value that makes no sense yet is left out.** A form is often half filled in. A strict check, as for saving a patient, would refuse the question.
 - **A new form, not a changed one.** A2UI can also change the form that is on the screen, with `updateDataModel`. For that, all answers would have to share one processor, see below.
 
-**Think about privacy before you copy this.** What someone types in a form now goes to the company that runs the model, with the next question, also when they never pressed the button. Here all patients are invented. With real ones, decide first which fields the model needs, and leave out the others in `send-message.dto.ts`.
+**Think about privacy before you copy this.** What someone types in a form now goes to the company that runs the model, with the next question, also when they never pressed the button. Here all patients are invented. With real ones, decide first which fields the model needs, and leave out the others in `actions/card-data.ts`.
 
 ## A text that two people write
 
@@ -281,7 +281,7 @@ The card has both kinds of properties, and the difference is important:
 
 **No new tool.** We had planned a tool `plan_messages`. It was not needed: the model already finds bookings, and it writes the text into the card. The button sends it through our API. The fewer tools, the easier the choice for the model.
 
-**The last word is for the data, not for the instructions.** When the user had added "bring your SHA card", the model forgot it in the next version: 2 of 2 times, and 1 of 4 times with a better rule in the instructions. Then we put the rule next to the text itself, in `describe-message.ts`: "It now says: ... A new text has to keep everything it asks for." After that it was right 10 of 10 times. A rule works best close to what it is about.
+**The last word is for the data, not for the instructions.** When the user had added "bring your SHA card", the model forgot it in the next version: 2 of 2 times, and 1 of 4 times with a better rule in the instructions. Then we put the rule next to the text itself, in `actions/card-data.ts`: "It now says: ... A new text has to keep everything it asks for." After that it was right 10 of 10 times. A rule works best close to what it is about.
 
 **What a message must not say** is in the instructions: no treatment, no health problem, no amount of money, and no name when it goes to several patients. Other people may read a phone. This is a rule for the model only, so it can fail. That is why a person always sees the text first.
 
@@ -316,7 +316,7 @@ In this demo the money is there at once. Real M-Pesa answers later, after the pa
 
 ## How the website draws a card
 
-The code is in `apps/web/src/features/assistant/a2ui-surfaces.tsx`. There are three steps:
+The code is in `apps/web/src/features`: `assistant/a2ui-surfaces.tsx` works for any app, and `clinic-assistant/clinic-cards.tsx` has the views of the clinic. There are three steps:
 
 1. **Connect each component to a view.** `createComponentImplementation` takes the definition from our catalog and a React component. `ChangePlan` is drawn by `PlanDetails`, the same code as the plan page. When the catalog gets a component without a view, TypeScript reports an error.
 2. **Give the messages to a `MessageProcessor`.** It checks them and keeps the surfaces.
@@ -335,7 +335,7 @@ The second component, `CoursePlan`, took these steps:
 1. Define it in `packages/catalog`, with one property and a description for the model.
 2. Add it to `clinicComponents`, and say in the instructions of the catalog when to use it.
 3. Run the type check. It reports that the website has no view for the component.
-4. Connect it to a React component in `a2ui-surfaces.tsx`. We already had one, on the plan page.
+4. Connect it to a React component in `clinic-cards.tsx`. We already had one, on the plan page.
 5. Change the instructions of the assistant for this kind of question.
 
 Reading, checking, correcting, saving and drawing needed no new code.
