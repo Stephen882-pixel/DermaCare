@@ -2,13 +2,10 @@ import { isHttpError } from 'http-errors'
 import { isDeepStrictEqual } from 'node:util'
 import { z, ZodError } from 'zod'
 import { runAsAssistant } from '../../activity/index.ts'
-import { tools } from '../tools/index.ts'
 import type { Tool, ToolContext } from '../tools/tool.ts'
 import type { ToolCall } from './deepseek.ts'
 
 type Context = ToolContext & { callsBeforeReply: ToolCall[]; usedInThisAnswer: Set<string> }
-
-export const findTool = (name: string) => tools.find((tool) => tool.name === name)
 
 const readArguments = (call: ToolCall) => JSON.parse(call.function.arguments || '{}')
 
@@ -47,8 +44,7 @@ async function useOrAskFirst(tool: Tool, rawInput: unknown, context: Context) {
   return runAsAssistant(() => tool.run(rawInput, { userId }))
 }
 
-async function useTool(call: ToolCall, context: Context) {
-  const tool = findTool(call.function.name)
+async function useTool(tool: Tool | undefined, call: ToolCall, context: Context) {
   if (!tool) return { error: `There is no tool called ${call.function.name}` }
 
   const rawInput = readArguments(call)
@@ -62,7 +58,7 @@ async function useTool(call: ToolCall, context: Context) {
   return result
 }
 
-export async function runTool(call: ToolCall, context: Context) {
-  const result = await useTool(call, context).catch((error) => ({ error: explain(error) }))
+export async function runTool(tool: Tool | undefined, call: ToolCall, context: Context) {
+  const result = await useTool(tool, call, context).catch((error) => ({ error: explain(error) }))
   return { role: 'tool' as const, tool_call_id: call.id, content: JSON.stringify(result) }
 }
