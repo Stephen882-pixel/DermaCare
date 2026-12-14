@@ -340,6 +340,7 @@ describe('the look-up tools', () => {
 
     expect(await run('get_overview', day)).toMatchObject({
       total: { patientsSeen: 0, didNotArrive: 1, collectedKes: 0 },
+      didNotArriveAndNotBookedAgain: 1,
       days: [{ didNotArrive: 1 }],
     })
     expect(await run('list_missed', day)).toMatchObject({
@@ -355,5 +356,15 @@ describe('the look-up tools', () => {
     for (const name of ['list_bookings', 'get_overview', 'list_missed']) {
       await expect(run(name, period)).rejects.toThrow('30 days')
     }
+  })
+
+  test('name the week only for a whole one, so no other can be shown as a card', async () => {
+    const monday = next(1)
+    const sunday = addDays(monday, 6)
+
+    expect(await run('get_overview', { from: monday, to: sunday })).toMatchObject({ week: monday })
+    expect(await run('get_overview', { from: monday, to: monday })).not.toHaveProperty('week')
+    const shifted = { from: addDays(monday, 1), to: addDays(sunday, 1) }
+    expect(await run('get_overview', shifted)).not.toHaveProperty('week')
   })
 })

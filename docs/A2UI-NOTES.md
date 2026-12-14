@@ -153,16 +153,31 @@ There is only one waiting room, so `WaitingRoom()` has no properties at all. The
 
 It also means that the card always shows **now**. In a chat from yesterday it shows who is waiting today. That is right for a waiting room. For a question such as "Who was waiting yesterday?" the model has to answer without the card.
 
-**The card is as good as our page, the text only as good as our tool.** The card was right from the start. The sentence above it was not:
+**The card is as good as our page, the text only as good as our tool.** The card was right from the start. The sentence above it was not. The last card, `WeekChart`, had the same problem once:
 
-| What the model wrote                      | What was missing in the tool                         | Now         |
-| ----------------------------------------- | ---------------------------------------------------- | ----------- |
-| "32 minutes, since 22:00"                 | The time of arrival. 22:00 was the time of the visit | `arrivedAt` |
-| "Three are waiting", when there were four | The number. The model counted the list itself        | `found`     |
+| What the model wrote                      | What was missing in the tool                         | Now                             |
+| ----------------------------------------- | ---------------------------------------------------- | ------------------------------- |
+| "32 minutes, since 22:00"                 | The time of arrival. 22:00 was the time of the visit | `arrivedAt`                     |
+| "They have no new booking yet"            | Anything about new bookings. Both people had one     | `didNotArriveAndNotBookedAgain` |
+| "Three are waiting", when there were four | The number. The model counted the list itself        | `found`                         |
 
 A model fills a gap with the nearest value it has. So look at what people will ask, and give every one of those values in the result of the tool.
 
 **A chat is narrow.** On the Today page the waiting room is a wide table, in the chat it has about 350 pixels, on the same screen. A media query only knows the width of the window. `waiting-room.css` uses a container query, which looks at the width of the card itself. So one component works in both places.
+
+## A chart without numbers
+
+For "How was last week?" the model writes `WeekChart("2026-11-30")`. That is only the Monday. It could also write all the numbers into the card, and many examples of generated charts do that. We do not, for three reasons:
+
+- **They would not be checked.** A wrong bar looks as convincing as a right one. A2UI can check that 8 is a number, but not that it is the number of Monday.
+- **They cost time.** Every number is written word by word. One date is there at once.
+- **They get old.** The card adds up the week again when it is opened.
+
+Numbers in the card only make sense when no API has them, for example when the model worked something out itself.
+
+**An id does not have to be a number.** `get_overview` returns `week` only when it added up one whole week, Monday to Sunday. So the check for ids also works here: the chart is always about a week that the model has read, and the text and the chart are about the same days.
+
+**One card, one subject.** For "Compare this week with last week" the model first wrote a good comparison, and then showed the chart of one week. That is only half of the answer. The catalog now says when the card does _not_ fit, and the comparison is in text. A card for two weeks would be a component of its own.
 
 ## When a card closes
 

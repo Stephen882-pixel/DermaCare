@@ -1,0 +1,10 @@
+.week-overview {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.week-overview header p {
+  margin-top: 4px;
+  color: var(--text-quiet);
+}

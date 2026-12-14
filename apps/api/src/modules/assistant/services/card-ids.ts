@@ -7,6 +7,7 @@ const pageOf: Record<string, string | null> = {
   searchId: null,
   billId: null,
   patientId: null,
+  week: null,
 }
 
 function findIds(value: unknown): string[] {
