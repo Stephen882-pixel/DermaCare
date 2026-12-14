@@ -18,6 +18,7 @@ import {
 import { Card } from '../../shared/ui/card.tsx'
 import { FreeTimes } from '../appointments/free-times.tsx'
 import { BillDetails } from '../bills/bill-details.tsx'
+import { PaymentRequest } from '../bills/payment-request.tsx'
 import { CoursePlanDetails } from '../courses/course-plan-details.tsx'
 import { MessageDraft } from '../messages/message-draft.tsx'
 import { WeekOverview } from '../overview/week-overview.tsx'
@@ -46,6 +47,9 @@ const views: Record<keyof typeof clinicComponents, ReactCatalogComponent> = {
   )),
   BillCard: createComponentImplementation(clinicComponents.BillCard, ({ props }) => (
     <BillDetails id={String(props.billId)} />
+  )),
+  PaymentRequest: createComponentImplementation(clinicComponents.PaymentRequest, ({ props }) => (
+    <PaymentRequest id={props.paymentRequestId} />
   )),
   PatientCard: createComponentImplementation(clinicComponents.PatientCard, ({ props }) => (
     <PatientOverview id={String(props.patientId)} />

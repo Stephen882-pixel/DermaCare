@@ -8,6 +8,7 @@ const tables = [
   'plan_changes',
   'plans',
   'absences',
+  'payment_requests',
   'payments',
   'bill_items',
   'bills',

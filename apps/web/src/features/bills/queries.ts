@@ -1,4 +1,4 @@
-import type { AppointmentDto, BillDto, PaymentMethod } from '@dermacare/shared'
+import type { AppointmentDto, BillDto, PaymentMethod, PaymentRequestDto } from '@dermacare/shared'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '../../shared/api.ts'
 
@@ -25,7 +25,14 @@ export function useBill(id: string) {
   return useQuery({ queryKey: ['bills', id], queryFn: () => api<BillDto>(`/bills/${id}`) })
 }
 
-function useBillMutation<Input>(send: (input: Input) => Promise<BillDto>) {
+export function usePaymentRequest(id: number) {
+  return useQuery({
+    queryKey: ['bills', 'payment-request', id],
+    queryFn: () => api<PaymentRequestDto>(`/payment-requests/${id}`),
+  })
+}
+
+function useBillMutation<Input>(send: (input: Input) => Promise<BillDto | PaymentRequestDto>) {
   const queryClient = useQueryClient()
 
   return useMutation({
@@ -62,5 +69,11 @@ type NewPayment = { method: PaymentMethod; amount: number }
 export function useTakePayment(billId: number) {
   return useBillMutation((body: NewPayment) =>
     api<BillDto>(`/bills/${billId}/payments`, { method: 'POST', body }),
+  )
+}
+
+export function useSendPaymentRequest(id: number) {
+  return useBillMutation<void>(() =>
+    api<PaymentRequestDto>(`/payment-requests/${id}/send`, { method: 'POST' }),
   )
 }

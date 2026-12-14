@@ -58,7 +58,7 @@ export async function createBill(userId: number, appointmentId: number) {
   }
 }
 
-function changeBill(
+export function changeBill(
   userId: number,
   id: number,
   change: (bill: BillDto, transaction: Transaction) => Promise<void>,
@@ -99,16 +99,24 @@ export function removeBillItem(userId: number, billId: number, itemId: number) {
   })
 }
 
-export function takePayment(userId: number, billId: number, { method, amount }: TakePaymentDto) {
-  return changeBill(userId, billId, async ({ left, patient }, transaction) => {
-    if (amount > left) {
-      throw createError(409, `Only ${formatMoney(left)} is left to pay`)
-    }
+export async function addPayment(
+  userId: number,
+  { id: billId, left, patient }: BillDto,
+  { method, amount }: TakePaymentDto,
+  transaction: Transaction,
+) {
+  if (amount > left) throw createError(409, `Only ${formatMoney(left)} is left to pay`)
 
-    const reference = method === 'mpesa' ? await mpesa.charge(patient.phone, amount) : null
-    await billRepository.createPayment({ billId, method, amount, reference }, transaction)
-    const details = { billId, method, amount }
-    await recordActivity(userId, 'bill.payment_added', details, transaction)
+  const reference = method === 'mpesa' ? await mpesa.charge(patient.phone, amount) : null
+  const data = { billId, method, amount, reference }
+  const { id } = await billRepository.createPayment(data, transaction)
+  await recordActivity(userId, 'bill.payment_added', { billId, method, amount }, transaction)
+  return id
+}
+
+export function takePayment(userId: number, billId: number, payment: TakePaymentDto) {
+  return changeBill(userId, billId, async (bill, transaction) => {
+    await addPayment(userId, bill, payment, transaction)
   })
 }
 

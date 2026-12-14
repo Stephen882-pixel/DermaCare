@@ -75,6 +75,7 @@ let plans: Record<string, PlanDto>
 let saved: ChatMessageDto[]
 let streamed: ChatStreamDto[]
 let approved: string[]
+let isPaid: boolean
 
 const message = (id: number, a2ui: AgentToRendererMessage[] = []): ChatMessageDto => ({
   id,
@@ -91,6 +92,7 @@ beforeEach(() => {
   plans = { 42: createPlan(42, 'sick'), 43: createPlan(43, 'leave') }
   saved = []
   approved = []
+  isPaid = false
   vi.stubGlobal('fetch', async (path: string, { method }: RequestInit) => {
     const [, , area, id, action] = path.split('/')
     if (path === '/api/practitioners') {
@@ -103,6 +105,13 @@ beforeEach(() => {
       return new Response(streamed.map((event) => `data: ${JSON.stringify(event)}\n\n`).join(''))
     }
     if (path === '/api/bills/9') return Response.json(bill)
+    if (area === 'payment-requests') {
+      if (action === 'send') isPaid = true
+      const { patient, left } = bill
+      const request = { id: 3, billId: 9, patient, amount: 2000, left }
+      const paid = { status: 'paid', reference: 'SIM1', left: left - 2000 }
+      return Response.json({ ...request, ...(isPaid ? paid : { status: 'open', reference: null }) })
+    }
     if (path === '/api/bills?unpaid=true&patientId=2') return Response.json([bill])
     if (path === '/api/patients/2') {
       const details = {
@@ -172,6 +181,18 @@ test('shows a bill with its items and what is left, and leads to the payment', a
   expect(chat().getByRole('link', { name: 'Take a payment' }).getAttribute('href')).toBe(
     '/billing/9',
   )
+})
+
+test('sends a payment request once, and then shows that it is paid', async () => {
+  saved = [message(1, [card({ component: 'PaymentRequest', paymentRequestId: 3 })])]
+  openApp('/')
+
+  expect(await chat().findByRole('heading', { name: 'KES 2,000 from Daniel Maina' })).toBeDefined()
+  expect(chat().getByText(/\+254 700 000 002. KES 3,400 is left to pay after this/)).toBeDefined()
+  await userEvent.click(chat().getByRole('button', { name: 'Send payment request' }))
+
+  expect(await chat().findByText('Paid by M-Pesa, SIM1.')).toBeDefined()
+  expect(chat().queryByRole('button', { name: 'Send payment request' })).toBeNull()
 })
 
 test('shows a patient with the first bookings, but not the notes', async () => {
