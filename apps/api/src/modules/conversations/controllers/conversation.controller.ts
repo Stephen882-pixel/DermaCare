@@ -10,7 +10,9 @@ export const startConversation: RequestHandler = async (_req, res) => {
   res.status(201).json(await conversationService.startConversation(res.locals.userId))
 }
 
-export const listMessages: RequestHandler = async (req, res) => {
-  const { id } = idParamDto.parse(req.params)
-  res.json(await conversationService.listMessages(res.locals.userId, id))
+export function listMessages(cardsUsedOnce: string[]): RequestHandler {
+  return async (req, res) => {
+    const { id } = idParamDto.parse(req.params)
+    res.json(await conversationService.listMessages(res.locals.userId, id, cardsUsedOnce))
+  }
 }

@@ -1,50 +1,40 @@
 import type { AgentToRendererMessage } from '@dermacare/catalog'
 import type { ChatCompletionMessageParam } from 'openai/resources/chat/completions'
+import type { Connector } from '../connector.ts'
 
-const pageOf: Record<string, string | null> = {
-  planId: '/plans/',
-  coursePlanId: '/course-plans/',
-  searchId: null,
-  billId: null,
-  paymentRequestId: null,
-  patientId: null,
-  week: null,
-  bookingId: null,
-}
-
-function findIds(value: unknown): string[] {
-  if (typeof value !== 'object' || value === null) return []
-  return Object.entries(value).flatMap(([name, inner]) => {
-    if (name === 'bookingIds') return (inner as number[]).map((id) => `bookingId ${id}`)
-    return name in pageOf ? `${name} ${inner}` : findIds(inner)
-  })
-}
-
-export function findIdsInResults(messages: ChatCompletionMessageParam[]) {
-  return messages.flatMap(({ role, content }) =>
-    role === 'tool' ? findIds(JSON.parse(String(content))) : [],
-  )
-}
-
-export function findIdsInCards(messages: AgentToRendererMessage[]) {
-  return messages.flatMap((message) => {
-    if ('createSurface' in message) {
-      return (message.createSurface.components ?? []).flatMap(findIds)
-    }
-    if ('updateComponents' in message) {
-      return message.updateComponents.components.flatMap(findIds)
-    }
-    return []
-  })
-}
-
-export function writeLinks(returnedIds: string[], a2ui: AgentToRendererMessage[]) {
-  const shownIds = findIdsInCards(a2ui)
-  return [...new Set(returnedIds)]
-    .filter((returned) => !shownIds.includes(returned))
-    .map((returned) => {
-      const [name, id] = returned.split(' ')
-      return pageOf[name] ? `\n\n${pageOf[name]}${id}` : ''
+export function createIdFinder(ids: Connector['cards']['ids']) {
+  function find(value: unknown): string[] {
+    if (typeof value !== 'object' || value === null) return []
+    return Object.entries(value).flatMap(([name, inner]) => {
+      const single = name.replace(/s$/, '')
+      if (Array.isArray(inner) && single in ids) return inner.map((id) => `${single} ${id}`)
+      return name in ids ? `${name} ${inner}` : find(inner)
     })
-    .join('')
+  }
+
+  const findInResults = (messages: ChatCompletionMessageParam[]) =>
+    messages.flatMap(({ role, content }) =>
+      role === 'tool' ? find(JSON.parse(String(content))) : [],
+    )
+
+  const findInCards = (messages: AgentToRendererMessage[]) =>
+    messages.flatMap((message) => {
+      if ('createSurface' in message) return (message.createSurface.components ?? []).flatMap(find)
+      if ('updateComponents' in message) return message.updateComponents.components.flatMap(find)
+      return []
+    })
+
+  function writeLinks(returnedIds: string[], a2ui: AgentToRendererMessage[]) {
+    const shownIds = findInCards(a2ui)
+    return [...new Set(returnedIds)]
+      .filter((returned) => !shownIds.includes(returned))
+      .map((returned) => {
+        const [name, id] = returned.split(' ')
+        const { page } = ids[name]
+        return page ? `\n\n${page}${id}` : ''
+      })
+      .join('')
+  }
+
+  return { findInResults, findInCards, writeLinks }
 }

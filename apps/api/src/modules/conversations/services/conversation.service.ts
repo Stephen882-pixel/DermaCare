@@ -20,9 +20,9 @@ async function findConversation(userId: number, id: number) {
   return conversation
 }
 
-export async function listMessages(userId: number, conversationId: number) {
+export async function listMessages(userId: number, conversationId: number, usedOnce: string[]) {
   await findConversation(userId, conversationId)
-  return toChatMessageDtos(await conversationRepository.findChatEvents(conversationId))
+  return toChatMessageDtos(await conversationRepository.findChatEvents(conversationId), usedOnce)
 }
 
 export type Question = { shown: string; written: string; closesCards?: boolean }
