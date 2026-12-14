@@ -1,15 +1,16 @@
 import { useId, useState, type FormEvent } from 'react'
 import { Icon } from '../../shared/ui/icon.tsx'
+import type { AssistantApp } from './assistant-app.ts'
 
 const maxLength = 2000
 
-type ChatFormProps = {
+type ChatFormProps = Pick<AssistantApp, 'hint' | 'placeholder'> & {
   isAnswering: boolean
   onSend: (question: string) => void
   onStop: () => void
 }
 
-export function ChatForm({ isAnswering, onSend, onStop }: ChatFormProps) {
+export function ChatForm({ hint, placeholder, isAnswering, onSend, onStop }: ChatFormProps) {
   const id = useId()
   const [text, setText] = useState('')
 
@@ -22,13 +23,11 @@ export function ChatForm({ isAnswering, onSend, onStop }: ChatFormProps) {
 
   return (
     <form className="chat-form" onSubmit={submit}>
-      <label htmlFor={id}>
-        It never gives medical advice. Do not enter details of real people.
-      </label>
+      <label htmlFor={id}>{hint}</label>
       <div>
         <input
           id={id}
-          placeholder="Ask or tell DermaCare"
+          placeholder={placeholder}
           autoComplete="off"
           maxLength={maxLength}
           value={text}
