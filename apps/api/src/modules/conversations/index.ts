@@ -1,4 +1,4 @@
-export { conversationRoutes } from './routes/conversation.routes.ts'
+export { createConversationRoutes } from './routes/conversation.routes.ts'
 export {
   addAnswer,
   addQuestion,

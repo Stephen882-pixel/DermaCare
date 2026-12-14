@@ -5,8 +5,11 @@ import {
   startConversation,
 } from '../controllers/conversation.controller.ts'
 
-export const conversationRoutes = Router()
+export function createConversationRoutes(cardsUsedOnce: string[]) {
+  const routes = Router()
 
-conversationRoutes.get('/', listConversations)
-conversationRoutes.post('/', startConversation)
-conversationRoutes.get('/:id/messages', listMessages)
+  routes.get('/', listConversations)
+  routes.post('/', startConversation)
+  routes.get('/:id/messages', listMessages(cardsUsedOnce))
+  return routes
+}

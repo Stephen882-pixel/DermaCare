@@ -7,21 +7,17 @@ import type { Question } from '../../conversations/index.ts'
 import { clinicConnector } from '../clinic-connector.ts'
 import { sendActionDto } from '../dtos/send-action.dto.ts'
 import { sendMessageDto } from '../dtos/send-message.dto.ts'
-import { answerMessage } from '../services/chat.service.ts'
+import { createAssistant } from '../services/chat.service.ts'
 import { describeAction } from '../services/describe-action.ts'
 import { describeMessage } from '../services/describe-message.ts'
+
+const assistant = createAssistant(clinicConnector)
 
 async function streamAnswer(res: Response, conversationId: number, question: Question) {
   const connection = new AbortController()
   res.on('close', () => connection.abort())
 
-  const events = answerMessage(
-    clinicConnector,
-    res.locals.userId,
-    conversationId,
-    question,
-    connection.signal,
-  )
+  const events = assistant.answer(res.locals.userId, conversationId, question, connection.signal)
   const first = await events.next()
   const send = openEventStream<ChatStreamDto>(res)
 
