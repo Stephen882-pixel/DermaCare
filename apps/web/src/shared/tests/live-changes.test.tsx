@@ -1,8 +1,8 @@
 import type { ChangeArea } from '@dermacare/shared'
 import { cleanup, screen } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
-import { getSession, setSession } from '../src/shared/session.ts'
-import { openApp } from './open-app.tsx'
+import { getSession, setSession } from '../session.ts'
+import { openApp } from '../../../testing/open-app.tsx'
 
 type Stream = { send: (text: string) => void; close: () => void; signal: AbortSignal }
 

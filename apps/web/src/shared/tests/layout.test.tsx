@@ -1,8 +1,8 @@
 import { cleanup, screen } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
-import { setSession } from '../src/shared/session.ts'
-import { openApp } from './open-app.tsx'
+import { setSession } from '../session.ts'
+import { openApp } from '../../../testing/open-app.tsx'
 
 beforeEach(() => {
   const numbers = { patientsSeen: 0, averageWaitMinutes: null, missed: 0, collected: 0 }

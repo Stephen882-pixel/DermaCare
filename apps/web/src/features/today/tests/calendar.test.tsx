@@ -2,8 +2,8 @@ import type { AppointmentDto, AppointmentStatus, PractitionerDto } from '@dermac
 import { cleanup, screen, within } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
-import { setSession } from '../src/shared/session.ts'
-import { openApp } from './open-app.tsx'
+import { setSession } from '../../../shared/session.ts'
+import { openApp } from '../../../../testing/open-app.tsx'
 
 const monday = '2026-12-14'
 const hours = { isoWeekday: 1, startsAt: '08:00', endsAt: '17:00' }

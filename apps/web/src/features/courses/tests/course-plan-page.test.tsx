@@ -2,8 +2,8 @@ import type { CoursePlanDto } from '@dermacare/shared'
 import { cleanup, screen } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
-import { setSession } from '../src/shared/session.ts'
-import { openApp } from './open-app.tsx'
+import { setSession } from '../../../shared/session.ts'
+import { openApp } from '../../../../testing/open-app.tsx'
 
 const times = ['2026-12-19T07:00:00.000Z', '2027-01-16T07:00:00.000Z']
 const laser = { id: 7, name: 'Laser session' }

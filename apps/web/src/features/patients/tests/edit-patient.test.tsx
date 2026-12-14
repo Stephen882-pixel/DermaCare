@@ -2,8 +2,8 @@ import type { PatientDto } from '@dermacare/shared'
 import { cleanup, screen, within } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
-import { setSession } from '../src/shared/session.ts'
-import { openApp } from './open-app.tsx'
+import { setSession } from '../../../shared/session.ts'
+import { openApp } from '../../../../testing/open-app.tsx'
 
 const brian: PatientDto = {
   id: 4,

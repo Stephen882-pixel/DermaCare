@@ -1,9 +1,9 @@
 import { cleanup, screen } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
-import { getSession, setSession } from '../src/shared/session.ts'
-import { openApp } from './open-app.tsx'
-import { api } from '../src/shared/api.ts'
+import { getSession, setSession } from '../../../shared/session.ts'
+import { openApp } from '../../../../testing/open-app.tsx'
+import { api } from '../../../shared/api.ts'
 
 const session = {
   token: 'a-token',
