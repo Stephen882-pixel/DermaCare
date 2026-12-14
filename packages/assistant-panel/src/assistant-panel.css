@@ -1,3 +1,17 @@
+/* What the panel needs from a page, so it looks the same on any website. */
+:where(.assistant),
+:where(.assistant) :is(*, ::before, ::after) {
+  box-sizing: border-box;
+}
+
+:where(.assistant) :is(h2, h3, h4, p) {
+  margin: 0;
+}
+
+:where(.assistant) :is(button, input, select, textarea) {
+  font: inherit;
+}
+
 .assistant {
   position: sticky;
   top: 0;
@@ -6,6 +20,7 @@
   height: 100vh;
   border-left: 1px solid var(--line);
   background: var(--surface);
+  color: var(--text);
 }
 
 .assistant > header {
@@ -21,6 +36,22 @@
 .assistant > header h2 {
   flex: 1;
   color: var(--text);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.assistant > header button {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.assistant > header button:hover {
+  background: var(--ground);
 }
 
 .chat {
@@ -73,11 +104,17 @@
   background: var(--main);
   color: var(--surface);
   font-weight: 600;
+  text-decoration: none;
 }
 
 .chat-link:hover {
   background: var(--main-dark);
   color: var(--surface);
+}
+
+.chat-error {
+  color: var(--danger);
+  font-weight: 600;
 }
 
 .chat-working {

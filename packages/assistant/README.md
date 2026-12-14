@@ -36,4 +36,4 @@ for await (const event of assistant.answer(userId, conversationId, question, sig
 
 `readMessage` and `readAction` check what the browser sent. `testing/fake-deepseek.ts` answers instead of the real model in tests.
 
-The chat panel of the website is still in `apps/web/src/features/assistant`.
+The chat panel for the website is in `packages/assistant-panel`.

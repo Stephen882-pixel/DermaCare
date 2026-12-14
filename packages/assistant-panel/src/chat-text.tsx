@@ -1,9 +1,8 @@
-import { Link } from 'react-router'
 import type { AssistantApp } from './assistant-app.ts'
 
-type ChatTextProps = { text: string; links: AssistantApp['links'] }
+type ChatTextProps = { text: string } & Pick<AssistantApp, 'links' | 'Link'>
 
-export function ChatText({ text, links }: ChatTextProps) {
+export function ChatText({ text, links, Link }: ChatTextProps) {
   if (links.length === 0) return text
   const pages = new RegExp(`((?:${links.map(({ path }) => path).join('|')})\\d+)`)
 

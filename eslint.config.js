@@ -8,17 +8,20 @@ export default defineConfig(
   { ignores: ['**/dist'] },
   js.configs.recommended,
   tseslint.configs.recommended,
-  { files: ['apps/web/**'], extends: [reactHooks.configs.flat.recommended] },
   {
-    files: ['packages/assistant/**'],
+    files: ['apps/web/**', 'packages/assistant-panel/**'],
+    extends: [reactHooks.configs.flat.recommended],
+  },
+  {
+    files: ['packages/assistant/**', 'packages/assistant-panel/**'],
     rules: {
       'no-restricted-imports': [
         'error',
         {
           patterns: [
             {
-              group: ['@dermacare/*', '**/apps/**'],
-              message: 'The assistant works for any app. Let the connector hand this over.',
+              regex: '^@dermacare/(?!assistant/types$)|/apps/',
+              message: 'The assistant works for any app. Let the app hand this over.',
             },
           ],
         },

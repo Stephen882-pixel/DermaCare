@@ -316,7 +316,7 @@ In this demo the money is there at once. Real M-Pesa answers later, after the pa
 
 ## How the website draws a card
 
-The code is in `apps/web/src/features`: `assistant/a2ui-surfaces.tsx` works for any app, and `clinic-assistant/clinic-cards.tsx` has the views of the clinic. There are three steps:
+`packages/assistant-panel/src/a2ui-surfaces.tsx` works for any app, and `apps/web/src/features/clinic-assistant/clinic-cards.tsx` has the views of the clinic. There are three steps:
 
 1. **Connect each component to a view.** `createComponentImplementation` takes the definition from our catalog and a React component. `ChangePlan` is drawn by `PlanDetails`, the same code as the plan page. When the catalog gets a component without a view, TypeScript reports an error.
 2. **Give the messages to a `MessageProcessor`.** It checks them and keeps the surfaces.

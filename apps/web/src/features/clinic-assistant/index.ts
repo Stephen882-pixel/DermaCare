@@ -1,7 +1,12 @@
+import type { AssistantApp } from '@dermacare/assistant-panel'
 import { lazy } from 'react'
-import type { AssistantApp } from '../assistant/index.ts'
+import { Link } from 'react-router'
+import { request } from '../../shared/api.ts'
+import { ClinicGreeting } from './clinic-greeting.tsx'
 
 export const clinicApp: AssistantApp = {
+  request,
+  Greeting: ClinicGreeting,
   introduction:
     'I can look things up, book and cancel, check patients in, and prepare a plan for a course or when someone is away.',
   suggestions: [
@@ -17,6 +22,7 @@ export const clinicApp: AssistantApp = {
     { path: '/plans/', label: 'Open the plan' },
     { path: '/course-plans/', label: 'Open the plan' },
   ],
+  Link,
   queriesToRefresh: ['slots'],
   Cards: lazy(() => import('./clinic-cards.tsx')),
 }

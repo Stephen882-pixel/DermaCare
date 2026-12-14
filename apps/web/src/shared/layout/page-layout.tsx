@@ -1,5 +1,5 @@
+import { AssistantPanel } from '@dermacare/assistant-panel'
 import { Outlet } from 'react-router'
-import { AssistantPanel } from '../../features/assistant/index.ts'
 import { clinicApp } from '../../features/clinic-assistant/index.ts'
 import { useLiveChanges } from '../use-live-changes.ts'
 import { MainMenu } from './main-menu.tsx'
