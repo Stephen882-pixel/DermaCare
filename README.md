@@ -84,3 +84,12 @@ npm run lint
 npm run typecheck
 npm test
 ```
+
+Every module of the API (`apps/api/src/modules`) and every feature of the website (`apps/web/src/features`) has its own `tests` folder. Run one of them with a part of its path:
+
+```sh
+npm test -w apps/api -- modules/bills
+npm test -w apps/web -- features/patients
+```
+
+What the tests share, such as logging in, is in `apps/api/testing` and `apps/web/testing`.
