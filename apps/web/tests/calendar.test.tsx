@@ -41,6 +41,7 @@ let appointments: AppointmentDto[]
 const requested: string[] = []
 
 beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-10T10:00:00+03:00') })
   setSession({ token: 'a-token', user: { id: 1, name: 'Wambui Kariuki', email: 'w@x.example' } })
   practitioners = [practitioner(1, 'Dr. Njeri Kamau'), practitioner(2, 'Dr. Samuel Otieno')]
   appointments = []
@@ -53,6 +54,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup()
   setSession(null)
+  vi.useRealTimers()
 })
 
 test('shows each booking at its time, under its practitioner', async () => {
