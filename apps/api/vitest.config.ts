@@ -8,6 +8,6 @@ process.env.DEEPSEEK_BASE_URL = 'http://localhost:5998'
 export default defineConfig({
   test: {
     fileParallelism: false,
-    globalSetup: './tests/global-setup.ts',
+    globalSetup: './testing/global-setup.ts',
   },
 })
