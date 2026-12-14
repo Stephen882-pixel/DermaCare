@@ -20,6 +20,7 @@ export type ActivityAction =
   | 'bill.created'
   | 'bill.item_added'
   | 'bill.item_removed'
+  | 'bill.payment_prepared'
   | 'bill.payment_added'
   | 'course.planned'
   | 'course.booked'

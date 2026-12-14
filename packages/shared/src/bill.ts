@@ -38,6 +38,16 @@ export type BillDto = {
   left: number
 }
 
+export type PaymentRequestDto = {
+  id: number
+  billId: number
+  patient: { id: number; name: string; phone: string }
+  amount: number
+  left: number
+  status: 'open' | 'paid' | 'outdated'
+  reference: string | null
+}
+
 export function formatAmount(shillings: number) {
   return shillings.toLocaleString('en-KE')
 }
