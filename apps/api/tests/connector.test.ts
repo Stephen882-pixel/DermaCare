@@ -3,8 +3,14 @@ import { afterAll, beforeAll, beforeEach, expect, test, vi } from 'vitest'
 import { z } from 'zod'
 import { z as z3 } from 'zod/v3'
 import { sequelize } from '../src/database/sequelize.ts'
+import { defineAction } from '../src/modules/assistant/actions/action.ts'
+import { defineCardData } from '../src/modules/assistant/actions/card-data.ts'
 import type { Connector } from '../src/modules/assistant/connector.ts'
 import { createAssistant } from '../src/modules/assistant/services/chat.service.ts'
+import {
+  describeAction,
+  describeMessage,
+} from '../src/modules/assistant/services/describe-question.ts'
 import { defineTool } from '../src/modules/assistant/tools/tool.ts'
 import {
   listMessages,
@@ -36,6 +42,18 @@ const library: Connector = {
     ]),
     usedOnce: ['LendForm'],
     ids: { bookId: { page: '/books/' } },
+    data: {
+      reader: defineCardData({
+        input: z.string().min(1),
+        describe: (reader) => `The form is for ${reader}.`,
+      }),
+    },
+  },
+  actions: {
+    book_lent: defineAction({
+      input: z.object({ bookId: z.int() }),
+      describe: async ({ bookId }) => ({ shown: 'Lent it', written: `I lent bookId ${bookId}.` }),
+    }),
   },
 }
 
@@ -106,6 +124,34 @@ test('it closes the cards that this app names', async () => {
 
   expect((await getAnswer()).isOpen).toBe(true)
   expect((await getAnswer([])).isOpen).toBe(false)
+})
+
+test('it reads the forms of that app, and leaves out everything else', () => {
+  const read = (data: object) =>
+    describeMessage(library, {
+      text: 'And now?',
+      a2uiRendererDataModel: { version: '1.0', surfaces: { form: { ...data } } },
+    })
+
+  expect(read({ reader: 'Asha', patient: { name: 'Daniel' } })).toEqual({
+    shown: 'And now?',
+    written: 'And now?\n\nThe form is for Asha.',
+  })
+  expect(read({ reader: '' }).written).toBe('And now?')
+})
+
+test('it understands the clicks of that app, and every click closes its card', async () => {
+  const click = (name: string, context: object) =>
+    describeAction(library, { version: '1.0', action: { name, context } })
+
+  expect(await click('book_lent', { bookId: 7 })).toEqual({
+    shown: 'Lent it',
+    written: 'I lent bookId 7.',
+    closesCards: true,
+  })
+  await expect(click('book_lent', { bookId: 'x' })).rejects.toThrow('expected number')
+  await expect(click('choose_time', {})).rejects.toThrow('This action does not exist')
+  await expect(click('toString', {})).rejects.toThrow('This action does not exist')
 })
 
 test('it cannot use a tool of the clinic there', async () => {

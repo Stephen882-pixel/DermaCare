@@ -1,7 +1,12 @@
 import { Router } from 'express'
-import { sendAction, sendMessage } from '../controllers/chat.controller.ts'
+import type { Connector } from '../connector.ts'
+import { createChatController } from '../controllers/chat.controller.ts'
 
-export const chatRoutes = Router()
+export function createChatRoutes(connector: Connector) {
+  const { sendMessage, sendAction } = createChatController(connector)
+  const routes = Router()
 
-chatRoutes.post('/:id/messages', sendMessage)
-chatRoutes.post('/:id/actions', sendAction)
+  routes.post('/:id/messages', sendMessage)
+  routes.post('/:id/actions', sendAction)
+  return routes
+}
