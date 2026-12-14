@@ -8,13 +8,15 @@ const pageOf: Record<string, string | null> = {
   billId: null,
   patientId: null,
   week: null,
+  bookingId: null,
 }
 
 function findIds(value: unknown): string[] {
   if (typeof value !== 'object' || value === null) return []
-  return Object.entries(value).flatMap(([name, inner]) =>
-    name in pageOf ? `${name} ${inner}` : findIds(inner),
-  )
+  return Object.entries(value).flatMap(([name, inner]) => {
+    if (name === 'bookingIds') return (inner as number[]).map((id) => `bookingId ${id}`)
+    return name in pageOf ? `${name} ${inner}` : findIds(inner)
+  })
 }
 
 export function findIdsInResults(messages: ChatCompletionMessageParam[]) {

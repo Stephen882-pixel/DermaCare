@@ -13,11 +13,17 @@ const patientRegistered = z.object({
   context: z.object({ patientId: id }),
 })
 
+const messageSent = z.object({
+  name: z.literal('message_sent'),
+  context: z.object({ messageIds: z.array(id).min(1).max(50) }),
+})
+
 export const sendActionDto = z.object({
   version: z.literal('1.0'),
-  action: z.discriminatedUnion('name', [chooseTime, patientRegistered]),
+  action: z.discriminatedUnion('name', [chooseTime, patientRegistered, messageSent]),
 })
 
 export type SendActionDto = z.infer<typeof sendActionDto>
 export type ChosenTime = z.infer<typeof chooseTime>['context']
 export type RegisteredPatient = z.infer<typeof patientRegistered>['context']
+export type SentMessages = z.infer<typeof messageSent>['context']

@@ -2,8 +2,14 @@ import { describeSlot } from '@dermacare/shared'
 import createError from 'http-errors'
 import { repeatSlotSearch } from '../../appointments/index.ts'
 import type { Question } from '../../conversations/index.ts'
+import { getMessages } from '../../messages/index.ts'
 import { getPatient } from '../../patients/index.ts'
-import type { ChosenTime, RegisteredPatient, SendActionDto } from '../dtos/send-action.dto.ts'
+import type {
+  ChosenTime,
+  RegisteredPatient,
+  SendActionDto,
+  SentMessages,
+} from '../dtos/send-action.dto.ts'
 import { describeTime } from '../tools/describe.ts'
 
 async function describeChosenTime(chosen: ChosenTime): Promise<Question> {
@@ -35,8 +41,20 @@ async function describeRegistered({ patientId }: RegisteredPatient): Promise<Que
   }
 }
 
+async function describeSent({ messageIds }: SentMessages): Promise<Question> {
+  const messages = await getMessages(messageIds)
+  if (messages.length === 0) throw createError(404, 'Message not found')
+  const names = messages.map(({ patient }) => patient.name)
+  const recipients = names.length > 3 ? `${names.length} patients` : names.join(', ')
+  return {
+    closesCards: true,
+    shown: `Sent the message to ${recipients}`,
+    written: `I sent this message to ${names.join(', ')} with the card: ${JSON.stringify(messages[0].text)}. If I asked for something else, go on with it now. If not, only say in one short sentence that it is sent.`,
+  }
+}
+
 export function describeAction({ action }: SendActionDto) {
-  return action.name === 'choose_time'
-    ? describeChosenTime(action.context)
-    : describeRegistered(action.context)
+  if (action.name === 'choose_time') return describeChosenTime(action.context)
+  if (action.name === 'patient_registered') return describeRegistered(action.context)
+  return describeSent(action.context)
 }
