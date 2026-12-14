@@ -4,8 +4,10 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
 import { api, ApiError, request } from '../../shared/api.ts'
 import { readEvents } from '../../shared/read-events.ts'
-import type { CardState, OpenCard } from './a2ui-surfaces.tsx'
+import type { OpenCard } from './a2ui-surfaces.tsx'
+import type { AssistantApp } from './assistant-app.ts'
 import { messagesKey, useChatMessages, useConversations } from './queries.ts'
+import type { CardState } from './usable-card.tsx'
 
 type Exchange = {
   question: string
@@ -29,7 +31,7 @@ export function findCardState(message: ChatMessageDto, exchange: Exchange | null
   return exchange.isAction ? 'closed' : 'waiting'
 }
 
-export function useChat() {
+export function useChat({ queriesToRefresh }: Pick<AssistantApp, 'queriesToRefresh'>) {
   const queryClient = useQueryClient()
   const conversations = useConversations()
   const [chosenId, setChosenId] = useState<number | null>()
@@ -85,7 +87,7 @@ export function useChat() {
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: messagesKey(id) }),
       queryClient.invalidateQueries({ queryKey: ['conversations'] }),
-      queryClient.invalidateQueries({ queryKey: ['slots'] }),
+      ...queriesToRefresh.map((name) => queryClient.invalidateQueries({ queryKey: [name] })),
     ])
     setExchange(null)
   }

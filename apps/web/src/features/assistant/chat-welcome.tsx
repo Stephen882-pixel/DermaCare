@@ -1,14 +1,7 @@
 import { formatTime } from '@dermacare/shared'
 import { useNow } from '../../shared/use-now.ts'
 import { useSession } from '../../shared/session.ts'
-
-const suggestions = [
-  'Dr. Otieno is sick tomorrow, sort out his patients',
-  'Book six laser sessions for Wanjiru Njoroge, on Saturdays at 10',
-  'Can Daniel Maina go home?',
-  'Who still has to pay?',
-  'How was last week?',
-]
+import type { AssistantApp } from './assistant-app.ts'
 
 function findGreeting(now: Date) {
   const time = formatTime(now)
@@ -16,7 +9,11 @@ function findGreeting(now: Date) {
   return time < '17:00' ? 'Good afternoon' : 'Good evening'
 }
 
-export function ChatWelcome({ onAsk }: { onAsk: (question: string) => void }) {
+type ChatWelcomeProps = Pick<AssistantApp, 'introduction' | 'suggestions'> & {
+  onAsk: (question: string) => void
+}
+
+export function ChatWelcome({ introduction, suggestions, onAsk }: ChatWelcomeProps) {
   const now = useNow()
   const firstName = useSession()?.user.name.split(' ')[0]
 
@@ -25,10 +22,7 @@ export function ChatWelcome({ onAsk }: { onAsk: (question: string) => void }) {
       <p className="chat-greeting">
         {findGreeting(now)}, {firstName}.
       </p>
-      <p>
-        I can look things up, book and cancel, check patients in, and prepare a plan for a course or
-        when someone is away.
-      </p>
+      <p>{introduction}</p>
       <h3>Try asking</h3>
       {suggestions.map((question) => (
         <button key={question} type="button" onClick={() => onAsk(question)}>

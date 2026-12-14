@@ -1,15 +1,20 @@
 import { Link } from 'react-router'
+import type { AssistantApp } from './assistant-app.ts'
 
-const planPath = /(\/(?:course-)?plans\/\d+)/
+type ChatTextProps = { text: string; links: AssistantApp['links'] }
 
-export function ChatText({ text }: { text: string }) {
-  return text.split(planPath).map((part, index) =>
-    planPath.test(part) ? (
+export function ChatText({ text, links }: ChatTextProps) {
+  if (links.length === 0) return text
+  const pages = new RegExp(`((?:${links.map(({ path }) => path).join('|')})\\d+)`)
+
+  return text.split(pages).map((part, index) => {
+    const link = links.find(({ path }) => part.startsWith(path) && pages.test(part))
+    return link ? (
       <Link key={index} to={part} className="chat-link">
-        Open the plan
+        {link.label}
       </Link>
     ) : (
       part
-    ),
-  )
+    )
+  })
 }
