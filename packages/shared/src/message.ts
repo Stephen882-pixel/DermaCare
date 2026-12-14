@@ -1,9 +1,15 @@
-export type MessageKind = 'booked' | 'moved' | 'cancelled' | 'correction'
+export type MessageKind = 'booked' | 'moved' | 'cancelled' | 'correction' | 'other'
 
 export type MessageDraftDto = {
   kind: MessageKind
   phone: string
   text: string
+}
+
+export type RecipientDto = {
+  appointmentId: number
+  patient: { id: number; name: string }
+  phone: string
 }
 
 export type MessageDto = MessageDraftDto & {
