@@ -3,11 +3,11 @@ import type { ChatStreamDto } from '@dermacare/shared'
 import createError from 'http-errors'
 import type { ChatCompletionMessageParam } from 'openai/resources/chat/completions'
 import { addAnswer, addQuestion, addToolRound, type Question } from '../../conversations/index.ts'
+import type { Connector } from '../connector.ts'
 import { findIdsInResults, writeLinks } from './card-ids.ts'
 import { cardInstructions, createCardReader } from './cards.ts'
 import { readReply, type ToolCall } from './deepseek.ts'
-import { writeInstructions } from './instructions.ts'
-import { findTool, runTool } from './run-tool.ts'
+import { runTool } from './run-tool.ts'
 
 const maxRounds = 8
 
@@ -20,11 +20,12 @@ type Answer = {
 }
 
 async function* readTurn(
+  { tools }: Connector,
   conversationId: number,
   messages: ChatCompletionMessageParam[],
   signal: AbortSignal,
 ): Events<{ answer: Answer; toolCalls: ToolCall[] }> {
-  const reply = readReply(messages, signal)
+  const reply = readReply(tools, messages, signal)
   const reader = createCardReader(findIdsInResults(messages))
   const answer: Answer = { written: '', text: '', a2ui: [] }
   let isComplete = false
@@ -51,6 +52,7 @@ async function* readTurn(
 }
 
 async function* correctCard(
+  { tools }: Connector,
   messages: ChatCompletionMessageParam[],
   answer: Answer,
   signal: AbortSignal,
@@ -58,6 +60,7 @@ async function* correctCard(
   console.warn(`A card was wrong: ${answer.problem}`)
   const correction = `The app could not show your card. ${answer.problem} Nothing of it is on the screen, so write the whole card again as a new one, without update=true. Start with <a2ui> and end with </a2ui>. Between them comes surface(...), then the data if the card has any, then root. Write no other text. If no tool returned the id for it, write nothing.`
   const reply = readReply(
+    tools,
     [
       ...messages,
       { role: 'assistant', content: answer.written },
@@ -92,6 +95,7 @@ function findCallsBeforeReply(history: ChatCompletionMessageParam[]): ToolCall[]
 }
 
 export async function* answerMessage(
+  connector: Connector,
   userId: number,
   conversationId: number,
   question: Question,
@@ -108,18 +112,19 @@ export async function* answerMessage(
     usedInThisAnswer: new Set<string>(),
   }
   const messages: ChatCompletionMessageParam[] = [
-    { role: 'system', content: `${await writeInstructions()}\n\n${cardInstructions}` },
+    { role: 'system', content: `${await connector.writeInstructions()}\n\n${cardInstructions}` },
     ...history,
   ]
 
   const returnedIds: string[] = []
 
   for (let round = 0; round < maxRounds; round++) {
-    const { answer, toolCalls } = yield* readTurn(conversationId, messages, signal)
+    const { answer, toolCalls } = yield* readTurn(connector, conversationId, messages, signal)
 
     if (toolCalls.length === 0) {
       if (signal.aborted && !answer.written) return
-      if (answer.problem && answer.a2ui.length === 0) yield* correctCard(messages, answer, signal)
+      if (answer.problem && answer.a2ui.length === 0)
+        yield* correctCard(connector, messages, answer, signal)
       const links = writeLinks(returnedIds, answer.a2ui)
       if (!answer.text.trim() && answer.a2ui.length === 0 && !links) break
 
@@ -140,9 +145,9 @@ export async function* answerMessage(
     const results = []
     let closesCards = false
     for (const call of toolCalls) {
-      const tool = findTool(call.function.name)
+      const tool = connector.tools.find(({ name }) => name === call.function.name)
       yield { type: 'working', text: tool?.working ?? 'Working' }
-      const result = await runTool(call, toolContext)
+      const result = await runTool(tool, call, toolContext)
       results.push(result)
       if (tool?.closesCards && !('error' in JSON.parse(result.content))) closesCards = true
     }

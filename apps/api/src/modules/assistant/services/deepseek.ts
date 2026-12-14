@@ -6,7 +6,7 @@ import type {
   ChatCompletionMessageParam,
 } from 'openai/resources/chat/completions'
 import { config } from '../../../config.ts'
-import { tools } from '../tools/index.ts'
+import type { Tool } from '../tools/tool.ts'
 
 const maxAnswerTokens = 2000
 const timeoutMs = 60_000
@@ -39,7 +39,11 @@ function collectToolCall(calls: ToolCall[], piece: ChatCompletionChunk.Choice.De
   call.function.arguments += piece.function?.arguments ?? ''
 }
 
-export async function* readReply(messages: ChatCompletionMessageParam[], signal: AbortSignal) {
+export async function* readReply(
+  tools: Tool[],
+  messages: ChatCompletionMessageParam[],
+  signal: AbortSignal,
+) {
   if (!config.DEEPSEEK_API_KEY) {
     const message = 'The assistant is not set up yet: DEEPSEEK_API_KEY is missing.'
     throw createError(503, message, { expose: true })
