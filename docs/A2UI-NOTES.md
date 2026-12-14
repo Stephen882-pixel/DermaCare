@@ -190,7 +190,7 @@ A card was used when:
 
 Both are saved as `closes_cards` in `chat_events`. The API works out which card is open (`isOpen` on a message), so it is the same after reloading the page. While the assistant is answering, the card is visible but cannot be clicked (`inert`), because the answer may replace it.
 
-This rule is only for cards that continue the conversation: `cardsToUseOnce` in the catalog names `SlotPicker` and `PatientForm`. The buttons of a plan call our API, which knows whether a plan was carried out already. A card that only shows something, such as `BillCard`, never closes a form. So the user can ask about a bill with a half filled form, and go on with it afterwards.
+This rule is only for cards that continue the conversation: `cardsToUseOnce` in the catalog names `SlotPicker`, `PatientForm` and `MessageDraft`. The buttons of a plan call our API, which knows whether a plan was carried out already. A card that only shows something, such as `BillCard`, never closes a form. So the user can ask about a bill with a half filled form, and go on with it afterwards.
 
 We first closed a card as soon as the user wrote anything. That was too early: whoever asked "what does it cost?" lost the form. We told the model to show the card again, and it did so about half of the time. **When something must always happen, it belongs in the code and not in the prompt.**
 
@@ -263,6 +263,27 @@ Choices we made here:
 - **A new form, not a changed one.** A2UI can also change the form that is on the screen, with `updateDataModel`. For that, all answers would have to share one processor, see below.
 
 **Think about privacy before you copy this.** What someone types in a form now goes to the company that runs the model, with the next question, also when they never pressed the button. Here all patients are invented. With real ones, decide first which fields the model needs, and leave out the others in `send-message.dto.ts`.
+
+## A text that two people write
+
+For "Tell everyone who waits for Dr. Kamau that she is late" the model writes a message, and the user can change it before it is sent:
+
+```
+surface("message")
+$/text = "DermaCare: Dr. Kamau is running about 20 minutes late today."
+root = MessageDraft([12, 15], $/text)
+```
+
+The card has both kinds of properties, and the difference is important:
+
+- **`bookingIds` are ids.** They say who gets the message. Our API finds the names and the phone numbers, and every id must come from a tool. The user cannot change them, and the model cannot invent them.
+- **`text` is a binding.** It is the part that both can change. The model writes the first version, the user changes it, and "make it shorter" starts from the changed version.
+
+**No new tool.** We had planned a tool `plan_messages`. It was not needed: the model already finds bookings, and it writes the text into the card. The button sends it through our API. The fewer tools, the easier the choice for the model.
+
+**The last word is for the data, not for the instructions.** When the user had added "bring your SHA card", the model forgot it in the next version: 2 of 2 times, and 1 of 4 times with a better rule in the instructions. Then we put the rule next to the text itself, in `describe-message.ts`: "It now says: ... A new text has to keep everything it asks for." After that it was right 10 of 10 times. A rule works best close to what it is about.
+
+**What a message must not say** is in the instructions: no treatment, no health problem, no amount of money, and no name when it goes to several patients. Other people may read a phone. This is a rule for the model only, so it can fail. That is why a person always sees the text first.
 
 ## One card for two kinds of plans
 
