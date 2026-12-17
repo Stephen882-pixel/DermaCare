@@ -1,6 +1,7 @@
 import { useId, useLayoutEffect, useRef, useState, type FormEvent } from 'react'
 import { Icon } from './icon.tsx'
 import type { AssistantApp } from './assistant-app.ts'
+import { useDictation } from './use-dictation.ts'
 
 const maxLength = 2000
 
@@ -14,6 +15,7 @@ export function ChatForm({ hint, placeholder, isAnswering, onSend, onStop }: Cha
   const id = useId()
   const [text, setText] = useState('')
   const field = useRef<HTMLTextAreaElement>(null)
+  const dictation = useDictation()
 
   useLayoutEffect(() => {
     const { current } = field
@@ -25,8 +27,14 @@ export function ChatForm({ hint, placeholder, isAnswering, onSend, onStop }: Cha
   function submit(event: FormEvent) {
     event.preventDefault()
     if (isAnswering || !text.trim()) return
+    dictation.stop()
     onSend(text.trim())
     setText('')
+  }
+
+  function listen() {
+    const typed = text.trim()
+    dictation.start((words) => setText(`${typed} ${words.trim()}`.trim().slice(0, maxLength)))
   }
 
   return (
@@ -37,9 +45,10 @@ export function ChatForm({ hint, placeholder, isAnswering, onSend, onStop }: Cha
           ref={field}
           id={id}
           rows={1}
-          placeholder={placeholder}
+          placeholder={dictation.isListening ? 'Listening…' : placeholder}
           autoComplete="off"
           maxLength={maxLength}
+          readOnly={dictation.isListening}
           value={text}
           onChange={({ target }) => setText(target.value)}
           onKeyDown={(event) => {
@@ -48,6 +57,17 @@ export function ChatForm({ hint, placeholder, isAnswering, onSend, onStop }: Cha
             event.currentTarget.form?.requestSubmit()
           }}
         />
+        {dictation.canListen && (
+          <button
+            type="button"
+            className="chat-mic"
+            aria-label="Speak"
+            aria-pressed={dictation.isListening}
+            onClick={dictation.isListening ? dictation.stop : listen}
+          >
+            <Icon name="mic" />
+          </button>
+        )}
         {isAnswering ? (
           <button key="stop" type="button" aria-label="Stop" onClick={onStop}>
             <Icon name="stop" />
@@ -58,6 +78,7 @@ export function ChatForm({ hint, placeholder, isAnswering, onSend, onStop }: Cha
           </button>
         )}
       </div>
+      {dictation.problem && <p role="alert">{dictation.problem}</p>}
     </form>
   )
 }

@@ -207,6 +207,28 @@
   background: var(--main-dark);
 }
 
+.chat-form .chat-mic {
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.chat-form .chat-mic:hover {
+  background: var(--ground);
+}
+
+.chat-form .chat-mic[aria-pressed='true'] {
+  border-color: var(--danger);
+  background: var(--danger);
+  color: var(--surface);
+}
+
+.chat-form p {
+  margin: 0;
+  color: var(--danger);
+  font-size: 12px;
+}
+
 @media (max-width: 1240px) {
   .assistant {
     position: static;

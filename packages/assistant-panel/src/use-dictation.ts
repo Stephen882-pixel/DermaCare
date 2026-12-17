@@ -47,8 +47,12 @@ export function useDictation() {
     setListening(true)
   }
 
-  // Aborting keeps what was heard so far: it is already in the field.
-  const stop = () => recognition.current?.abort()
+  // What was heard so far is already in the field, so the rest can go.
+  function stop() {
+    if (!recognition.current) return
+    recognition.current.onresult = null
+    recognition.current.abort()
+  }
 
   return { canListen: Boolean(Recognition), isListening, problem, start, stop }
 }
