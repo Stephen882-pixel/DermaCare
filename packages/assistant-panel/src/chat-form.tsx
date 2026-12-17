@@ -1,4 +1,4 @@
-import { useId, useState, type FormEvent } from 'react'
+import { useId, useLayoutEffect, useRef, useState, type FormEvent } from 'react'
 import { Icon } from './icon.tsx'
 import type { AssistantApp } from './assistant-app.ts'
 
@@ -13,6 +13,14 @@ type ChatFormProps = Pick<AssistantApp, 'hint' | 'placeholder'> & {
 export function ChatForm({ hint, placeholder, isAnswering, onSend, onStop }: ChatFormProps) {
   const id = useId()
   const [text, setText] = useState('')
+  const field = useRef<HTMLTextAreaElement>(null)
+
+  useLayoutEffect(() => {
+    const { current } = field
+    if (!current) return
+    current.style.height = 'auto'
+    current.style.height = `${current.scrollHeight + current.offsetHeight - current.clientHeight}px`
+  }, [text])
 
   function submit(event: FormEvent) {
     event.preventDefault()
@@ -25,13 +33,20 @@ export function ChatForm({ hint, placeholder, isAnswering, onSend, onStop }: Cha
     <form className="chat-form" onSubmit={submit}>
       <label htmlFor={id}>{hint}</label>
       <div>
-        <input
+        <textarea
+          ref={field}
           id={id}
+          rows={1}
           placeholder={placeholder}
           autoComplete="off"
           maxLength={maxLength}
           value={text}
           onChange={({ target }) => setText(target.value)}
+          onKeyDown={(event) => {
+            if (event.key !== 'Enter' || event.shiftKey) return
+            event.preventDefault()
+            event.currentTarget.form?.requestSubmit()
+          }}
         />
         {isAnswering ? (
           <button key="stop" type="button" aria-label="Stop" onClick={onStop}>
