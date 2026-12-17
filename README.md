@@ -57,6 +57,8 @@ The assistant uses [DeepSeek](https://platform.deepseek.com). Put your own key i
 
 What you type to the assistant is sent to DeepSeek, so never use this app with real patients. The tests use a pretend DeepSeek and cost nothing.
 
+You can also speak to it: press the microphone, talk, then read what was written and press Send. The browser turns the speech into text, so it works in Chrome, which sends the audio to Google. Firefox has no microphone button, and Brave cannot do it.
+
 ## Insurance and payments
 
 These rules are invented for the demo. They are not what SHA or any private insurer really pays.
