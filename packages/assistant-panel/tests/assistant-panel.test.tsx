@@ -1,7 +1,7 @@
 import type { AgentToRendererMessage } from '@a2ui/web_core/v1_0'
 import type { ChatMessageDto } from '@dermacare/assistant/types'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { cleanup, render, screen } from '@testing-library/react'
+import { act, cleanup, render, screen } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, test } from 'vitest'
 import { AssistantPanel, type AssistantApp } from '../src/index.ts'
@@ -52,7 +52,10 @@ beforeEach(() => {
   sent = []
   stream = 'data: {"type":"done"}\n\n'
 })
-afterEach(cleanup)
+afterEach(() => {
+  cleanup()
+  delete (globalThis as { webkitSpeechRecognition?: unknown }).webkitSpeechRecognition
+})
 
 test('welcomes the user in the words of the app, and asks through the app', async () => {
   openLibrary()
@@ -92,4 +95,58 @@ test('shows what went wrong in the middle of an answer', async () => {
   await userEvent.click(await screen.findByRole('button', { name: 'Is Dune in?' }))
 
   expect((await screen.findByRole('alert')).textContent).toBe('Try again.')
+})
+
+class PretendRecognition {
+  static listening?: PretendRecognition
+  onresult?: (event: { results: { transcript: string }[][] }) => void
+  onerror?: (event: { error: string }) => void
+  onend?: () => void
+  start() {
+    PretendRecognition.listening = this
+  }
+  abort() {
+    this.onend?.()
+  }
+}
+const browserListens = () =>
+  Object.assign(globalThis, { webkitSpeechRecognition: PretendRecognition })
+const hear = (...words: string[]) =>
+  act(() =>
+    PretendRecognition.listening?.onresult?.({
+      results: words.map((transcript) => [{ transcript }]),
+    }),
+  )
+
+test('has no microphone where the browser cannot turn speech into text', async () => {
+  openLibrary()
+
+  expect(await screen.findByRole('button', { name: 'Send' })).toBeDefined()
+  expect(screen.queryByRole('button', { name: 'Speak' })).toBeNull()
+})
+
+test('writes what the user says after what they typed, and sends it only when asked', async () => {
+  browserListens()
+  openLibrary()
+  const field = await screen.findByLabelText('Be quiet, please.')
+  await userEvent.type(field, 'Is')
+  await userEvent.click(screen.getByRole('button', { name: 'Speak' }))
+  hear('Dune', ' in')
+
+  expect((field as HTMLTextAreaElement).value).toBe('Is Dune in')
+  expect(sent).toEqual([])
+  await userEvent.click(screen.getByRole('button', { name: 'Send' }))
+  expect(sent).toMatchObject([{ body: { text: 'Is Dune in' } }])
+  expect(screen.getByRole('button', { name: 'Speak' }).getAttribute('aria-pressed')).toBe('false')
+})
+
+test('says why it cannot listen', async () => {
+  browserListens()
+  openLibrary()
+  await userEvent.click(await screen.findByRole('button', { name: 'Speak' }))
+  act(() => PretendRecognition.listening?.onerror?.({ error: 'not-allowed' }))
+
+  expect(screen.getByRole('alert').textContent).toBe(
+    'Allow the microphone to talk to the assistant.',
+  )
 })
